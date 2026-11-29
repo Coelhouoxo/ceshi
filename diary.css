@@ -114,3 +114,4 @@
 .icity-diary-app button:focus-visible{outline:2px solid #83adde;outline-offset:2px}
 @media(max-width:350px){.diary-brand{font-size:16px!important}.diary-brand b{font-size:26px!important}.diary-header-tools{gap:1px}.diary-header-tools button{width:27px}.diary-entry-date{font-size:10px!important}}
 @media(prefers-reduced-motion:reduce){.diary-spinner{animation:none}}
+#chatAppPage:has(#view-diary.active){padding-bottom:0!important}
