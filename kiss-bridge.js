@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     referenceStyle.rel = 'stylesheet';
     referenceStyle.href = 'ios26-messages.css?v=5';
     root.append(referenceStyle);
-    const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=1';root.append(interactions);
+    const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=2';root.append(interactions);
     const extra = document.createElement('style');
     extra.textContent = `
         .avatar-initial{display:grid;place-items:center;font-size:29px;color:white;background:linear-gradient(145deg,#b1cde6,#7d8bb7)}
@@ -359,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const entries=Object.entries(message.bubbleReactions||{}).filter(([,r])=>ChatOptions.emoji(r?.emoji));if(!entries.length)return;
         const anchor=row.querySelector('.message-bubble,.voice-bubble,.image-bubble,.im-photo-album,.transfer-card,.native-rich')||row;
         const dock=document.createElement('div');dock.className='tapbacks';
-        for(const [author,reaction]of entries){const badge=document.createElement('button');badge.type='button';badge.className='tapback';badge.setAttribute('aria-label',(author==='user'?'我':'对方')+'贴的表情 '+reaction.emoji);badge.innerHTML='<svg class="tapback-shape" viewBox="0 0 42 45" aria-hidden="true"><path d="M21 1a17 17 0 0 0-13 28.2 5.8 5.8 0 0 0 7.9 8.5 10 10 0 0 0 2.2-3A17 17 0 1 0 21 1Z"/><circle cx="4" cy="42" r="2.5"/></svg>';const glyph=document.createElement('span');glyph.className='tapback-glyph';paintReaction(glyph,reaction.emoji);badge.append(glyph);badge.onclick=e=>{e.stopPropagation();if(author==='user')react(chat,message,reaction.emoji);else openMenu(row);};dock.append(badge);}anchor.append(dock);row.classList.add('reacted');
+        for(const [author,reaction]of entries){const badge=MessageReactions.badge(author,reaction.emoji,chat,host.hasAttribute('wallpaper'),host.hasAttribute('dark-backdrop'),e=>{e.stopPropagation();if(author==='user')react(chat,message,reaction.emoji);else openMenu(row);});dock.append(badge);}anchor.append(dock);row.classList.add('reacted');
     }
     async function react(chat,message,emoji){
         emoji=ChatOptions.emoji(emoji);if(!emoji||!chat.messages.includes(message)||message.isRecalled||reactionPending.has(message))return;
@@ -538,5 +538,6 @@ document.addEventListener('DOMContentLoaded', () => {
     nativeInput.addEventListener('input',()=>{if(root.activeElement!==input){input.value=nativeInput.value;submit.classList.toggle('send',!!input.value.trim());}});
     window.addEventListener('resize',()=>{closeMenu();schedule();},{passive:true});
     room.addEventListener('chat-appearance-change',schedule);
+    new MutationObserver(()=>{const c=chatList.find(c=>String(c.id)===String(currentChatId));root.querySelectorAll('.tapback').forEach(b=>MessageReactions.paintBadge(b,c,host.hasAttribute('wallpaper'),host.hasAttribute('dark-backdrop')));}).observe(host,{attributes:true,attributeFilter:['dark-backdrop','wallpaper']});
     schedule();
 });

@@ -30,3 +30,10 @@
 .message-bubble-row:has(.tapbacks){position:relative}
 .im-photo-album:has(>.tapbacks),.image-bubble:has(>.tapbacks){position:relative;overflow:visible}
 @media(max-width:350px){.cs-emoji-grid{grid-template-columns:repeat(6,1fr)}}
+/* Tapback surfaces use the author's chat palette, including custom HEX colors. */
+.tapback{isolation:isolate;overflow:visible}
+.tapback .reaction-surface{position:absolute;top:-1px;left:-4px;width:42px;height:45px;background:var(--reaction-paint,#009bff);-webkit-backdrop-filter:var(--reaction-blur,none);backdrop-filter:var(--reaction-blur,none);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 45'%3E%3Cpath d='M21 1a17 17 0 0 0-13 28.2 5.8 5.8 0 0 0 7.9 8.5 10 10 0 0 0 2.2-3A17 17 0 1 0 21 1Z'/%3E%3Ccircle cx='4' cy='42' r='2.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 45'%3E%3Cpath d='M21 1a17 17 0 0 0-13 28.2 5.8 5.8 0 0 0 7.9 8.5 10 10 0 0 0 2.2-3A17 17 0 1 0 21 1Z'/%3E%3Ccircle cx='4' cy='42' r='2.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.received .tapback .reaction-surface{transform:scaleX(-1)}
+.tapback .tapback-glyph{color:var(--reaction-ink,#fff);text-shadow:none;font:20px/1 'Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.tapback .tapback-shape{display:none!important}
+.cs-preview-history .tapbacks{top:-27px}

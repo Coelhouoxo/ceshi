@@ -4535,6 +4535,8 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
         });
     }
 
+    const reactionRequest = window.MessageReactions?.prepare(chat);
+    if (reactionRequest?.prompt) systemPrompt += reactionRequest.prompt;
     const messagesPayload = [
         { role: "system", content: systemPrompt },
         ...contextMsgs
@@ -4630,6 +4632,12 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
         // ==========================================
 
         const parsedObj = safeParseAiResponse(rawContent);
+        if (reactionRequest) {
+            try {
+                const count = await window.MessageReactions.apply(chat, parsedObj, reactionRequest, c => db.chats.put(c));
+                if (count && String(currentChatId) === String(chat.id)) document.getElementById('chatRoom')?.dispatchEvent(new CustomEvent('chat-appearance-change'));
+            } catch (error) { console.error('AI reaction could not be saved', error); }
+        }
 
         if (parsedObj.heartVoice) {
             chat.currentHeartVoice = {
