@@ -78,3 +78,7 @@
 .mask-glass:active,.mask-card-open:active,.mask-select-option:active{opacity:.65}
 .ios-masks button:focus-visible,.ios-mask-editor button:focus-visible,.mask-sheet-overlay button:focus-visible,.mask-alert-overlay button:focus-visible{outline:2px solid #007aff;outline-offset:2px}
 @media(min-width:700px){.mask-library-header,.mask-library-content,.mask-editor-header,.mask-editor-scroll{width:100%;max-width:520px;margin-left:auto;margin-right:auto;box-sizing:border-box}.mask-library-header{padding-top:18px}}
+
+/* Keep the approved palette independent of legacy pink/black modal rules. */
+#userMaskPage.ios-masks{background-color:var(--mask-bg)!important}
+#addMaskModal .mask-blue-pill.btn-confirm-modal{background-color:#007aff!important;color:#fff!important;border-radius:22px!important;height:34px!important;min-height:34px;padding:9px 13px!important;font-size:16px!important}
