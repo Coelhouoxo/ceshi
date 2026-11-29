@@ -1,0 +1,32 @@
+/* Per-conversation overrides keep the original KISS outline and tail geometry. */
+:host([custom-user]) .message-wrapper.sent{--sent-bubble-fill:var(--cs-user)!important;--sent-tail-fill:var(--cs-user)!important;--voice-fill:var(--cs-user)!important;--outgoing:var(--cs-user)!important}
+:host([custom-ai]) .message-wrapper.received{--text-bubble-fill:var(--cs-ai)!important;--incoming-frost:var(--cs-ai)!important;--voice-fill:var(--cs-ai)!important;--incoming:var(--cs-ai)!important}
+:host([custom-user]) .sent :is(.message-bubble:not(.html-bubble),.voice-bubble){color:var(--cs-user-ink)!important}
+:host([custom-ai]) .received :is(.message-bubble:not(.html-bubble),.voice-bubble){color:var(--cs-ai-ink)!important}
+:host([custom-ai]) .received .voice-bubble{background:var(--cs-ai)!important}
+:host([custom-user]) .sent .voice-bubble{background:var(--cs-user)!important}
+.message-actions .message-action{justify-content:flex-start}
+.message-actions .message-action>span{flex:1}
+.quick-reactions .reaction-items button[aria-pressed=true]{background:#007aff22;border-radius:50%;box-shadow:inset 0 0 0 1px #007aff40}
+.menu-preview{pointer-events:none;z-index:2;position:absolute!important;margin:0!important;max-height:29%;display:block!important}
+.menu-preview>.message-bubble,.menu-preview>.voice-bubble,.menu-preview>.image-bubble,.menu-preview>.transfer-card,.menu-preview>.native-rich{max-width:100%!important}
+.cs-menu-excerpt>.message-bubble{max-height:145px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.scrim{background:#00000018;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cs-emoji-picker{position:absolute;inset:auto 0 0;max-height:75%;min-height:260px;background:#f3f3f7f7;backdrop-filter:blur(25px);color:#111;border-radius:28px 28px 0 0;overflow:auto;z-index:5;padding:15px 15px max(25px,env(safe-area-inset-bottom));box-sizing:border-box}
+.cs-emoji-picker header{display:flex;justify-content:space-between;align-items:center;font:600 17px -apple-system,sans-serif;padding-bottom:15px}
+.cs-emoji-picker header button{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#e5e5ea}
+.cs-emoji-picker form{display:flex;gap:8px;align-items:center}
+.cs-emoji-picker input{font:16px -apple-system,sans-serif;border:0;background:white;border-radius:12px;padding:12px;min-width:0;flex:1;color:#111}
+.cs-emoji-picker form button{background:#007aff;color:white;border-radius:12px;padding:11px 14px;font:15px -apple-system,sans-serif}
+.cs-emoji-picker h3{font:13px -apple-system,sans-serif;color:#8e8e93;margin:20px 0 10px}
+.cs-emoji-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cs-emoji-grid button{font:27px/1.3 'Apple Color Emoji','Segoe UI Emoji',sans-serif;min-height:43px}
+.emoji-error{color:#ff3b30;font:12px -apple-system,sans-serif;min-height:15px;margin:5px}
+.cs-message-avatar{position:absolute;bottom:0;left:0;width:27px;height:27px;border-radius:50%;object-fit:cover;z-index:3}
+.sent .cs-message-avatar{left:auto;right:0}
+.cs-has-avatar{position:relative;padding-left:35px}
+.cs-has-avatar.sent{padding-left:0;padding-right:35px}
+.tapbacks{z-index:4}
+.message-bubble-row:has(.tapbacks){position:relative}
+.im-photo-album:has(>.tapbacks),.image-bubble:has(>.tapbacks){position:relative;overflow:visible}
+@media(max-width:350px){.cs-emoji-grid{grid-template-columns:repeat(6,1fr)}}

@@ -600,7 +600,7 @@ async function saveData() {
         app6Icon: document.getElementById('app6Img')?.style.display === 'block' ? safeGetSrc('app6Img') : '',
         homeWallpaper: document.body.style.backgroundImage ? document.body.style.backgroundImage.slice(5, -2).replace(/['"]/g, "") : '',
         wechatWallpaper: safeGetStyle('chatAppPage', 'backgroundImage') ? safeGetStyle('chatAppPage', 'backgroundImage').slice(5, -2).replace(/['"]/g, "") : '',
-        chatRoomWallpaper: safeGetStyle('chatRoom', 'backgroundImage') ? safeGetStyle('chatRoom', 'backgroundImage').slice(5, -2).replace(/['"]/g, "") : '',
+        chatRoomWallpaper: globalData.chatRoomWallpaper || '',
         voiceCallWallpaper: safeGetStyle('vc-bg-layer', 'backgroundImage') ? safeGetStyle('vc-bg-layer', 'backgroundImage').slice(5, -2).replace(/['"]/g, "") : (globalData.voiceCallWallpaper || ''),
         offlineWallpaper: globalData.offlineWallpaper || '',
         walletBg: globalData.walletBg || '',
@@ -2307,6 +2307,7 @@ function openChatRoom(id) {
     document.getElementById('roomTitle').textContent = chat.name || '聊天';
     app.classList.add('active', 'chat-reading');
     room.classList.add('active');
+    window.ChatDetails?.applyWallpaper(chat);
     app.scrollTop = 0;
     document.getElementById('phoneFrame').scrollTop = 0;
 
@@ -8378,13 +8379,7 @@ setInterval(() => {
 }, 60 * 1000); 
 
 async function simulateCharacterLife() {
-    // 1. 检查全局开关
-    if (!globalData.autoActivityEnabled) {
-        console.log("[后台] 全局开关已关闭，跳过检查");
-        return;
-    }
-
-    console.log("[后台] 正在检查角色生活状态...");
+    if (!chatList.some(c => window.ChatDetails?.proactiveEnabled(c))) return;
     const now = Date.now();
 
     let intervalMs = 6 * 60 * 60 * 1000; // 默认低频
@@ -8396,14 +8391,15 @@ async function simulateCharacterLife() {
     const allowedIds = globalData.autoAllowedCharIds || [];
 
     for (const chat of chatList) {
-        if (!allowedIds.includes(chat.id)) continue;
+        if (!window.ChatDetails?.proactiveEnabled(chat)) continue;
+        const chatIntervalMs = [1,3,6].includes(Number(chat.proactiveHours)) ? Number(chat.proactiveHours)*60*60*1000 : intervalMs;
 
         // --- 轨道 B: 仅保留私聊/通话的生活检查 ---
         const lastActionTime = chat.lastMomentTime || 0;
         const timeDiff = now - lastActionTime;
 
-        if (timeDiff >= intervalMs) {
-            if (timeDiff > (intervalMs * 1.5) || Math.random() < 0.4) {
+        if (timeDiff >= chatIntervalMs) {
+            if (timeDiff > (chatIntervalMs * 1.5) || Math.random() < 0.4) {
                 console.log(`[后台] ${chat.name} 触发生活行为 (Chat/Call)`);
                 await triggerAiSocialAction(chat, 'life');
             }
@@ -8511,6 +8507,7 @@ ${momentsText}
 // ★★★ 修复版：AI 自主生活行为系统 (引用版) ★★★
 // =========================================
 async function triggerAiSocialAction(chat, source = 'chat') {
+    if (source === 'life' && !window.ChatDetails?.proactiveEnabled(chat)) return;
     // 使用中央路由分流
     const apiConfig = window.getApiCredentials('chat');
     const endpoint = apiConfig.endpoint;
@@ -8608,6 +8605,7 @@ if (typeof getVirtualTimePrompt === 'function') {
         if (jsonStart !== -1 && jsonEnd !== -1) resultRaw = resultRaw.substring(jsonStart, jsonEnd + 1);
 
         const result = JSON.parse(resultRaw);
+        if (source === 'life' && !window.ChatDetails?.proactiveEnabled(chat)) return;
         if (['PIN','UNPIN'].includes(result.action)) { await window.WechatMoments?.applyAiDecision(chat,result); return; }
 
         // ============================

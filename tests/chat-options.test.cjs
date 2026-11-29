@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const options=require('../chat-options.js');
+for(const [input,expected]of [['000000','#000000'],[' #aabbcc ','#AABBCC'],['FFFFFF','#FFFFFF'],['#123456','#123456'],['abc',null],['123456;background:red',null],['#GGGGGG',null],['',null]])assert.equal(options.hex(input),expected);
+assert.equal(options.ink('000000'),'#FFFFFF');assert.equal(options.ink('FFFFFF'),'#111111');
+assert.equal(options.wallpaper({chatWallpaper:''},'legacy'),'');assert.equal(options.wallpaper({chatWallpaper:'one'},'legacy'),'one');assert.equal(options.wallpaper({},'legacy'),'legacy');
+for(const e of ['❤️','🫶🏽','👩‍👩‍👧‍👦','🇨🇳','1️⃣','🥹'])assert.equal(options.emoji(e),e);
+for(const e of ['hello','😀😀','a❤️','', '<img>'])assert.equal(options.emoji(e),null);
+const source=fs.readFileSync(require.resolve('../script.js'),'utf8'),from=source.indexOf('async function simulateCharacterLife()'),end=source.indexOf('\nasync function ',from+30);
+let sent=[];const now=Date.now();const chats=[{id:1,proactiveEnabled:true,proactiveHours:1,lastMomentTime:now-2*3600000},{id:2,proactiveEnabled:false,proactiveHours:1,lastMomentTime:0},{id:3,proactiveEnabled:true,proactiveHours:6,lastMomentTime:now-2*3600000}];
+const ctx={console:{log(){}},Date,Math,globalData:{autoActivityEnabled:false,autoFreq:0,autoAllowedCharIds:[]},chatList:chats,window:{ChatDetails:{proactiveEnabled:c=>c.proactiveEnabled}},triggerAiSocialAction:async c=>sent.push(c.id)};
+vm.createContext(ctx);vm.runInContext(source.slice(from,end),ctx);
+ctx.simulateCharacterLife().then(()=>{assert.deepEqual(sent,[1]);console.log('Passed: HEX parsing, readable bubble text, isolated wallpaper defaults, Unicode emoji and per-chat proactive cadence.');}).catch(e=>{console.error(e);process.exitCode=1});

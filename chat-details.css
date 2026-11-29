@@ -1,0 +1,81 @@
+/* Chat settings: approved first preview, scoped to this page. */
+#chatSettingsPage{background:#f2f2f7!important;overflow:hidden!important;color:#111;z-index:650!important;padding:0!important}
+#chatSettingsPage>:not(#csRoot):not(#csPopup):not(#csToast){display:none!important}
+#csRoot{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;display:flex;flex-direction:column;max-width:520px;width:100%;height:100%;margin:auto;background:#f2f2f7;color:#111;overflow:hidden;box-sizing:border-box}
+#csRoot *,#csPopup *{box-sizing:border-box}
+#csRoot button,#csPopup button{font:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;background:none;color:inherit}
+#csRoot button:disabled,#csPopup button:disabled{opacity:.45;cursor:default}
+#csRoot svg{width:23px;height:23px;flex:none}
+.cs-nav{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;min-height:65px;padding:calc(env(safe-area-inset-top,0px) + 12px) 17px 8px;flex:none;background:#f2f2f7e6;z-index:2}
+.cs-nav h1{font-size:18px!important;font-weight:650;text-align:center;line-height:1.25;margin:0}
+#csRoot .cs-glass{background:linear-gradient(150deg,#ffffffdf,#ffffff96);border:1px solid #fff9;box-shadow:0 3px 10px #2428450d,inset 0 1px 0 #fff9;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+#csRoot .cs-back{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;justify-self:start}
+#csRoot .cs-done{border-radius:24px;min-width:64px;min-height:44px;color:#007aff;font-size:17px!important;justify-self:end;font-weight:600;padding:0 10px}
+.cs-scroll{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:0 17px calc(env(safe-area-inset-bottom,0px) + 34px);scrollbar-width:none}
+.cs-scroll::-webkit-scrollbar{display:none}
+.cs-profile{text-align:center;padding:4px 0 19px}
+#csRoot .cs-avatar-button{display:block;width:80px;height:80px;border-radius:50%;padding:0;margin:auto}
+.cs-avatar{width:80px;height:80px;object-fit:cover;border-radius:50%;display:block}
+.cs-profile h2{font-size:29px!important;font-weight:650;line-height:1.2;margin:12px 0 4px;overflow-wrap:anywhere}
+.cs-profile p{color:#74747c;font-size:14px;margin:0}
+.cs-contact-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:19px}
+#csRoot .cs-contact-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:65px;border-radius:18px;color:#007aff}
+.cs-contact-actions span{font-size:13px}
+.cs-group{background:#fff;border-radius:20px;margin:0 0 20px;overflow:hidden;box-shadow:0 1px 2px #18204003}
+.cs-caption{font-size:13px!important;font-weight:400;color:#777780;padding:7px 14px 7px;margin:0}
+#csRoot .cs-row{display:flex;align-items:center;width:100%;min-height:49px;gap:11px;padding:11px 15px;text-align:left;position:relative;font-size:16px!important;line-height:1.3}
+.cs-row:not(:last-child):after,.cs-field:not(:last-child):after,.cs-color-field:not(:last-child):after{position:absolute;content:'';left:15px;right:15px;height:.5px;bottom:0;background:#d1d1d6}
+.cs-row:has(.cs-icon):not(:last-child):after{left:49px}
+.cs-icon{width:23px;display:grid;place-items:center;color:#007aff;flex:none}
+.cs-label{flex:1;min-width:0}
+.cs-value{color:#8e8e93;max-width:55%;text-align:right;overflow-wrap:anywhere;font-size:15px}
+.cs-chevron{color:#a5a5aa;font-size:23px;line-height:18px;flex:none}
+#csRoot .cs-danger{color:#ff3b30}
+#csRoot .cs-danger .cs-icon{color:inherit}
+#csRoot .cs-switch{width:51px;height:31px;min-width:51px;background:#d1d1d6;border-radius:20px;padding:0;position:relative;transition:background .15s;flex:none}
+.cs-switch:before{content:'';position:absolute;top:2px;left:2px;background:white;width:27px;height:27px;border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform .15s}
+#csRoot .cs-switch[aria-checked=true]{background:#34c759}
+.cs-switch[aria-checked=true]:before{transform:translateX(20px)}
+.cs-field{display:flex;align-items:center;gap:15px;padding:13px 15px;min-height:49px;position:relative;font-size:16px}
+.cs-field>span{flex:1;white-space:normal}
+#csRoot .cs-field input,#csRoot .cs-field select,#csRoot .cs-field textarea{font:inherit;font-size:15px!important;color:#55555f;border:0;background:transparent;outline:0;min-width:0;width:55%;text-align:right;padding:0;border-radius:0}
+#csRoot .cs-field input[type=number]{width:85px;font-variant-numeric:tabular-nums}
+#csRoot input:focus-visible,#csRoot textarea:focus-visible,#csRoot select:focus-visible{outline:2px solid #007aff70;outline-offset:3px;border-radius:4px}
+.cs-field.cs-multi{display:block}
+.cs-multi>span{display:block;margin-bottom:11px}
+#csRoot .cs-field textarea{width:100%;height:112px;resize:vertical;text-align:left;color:#111;line-height:1.6;border:1px solid #e5e5ea;border-radius:12px;padding:10px;font-size:15px!important}
+#csRoot .cs-blue-action{justify-content:center;color:#007aff}
+.cs-blue-action .cs-label{flex:none;text-align:center}
+.cs-blue-action .cs-chevron{display:none}
+.cs-note{font-size:12px;line-height:1.65;color:#8e8e93;padding:0 14px;margin:-8px 0 21px}
+.cs-group .cs-note{padding:10px 15px 15px;margin:0}
+.cs-media-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 14px 14px}
+#csRoot .cs-media-strip button,#csRoot .cs-media-grid button{padding:0;overflow:hidden;border-radius:11px;aspect-ratio:1}
+.cs-media-strip img,.cs-media-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.cs-media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.cs-empty{font-size:14px;color:#8e8e93;text-align:center;padding:70px 10px}
+.cs-summary-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;padding:15px;margin:0;font-size:15px}
+.cs-bubble-preview{display:flex;flex-direction:column;gap:15px;padding:26px 14px 31px}
+.cs-demo{border-radius:20px;font-size:15px;line-height:1.4;padding:10px 15px;max-width:85%;background:#e9e9eb;align-self:flex-start;overflow-wrap:anywhere}
+.cs-demo.sent{align-self:flex-end;color:#fff;background:#009bff}
+.cs-color-field{display:flex;align-items:center;gap:10px;padding:14px 15px;position:relative;font-size:16px}
+.cs-color-field>span{flex:1}
+#csRoot .cs-color-field input[type=color]{width:34px;height:34px;border:0;padding:0;background:none}
+#csRoot .cs-color-field input[type=text]{width:94px;min-width:0;text-align:right;border:0;outline:0;font:15px ui-monospace,monospace;color:#74747c;background:none}
+#csRoot .cs-color-field input[aria-invalid=true]{color:#ff3b30}
+.cs-wallpaper-preview{margin:10px auto 24px;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:25px;width:min(100%,320px);height:320px;border-radius:25px;background:#fff center/cover;box-shadow:inset 0 0 0 1px #00000005}
+#csPopup{position:absolute;inset:0;z-index:20;background:#0005;display:flex;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
+#csPopup[hidden],#csToast[hidden]{display:none!important}
+.cs-dialog{padding:22px;background:#f9f9fb;border-radius:23px;width:100%;max-width:360px}
+.cs-dialog h2{font-size:17px;margin:0 0 18px;text-align:center}
+.cs-dialog input,.cs-dialog textarea{font:16px/1.5 inherit;display:block;box-sizing:border-box;width:100%;border:1px solid #ddd;border-radius:12px;padding:10px;margin:0 0 14px;background:white;color:#111;min-height:44px}
+.cs-dialog textarea{height:190px;resize:vertical}
+.cs-dialog-actions{display:flex;justify-content:space-around;gap:12px}
+#csPopup .cs-dialog button{padding:10px 16px;color:#007aff}
+.cs-sheet{width:100%;max-width:400px;max-height:80%;overflow:auto;align-self:flex-end;border-radius:24px;background:#f7f7f9;padding:4px 0;margin-bottom:max(0px,env(safe-area-inset-bottom))}
+.cs-sheet p{font-size:13px;color:#888;text-align:center;padding:7px 10px}
+#csPopup .cs-sheet button{display:block;width:100%;min-height:53px;font-size:17px;color:#007aff;border-top:.5px solid #ddd}
+#csPopup .cs-photo-viewer{width:100%;height:100%;padding:0;display:grid;place-items:center}
+.cs-photo-viewer img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+#csToast{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);left:50%;transform:translateX(-50%);background:#24242cde;color:white;padding:12px 18px;border-radius:14px;max-width:85%;width:max-content;font:14px/1.5 -apple-system,sans-serif;z-index:30;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.cs-switch,.cs-switch:before{transition:none}}

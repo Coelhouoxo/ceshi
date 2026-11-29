@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     referenceStyle.rel = 'stylesheet';
     referenceStyle.href = 'ios26-messages.css?v=5';
     root.append(referenceStyle);
+    const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=1';root.append(interactions);
     const extra = document.createElement('style');
     extra.textContent = `
         .avatar-initial{display:grid;place-items:center;font-size:29px;color:white;background:linear-gradient(145deg,#b1cde6,#7d8bb7)}
@@ -340,6 +341,11 @@ document.addEventListener('DOMContentLoaded', () => {
             line.append(rich);
         }
         row.prepend(line);
+        const chat=chatList.find(c=>String(c.id)===String(currentChatId));
+        const message=chat?.messages?.[Number(content.dataset.index)];
+        if(message)decorateReactions(row,message,chat);
+        const show=sent?chat?.showUserAvatar===true:chat?.showAiAvatar===true;
+        if(show){const av=document.createElement('img');av.className='cs-message-avatar';av.alt=sent?'我的头像':'对方头像';av.src=(sent?chat.userAvatar||document.getElementById('meAvatarImg')?.src:chat.avatar)||'';av.onerror=()=>av.hidden=true;row.append(av);row.classList.add('cs-has-avatar');}
         frameMap.set(row, content);
         return row;
     }
@@ -347,55 +353,57 @@ document.addEventListener('DOMContentLoaded', () => {
         $('.menu-layer').hidden = true;
         $('.menu-layer').replaceChildren();
     }
+    const reactionPending=new WeakSet();
+    function paintReaction(node,emoji){node.textContent=emoji;if(emoji==='🤣')node.innerHTML='<span class="reaction-laugh" aria-hidden="true">哈<i>哈</i></span>';if(emoji==='❔')node.innerHTML='<span class="reaction-symbol" aria-hidden="true">?</span>';}
+    function decorateReactions(row,message,chat){
+        const entries=Object.entries(message.bubbleReactions||{}).filter(([,r])=>ChatOptions.emoji(r?.emoji));if(!entries.length)return;
+        const anchor=row.querySelector('.message-bubble,.voice-bubble,.image-bubble,.im-photo-album,.transfer-card,.native-rich')||row;
+        const dock=document.createElement('div');dock.className='tapbacks';
+        for(const [author,reaction]of entries){const badge=document.createElement('button');badge.type='button';badge.className='tapback';badge.setAttribute('aria-label',(author==='user'?'我':'对方')+'贴的表情 '+reaction.emoji);badge.innerHTML='<svg class="tapback-shape" viewBox="0 0 42 45" aria-hidden="true"><path d="M21 1a17 17 0 0 0-13 28.2 5.8 5.8 0 0 0 7.9 8.5 10 10 0 0 0 2.2-3A17 17 0 1 0 21 1Z"/><circle cx="4" cy="42" r="2.5"/></svg>';const glyph=document.createElement('span');glyph.className='tapback-glyph';paintReaction(glyph,reaction.emoji);badge.append(glyph);badge.onclick=e=>{e.stopPropagation();if(author==='user')react(chat,message,reaction.emoji);else openMenu(row);};dock.append(badge);}anchor.append(dock);row.classList.add('reacted');
+    }
+    async function react(chat,message,emoji){
+        emoji=ChatOptions.emoji(emoji);if(!emoji||!chat.messages.includes(message)||message.isRecalled||reactionPending.has(message))return;
+        const before=message.bubbleReactions;message.bubbleReactions={...before};if(before?.user?.emoji===emoji)delete message.bubbleReactions.user;else message.bubbleReactions.user={emoji,at:Date.now()};reactionPending.add(message);
+        try{await db.chats.put(chat);closeMenu();schedule();}catch{message.bubbleReactions=before;const info=$('.emoji-error');if(info)info.textContent='保存失败，请重试';else alert('表情保存失败，请重试');}finally{reactionPending.delete(message);}
+    }
+    function emojiPicker(chat,message){
+        const layer=$('.menu-layer');layer.replaceChildren();const scrim=document.createElement('button');scrim.className='scrim';scrim.setAttribute('aria-label','关闭表情选择');scrim.onclick=closeMenu;
+        const panel=document.createElement('section');panel.className='cs-emoji-picker';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','添加表情反应');const head=document.createElement('header');head.textContent='添加表情';const close=document.createElement('button');close.innerHTML=svg('close');close.setAttribute('aria-label','关闭');close.onclick=closeMenu;head.append(close);panel.append(head);
+        const form=document.createElement('form'),input=document.createElement('input'),apply=document.createElement('button');input.type='text';input.placeholder='输入或粘贴任意 emoji';input.setAttribute('aria-label','任意 emoji');input.maxLength=32;apply.textContent='添加';apply.type='submit';form.append(input,apply);const error=document.createElement('p');error.className='emoji-error';error.setAttribute('role','status');form.onsubmit=e=>{e.preventDefault();if(!ChatOptions.emoji(input.value)){error.textContent='请输入一个 emoji，可使用系统表情键盘';return;}react(chat,message,input.value);};panel.append(form,error);
+        const categories={'常用':'❤️ 🩷 👍 👎 🤣 ‼️ ❔ 😂 🥰 😊 😭 😘 🥺 🙄 😏 🫠 🫶 🎉','表情':'😀 😃 😄 😆 😅 🙂 🙃 😉 😌 😍 🤩 🥳 😎 🤓 🤔 🤭 🤫 🫢 🥹 🥲 😔 😢 😡 🤬 😱 😴 🤤 🤮 🤧 🤒 🥶 🥵 🤯 😇 🤡 💀 👻','手势':'👋 🤚 ✋ 🖖 👌 🤌 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍🏻 👍🏽 👍🏿 👏 🙌 👐 🤲 🤝 🙏 💪','动物与自然':'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🦋 🐥 🦄 🌸 🌹 🌷 🌻 🌱 🍀 🌿 🍃 🌙 ☀️ ⭐ 🌈 ❄️ 🌊','食物与物品':'🍎 🍓 🍒 🍑 🍇 🍉 🍔 🍕 🍟 🍜 🍰 🍪 🍫 🍬 ☕ 🧋 🍵 🥂 🎁 🎀 🎈 💌 💎 🧸 🎧 🎵 📷 📚 🪄 🕯️','符号':'💙 💚 💛 🧡 💜 🤎 🖤 🤍 🩶 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 ✅ ❌ ❗ ❓ ♻️ 🔥 ✨ 💫 💥 🇨🇳 🇯🇵 🇰🇷 🇺🇸'};
+        for(const [name,list]of Object.entries(categories)){const title=document.createElement('h3');title.textContent=name;panel.append(title);const grid=document.createElement('div');grid.className='cs-emoji-grid';for(const value of list.split(' ')){const b=document.createElement('button');b.type='button';b.textContent=value;b.setAttribute('aria-label','贴 '+value);b.onclick=()=>react(chat,message,value);grid.append(b);}panel.append(grid);}layer.append(scrim,panel);layer.hidden=false;
+    }
     function openMenu(row) {
-        const sourceContent = frameMap.get(row);
-        if (!sourceContent) return;
-        activeMsgIndex = Number(row.dataset.index);
-        activeMsgElement = sourceContent;
-        const sent = row.classList.contains('sent');
-        const layer = $('.menu-layer');
-        layer.replaceChildren();
-        const scrim = document.createElement('button');
-        scrim.className = 'scrim';
-        scrim.setAttribute('aria-label','关闭消息菜单');
-        scrim.onclick = closeMenu;
-        const menu = document.createElement('div');
-        menu.className = 'message-actions';
-        menu.setAttribute('role','menu');
-        menu.setAttribute('aria-label','消息操作');
-        const actions = [['copy','复制'],['reply','回复'],['edit','编辑'],[sent?'recall':'regen',sent?'撤回':'重新生成'],['multi','选择信息']];
-        for (const [action,label] of actions) {
-            const button = document.createElement('button');
-            button.className = 'message-action';
-            button.setAttribute('role','menuitem');
-            button.innerHTML = svg(action === 'multi' ? 'select' : ['recall','regen'].includes(action) ? 'undo' : action);
-            button.append(document.createTextNode(label));
-            button.onclick = () => { closeMenu(); handleMenuAction(action); schedule(); };
-            menu.append(button);
-        }
-        layer.append(scrim,menu);
-        layer.hidden = false;
-        const bounds = $('.surface').getBoundingClientRect();
-        const box = row.getBoundingClientRect();
-        const height = menu.offsetHeight;
-        const left = Math.max(12,Math.min(box.left - bounds.left, bounds.width - menu.offsetWidth - 12));
-        const top = Math.max(12,Math.min(box.bottom - bounds.top + 10,bounds.height - height - 12));
-        menu.style.left = left + 'px';
-        menu.style.top = top + 'px';
+        const sourceContent=frameMap.get(row),chat=chatList.find(c=>String(c.id)===String(currentChatId)),message=chat?.messages?.[Number(row.dataset.index)];
+        if(!sourceContent||!message||message.isRecalled)return;toolsOpen(false);
+        const index=Number(row.dataset.index),sent=row.classList.contains('sent');
+        const layer=$('.menu-layer');layer.replaceChildren();
+        const selected=row.querySelector('.message-bubble,.voice-bubble,.image-bubble,.im-photo-album,.transfer-card,.native-rich')||row;
+        const bounds=$('.surface').getBoundingClientRect(),box=selected.getBoundingClientRect();
+        const scrim=document.createElement('button');scrim.className='scrim';scrim.setAttribute('aria-label','关闭消息菜单');scrim.onclick=closeMenu;
+        const menu=document.createElement('div');menu.className='message-actions';menu.setAttribute('role','menu');menu.setAttribute('aria-label','消息操作');const list=document.createElement('div');list.className='message-actions-scroll';menu.append(list);
+        const strip=document.createElement('div');strip.className='quick-reactions';strip.setAttribute('aria-label','表情反应');const reactions=document.createElement('div');reactions.className='reaction-items';
+        for(const emoji of ['🩷','👍','👎','🤣','‼️','❔','😂','❤️']){const b=document.createElement('button');b.type='button';paintReaction(b,emoji);b.setAttribute('aria-label','贴 '+emoji);b.setAttribute('aria-pressed',String(message.bubbleReactions?.user?.emoji===emoji));b.onclick=e=>{e.stopPropagation();react(chat,message,emoji);};reactions.append(b);}strip.append(reactions);
+        const all=document.createElement('button');all.className='all-reactions';all.innerHTML='<svg class="reaction-drop" viewBox="0 0 48 52" aria-hidden="true"><path stroke="none" d="M5 0h38l-4 12H9Z"/><path d="M5 1c4 0-.7 6-.7 13.3 0 5.3 2 9.8 5.2 13.3-2.9 3-2.2 7.9 1.1 10.3 3.9 2.8 8.6.7 12.2-3.3 1.2.2 1.7.3 2.9.3A21 21 0 0 0 44 14.3C44 7 39.5 1 43 1"/><circle cx="4.6" cy="45" r="3.3"/></svg>'+svg('smile');all.setAttribute('aria-label','全部表情');all.onclick=()=>emojiPicker(chat,message);strip.append(all);
+        const preview=document.createElement('div');preview.className='message-wrapper menu-preview '+(sent?'sent':'received')+(row.classList.contains('tail')?' tail':'');
+        let picked;if(box.height>bounds.height*.28){picked=document.createElement('div');picked.className='message-bubble';picked.textContent=selected.textContent;preview.classList.add('cs-menu-excerpt');}else picked=selected.cloneNode(true);
+        picked.querySelectorAll('.tapbacks,iframe,video,object,embed,.cs-message-avatar').forEach(n=>n.remove());preview.append(picked);preview.style.width=Math.min(box.width,bounds.width-30)+'px';
+        const actions=[['reply','回复'],['copy','拷贝'],['edit','编辑'],[sent?'recall':'regen',sent?'撤回':'重新生成'],['multi','选择信息']];
+        for(const [action,label]of actions){if(action==='recall'&&message.timestamp&&Date.now()-message.timestamp>120000)continue;const b=document.createElement('button');b.className='message-action';b.setAttribute('role','menuitem');b.innerHTML=svg(action==='multi'?'select':['recall','regen'].includes(action)?'undo':action);const text=document.createElement('span');text.textContent=label;b.append(text);if(action==='reply'||action==='copy')b.classList.add('menu-group-end');b.onclick=()=>{if(!chat.messages.includes(message)||String(currentChatId)!==String(chat.id)){closeMenu();return;}activeMsgIndex=chat.messages.indexOf(message);activeMsgElement=sourceContent;closeMenu();handleMenuAction(action);schedule();};list.append(b);}
+        layer.append(scrim,strip,preview,menu);layer.hidden=false;
+        const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
+        const layout=()=>{const topInset=Math.max(12,parseFloat(getComputedStyle($('.floating-header')).paddingTop)||0),bottom=bounds.height-16,stripSpace=72,previewHeight=Math.min(preview.offsetHeight,bounds.height*.29);menu.style.maxHeight=Math.max(64,Math.min(310,bottom-topInset-stripSpace-previewHeight-12))+'px';const h=menu.offsetHeight,w=menu.offsetWidth;const top=clamp(box.top-bounds.top-stripSpace,topInset,bottom-stripSpace-previewHeight-h-12);const left=clamp(box.left-bounds.left,12,bounds.width-preview.offsetWidth-12);preview.style.left=left+'px';preview.style.top=top+stripSpace+'px';menu.style.top=top+stripSpace+previewHeight+12+'px';menu.style.left=clamp(sent?box.right-bounds.left-w:box.left-bounds.left,12,bounds.width-w-12)+'px';const sw=strip.offsetWidth,sl=clamp(sent?box.right-bounds.left-sw:box.left-bounds.left,12,bounds.width-sw-12);strip.style.top=top+'px';strip.style.left=sl+'px';strip.style.setProperty('--picker-left',clamp((sent?left:box.right-bounds.left)-sl,18,sw-65)+'px');};layout();menu.tabIndex=-1;menu.focus({preventScroll:true});
     }
     history.addEventListener('contextmenu', event => {
         const row = event.target.closest('.message-wrapper');
         if (row) { event.preventDefault(); openMenu(row); }
     });
-    history.addEventListener('pointerdown', event => {
-        if (event.button !== 0 || !event.target.closest('.message-wrapper')) return;
-        const row = event.target.closest('.message-wrapper');
-        const start = [event.clientX,event.clientY];
-        holdTimer = setTimeout(() => { suppressClickUntil = Date.now()+400;openMenu(row); },450);
-        const move = e => { if(Math.hypot(e.clientX-start[0],e.clientY-start[1])>8)clearTimeout(holdTimer); };
-        history.addEventListener('pointermove',move,{once:true});
-    });
-    for (const event of ['pointerup','pointercancel']) history.addEventListener(event,()=>clearTimeout(holdTimer));
+    let holdStart=null;
+    history.addEventListener('pointerdown',event=>{clearTimeout(holdTimer);if(event.button!==0||event.target.closest('.tapback,.voice-play,.play-icon,.im-photo-count,.im-photo-download,input,textarea'))return;const row=event.target.closest('.message-wrapper');if(!row)return;holdStart=[event.clientX,event.clientY];holdTimer=setTimeout(()=>{holdStart=null;suppressClickUntil=Date.now()+500;openMenu(row);},450);});
+    history.addEventListener('pointermove',event=>{if(holdStart&&Math.hypot(event.clientX-holdStart[0],event.clientY-holdStart[1])>8){clearTimeout(holdTimer);holdStart=null;}});
+    for(const event of ['pointerup','pointercancel','pointerleave'])history.addEventListener(event,()=>{clearTimeout(holdTimer);holdStart=null;});
+    history.addEventListener('click',event=>{if(Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();}},true);
+    root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('.menu-layer').hidden){event.preventDefault();closeMenu();input.focus();}});
     history.addEventListener('scroll',()=>{ $('.jump').hidden = history.scrollHeight-history.scrollTop-history.clientHeight<180; optics.schedule(); },{passive:true});
     const rimObservers = new Map();
     function traceIncomingBubble(bubble) {
@@ -439,6 +447,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const stick = changed || history.scrollHeight-history.scrollTop-history.clientHeight<180;
         const scroll = history.scrollTop;
         previousId = currentChatId;
+        if(changed)closeMenu();
+        const appearanceChat=chatList.find(c=>String(c.id)===String(currentChatId));
+        for(const [side,key]of [['user','bubbleUserColor'],['ai','bubbleAiColor']]){const color=ChatOptions.hex(appearanceChat?.[key]);host.toggleAttribute('custom-'+side,!!color);if(color){host.style.setProperty('--cs-'+side,color);host.style.setProperty('--cs-'+side+'-ink',ChatOptions.ink(color));}else{host.style.removeProperty('--cs-'+side);host.style.removeProperty('--cs-'+side+'-ink');}}
         document.getElementById('appOverlay').scrollTop = 0;
         if (changed && room.classList.contains('active')) {
             window.scrollTo(0,0);
@@ -525,6 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
     new MutationObserver(schedule).observe(document.getElementById('roomTitle'),{childList:true,characterData:true,subtree:true});
     new MutationObserver(schedule).observe(room,{attributes:true,attributeFilter:['class','style']});
     nativeInput.addEventListener('input',()=>{if(root.activeElement!==input){input.value=nativeInput.value;submit.classList.toggle('send',!!input.value.trim());}});
-    window.addEventListener('resize',schedule,{passive:true});
+    window.addEventListener('resize',()=>{closeMenu();schedule();},{passive:true});
+    room.addEventListener('chat-appearance-change',schedule);
     schedule();
 });
