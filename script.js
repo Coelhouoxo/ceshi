@@ -620,6 +620,10 @@ async function saveData() {
          momentHandle: globalData.momentHandle || '',
          momentBio: globalData.momentBio || '',
          moments: momentList || [],
+         momentGroups: globalData.momentGroups || [],
+         momentBlockedIds: globalData.momentBlockedIds || [],
+         momentMutedIds: globalData.momentMutedIds || [],
+         momentVisibleDays: globalData.momentVisibleDays || 0,
          myDiaryEntries: globalData.myDiaryEntries || [], 
          autoTranslateEnabled: document.getElementById('autoTranslateToggle')?.classList.contains('checked'),
          backgroundServiceEnabled: document.getElementById('backgroundServiceToggle')?.classList.contains('checked'),
@@ -4270,7 +4274,7 @@ async function generateAiReply(chat, isRegenerate = false) {
     const oneDayAgo = Date.now() - (24 * 60 * 60 * 1000); // 24小时前
 
     const userMoments = momentList.filter(m => 
-        m.userId === 'me' && m.visibility !== 'private' && // 必须是公开的我的动态
+        m.userId === 'me' && canReadMoment(m, chat) && // 必须是公开的我的动态
         m.id > lastSeenTime &&            // 必须是新发布的（时间晚于已读时间）
         m.id > oneDayAgo                  // 必须是热乎的（24小时内）
     ).slice(0, 3);
@@ -8419,7 +8423,7 @@ async function triggerAiMomentInteraction(chat) {
     // 1. 获取“我(User)”发布的朋友圈
     // 并且过滤掉：1. 并不是我发的 2. AI已经评论过的
     const myUnrepliedMoments = momentList.filter(m => {
-        if (m.visibility === 'private') return false;
+        if (!canReadMoment(m, chat)) return false;
         const isMe = (m.userId === 'me');
         if (!isMe) return false;
         
@@ -8484,7 +8488,7 @@ ${momentsText}
         // 执行评论
         if (result.action === 'COMMENT' && result.targetId && result.content) {
             const targetMoment = momentList.find(m => m.id == result.targetId);
-            if (targetMoment && targetMoment.visibility !== 'private') {
+            if (targetMoment && canReadMoment(targetMoment, chat)) {
                 if (!targetMoment.comments) targetMoment.comments = [];
                 targetMoment.comments.push({ name: chat.name, content: result.content });
                 
@@ -8580,6 +8584,7 @@ if (typeof getVirtualTimePrompt === 'function') {
         systemPrompt += getVirtualTimePrompt(chat);
     }
 
+    systemPrompt += window.WechatMoments?.aiPrompt(chat) || '';
     try {
         const response = await fetch(`${endpoint}/chat/completions`, {
             method: 'POST',
@@ -8603,6 +8608,7 @@ if (typeof getVirtualTimePrompt === 'function') {
         if (jsonStart !== -1 && jsonEnd !== -1) resultRaw = resultRaw.substring(jsonStart, jsonEnd + 1);
 
         const result = JSON.parse(resultRaw);
+        if (['PIN','UNPIN'].includes(result.action)) { await window.WechatMoments?.applyAiDecision(chat,result); return; }
 
         // ============================
         // 行为处理逻辑
@@ -8726,6 +8732,7 @@ else if (mainText.includes('photo-msg-img')) desc = "[照片]";
                 images: [],
                 likes: 0, isLiked: false, comments: []
             };
+            await window.WechatMoments?.applyAiDecision(chat,result,newMoment);
             momentList.unshift(newMoment);
             chat.lastMomentTime = Date.now();
             await db.chats.put(chat); 
@@ -14309,7 +14316,7 @@ async function triggerAllAiCommentsOnUserPost(moment) {
     const allowedIds = globalData.autoAllowedCharIds || [];
     
     chatList.forEach(chat => {
-        if (!allowedIds.includes(chat.id)) return;
+        if (!allowedIds.includes(chat.id) || !canReadMoment(moment, chat)) return;
         
         // 模拟真人们错峰刷朋友圈，设定一个 5 秒到 30 秒之间的随机打字和思考延迟
         const delay = 5000 + Math.random() * 25000; 
@@ -14330,7 +14337,7 @@ async function evaluateSingleAiCommentOnUserPost(chat, moment) {
 
     // 确保该动态依然存在，且自己没评论过
     const targetMoment = momentList.find(m => m.id === moment.id);
-    if (!targetMoment || targetMoment.visibility === 'private') return;
+    if (!targetMoment || !canReadMoment(targetMoment, chat)) return;
     const hasCommented = targetMoment.comments && targetMoment.comments.some(c => c.name === chat.name);
     if (hasCommented) return;
 
@@ -14380,7 +14387,7 @@ ${recentChat}
 
         const result = JSON.parse(resultRaw);
 
-        if (result.action === 'COMMENT' && result.content) {
+        if (result.action === 'COMMENT' && result.content && momentList.includes(targetMoment) && canReadMoment(targetMoment, chat)) {
             if (!targetMoment.comments) targetMoment.comments = [];
             targetMoment.comments.push({ name: chat.name, content: result.content });
             
@@ -14440,7 +14447,7 @@ async function evaluateAiMoodSocialAction(chat) {
         return `${sender}: ${m.text.replace(/<[^>]+>/g, '[媒体内容]')}`;
     }).join('\n');
 
-    const myMoments = momentList.filter(m => m.userId === 'me' && m.visibility !== 'private').slice(0, 1);
+    const myMoments = momentList.filter(m => m.userId === 'me' && canReadMoment(m, chat)).slice(0, 1);
     let userLatestMomentStr = "无最近动态";
     let userLatestMomentId = null;
     if (myMoments.length > 0) {
@@ -14452,7 +14459,7 @@ async function evaluateAiMoodSocialAction(chat) {
         }
     }
 
-    const systemPrompt = `
+    let systemPrompt = `
 你现在是 "${chat.name}"。你刚刚与用户结束了一次对谈。
 根据你对用户的感情、刚才聊天的氛围和余温，思考你此时内心的涟漪和心情，并做出一个自发的社交决策。
 
@@ -14476,6 +14483,7 @@ ${userLatestMomentStr}
 - 保持沉默: { "action": "NONE" }
 `;
 
+    systemPrompt += window.WechatMoments?.aiPrompt(chat) || '';
     try {
         const response = await fetch(`${endpoint}/chat/completions`, {
             method: 'POST',
@@ -14496,6 +14504,7 @@ ${userLatestMomentStr}
         if (jsonStart !== -1 && jsonEnd !== -1) resultRaw = resultRaw.substring(jsonStart, jsonEnd + 1);
 
         const result = JSON.parse(resultRaw);
+        if (['PIN','UNPIN'].includes(result.action)) { await window.WechatMoments?.applyAiDecision(chat,result); return; }
 
         if (result.action === 'POST' && result.content) {
             const aiHandle = `@${chat.name}`; 
@@ -14510,6 +14519,7 @@ ${userLatestMomentStr}
                 images: [],
                 likes: 0, isLiked: false, comments: []
             };
+            await window.WechatMoments?.applyAiDecision(chat,result,newMoment);
             momentList.unshift(newMoment);
             chat.lastMomentTime = Date.now();
             await db.chats.put(chat);
@@ -14521,7 +14531,7 @@ ${userLatestMomentStr}
         } 
         else if (result.action === 'COMMENT' && result.content && result.targetId) {
             const targetMoment = momentList.find(m => m.id == result.targetId);
-            if (targetMoment && targetMoment.visibility !== 'private') {
+            if (targetMoment && canReadMoment(targetMoment, chat)) {
                 if (!targetMoment.comments) targetMoment.comments = [];
                 targetMoment.comments.push({ name: chat.name, content: result.content });
                 chat.lastMomentTime = Date.now();
@@ -14539,7 +14549,7 @@ ${userLatestMomentStr}
 }
 
 async function triggerAiCommentReply(chat, moment, userCommentText) {
-    if (moment.visibility === 'private') return;
+    if (!canReadMoment(moment, chat)) return;
     // 使用中央路由分流 (分类归入论坛/动态模块)
     const apiConfig = window.getApiCredentials('forum');
     const endpoint = apiConfig.endpoint;
@@ -14609,7 +14619,7 @@ ${commentsHistory}
 
         if (result.action === 'REPLY' && result.content) {
             const targetMoment = momentList.find(m => m.id === moment.id);
-            if (targetMoment && targetMoment.visibility !== 'private') {
+            if (targetMoment && canReadMoment(targetMoment, chat)) {
                 if (!targetMoment.comments) targetMoment.comments = [];
                 // 写入盖楼
                 targetMoment.comments.push({
@@ -14641,7 +14651,7 @@ async function triggerSpontaneousPost(chat) {
 
     const vt = window.getVirtualTimeData ? window.getVirtualTimeData(chat, false) : { timeStr: "12:00" };
 
-    const systemPrompt = `
+    let systemPrompt = `
 你现在是 "${chat.name}"。你正在过着你自己的虚拟一天，你当前的当地时间是：${vt.timeStr}。
 结合你此时的作息阶段（早晨/下午/深夜等）、你的个性和最近的心境，自发地决定是否想要发一条朋友圈分享一下你现在的微小动态或突然的想法。
 
@@ -14655,6 +14665,7 @@ ${getFullPersona(chat)}
 - 如果不发: { "action": "NONE" }
 `;
 
+    systemPrompt += window.WechatMoments?.aiPrompt(chat) || '';
     try {
         const response = await fetch(`${endpoint}/chat/completions`, {
             method: 'POST',
@@ -14675,6 +14686,7 @@ ${getFullPersona(chat)}
         if (jsonStart !== -1 && jsonEnd !== -1) resultRaw = resultRaw.substring(jsonStart, jsonEnd + 1);
 
         const result = JSON.parse(resultRaw);
+        if (['PIN','UNPIN'].includes(result.action)) { await window.WechatMoments?.applyAiDecision(chat,result); return; }
 
         if (result.action === 'POST' && result.content) {
             const aiHandle = `@${chat.name}`; 
@@ -14689,6 +14701,7 @@ ${getFullPersona(chat)}
                 images: [],
                 likes: 0, isLiked: false, comments: []
             };
+            await window.WechatMoments?.applyAiDecision(chat,result,newMoment);
             momentList.unshift(newMoment);
             chat.lastMomentTime = Date.now();
             await db.chats.put(chat);

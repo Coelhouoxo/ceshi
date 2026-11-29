@@ -113,3 +113,25 @@
 .wx-album-copy small{display:block;color:#aaa;font-size:12px!important;margin-top:8px}
 .wxmom-app button:focus-visible{outline:2px solid #07c160;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.wx-bar{transition:none}}
+.wxmom-app .wx-pinned{display:block;color:#576b95;font-size:12px!important;margin-bottom:5px}
+.wx-picker-modal{align-items:stretch!important;justify-content:center!important;padding:0!important}
+.wx-picker{display:flex;flex-direction:column;background:#ededed;width:100%;max-width:520px;height:100%;color:#111;overflow:hidden}
+.wx-picker-head{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;min-height:52px;box-sizing:border-box;background:#ededed;border-bottom:1px solid #ddd}
+.wx-picker-head h2{font-size:17px!important;text-align:center;font-weight:600;margin:0}
+.wx-picker-head button{font-size:15px!important}
+.wxmom-app .wx-green-button{background:#07c160;color:#fff;border-radius:4px;min-height:32px}
+.wx-picker-body{flex:1;min-height:0;overflow:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 25px)}
+.wxmom-app .wx-audience-option{width:100%;display:flex;align-items:center;justify-content:space-between;background:#fff;text-align:left;padding:16px 22px;border-bottom:1px solid #eee}
+.wx-audience-option b{display:block;font-size:16px;font-weight:400}
+.wx-audience-option small{display:block;color:#999;font-size:13px;margin-top:4px}
+.wx-selected{color:#07c160;font-size:23px;min-width:25px;text-align:right}
+.wx-picker-note{font-size:13px;color:#999;padding:12px 22px;line-height:1.6}
+.wx-contact-search{display:block;margin:12px auto;width:calc(100% - 24px);height:36px;padding:0 12px;border:0;border-radius:6px;outline:0;background:#fff;font-size:15px!important}
+.wx-contact-row{display:flex;align-items:center;gap:13px;padding:12px 18px;background:#fff;border-bottom:1px solid #eee;min-height:44px}
+.wx-contact-row span{flex:1;font-size:16px}
+.wx-contact-row input{width:22px;height:22px;accent-color:#07c160;margin:0}
+.wx-group-shortcuts{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 10px}
+.wxmom-app .wx-group-shortcuts button{background:#fff;border-radius:5px;padding:3px 10px;font-size:14px!important;color:#576b95}
+.wx-group-row{display:flex;align-items:center;background:#fff;border-bottom:1px solid #eee;padding:10px 18px;gap:12px}
+.wx-group-row button:first-child{flex:1;text-align:left}
+.wxmom-app .wx-group-row button:last-child{font-size:13px!important;color:#576b95}
