@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="settings-hub.css?v=2">
     <link rel="stylesheet" href="app-fixes.css?v=5">
     <link rel="stylesheet" href="masks.css?v=2">
+    <link rel="stylesheet" href="diary.css?v=1">
 </head>
 <body>
     <div class="phone-frame" id="phoneFrame">
@@ -291,40 +292,13 @@
                     </div>
                 </div>
 
-                <div id="view-diary" class="tab-view" style="background-color: #F2F3F5;">
-    <!-- 1. 选人界面 (默认显示) -->
-    <div id="diary-selection-layer" class="diary-layer active">
-        <div class="diary-page-header">
-            <div class="diary-app-name">他的日记</div>
-            <div class="diary-header-icons">
-                <i class="fas fa-search"></i>
-                <i class="far fa-calendar-alt"></i>
-            </div>
-        </div>
-        
-        <div class="diary-grid-title">选择要查看的日记</div>
-        <div class="diary-selection-grid" id="diarySelectionGrid">
-            <!-- JS 自动填充 -->
-        </div>
-    </div>
-
-    <!-- 2. 日记内容列表界面 (隐藏) -->
-    <div id="diary-content-layer" class="diary-layer">
-        <div class="diary-navbar-sticky">
-            <i class="fas fa-arrow-left" onclick="closeDiaryBook()"></i>
-            <span id="diary-current-name">User</span>
-            <i class="fas fa-pen-fancy" onclick="triggerDiaryGeneration()" style="color: #333;"></i>
-        </div>
-        
-        <div class="diary-scroll-container" id="diaryListContainer">
-            <!-- JS 自动生成日记卡片 -->
-        </div>
-        
-        <!-- 加载/生成状态提示 -->
-        <div id="diary-loading-indicator" style="display:none; text-align:center; padding:20px; color:#999; font-size:12px;">
-            <i class="fas fa-spinner fa-spin"></i> 关于我の
-        </div>
-    </div>
+<div id="view-diary" class="tab-view icity-diary-app">
+ <div id="icityDiaryApp"></div>
+ <input type="file" id="icityDiaryPhotos" accept="image/*" multiple hidden>
+ <div id="icityDiaryModal" class="icity-modal-layer" hidden></div>
+ <div id="icityDiaryToast" role="status" hidden></div>
+ <!-- Retained for the existing diary generation flow. -->
+ <div id="diary-loading-indicator" hidden style="display:none"></div>
 </div>
 
 <div id="view-moments" class="tab-view" style="padding: 0 !important; overflow: hidden;">
@@ -1505,6 +1479,7 @@
     <script src="font-manager.js?v=1" defer></script>
     <script src="app-fixes.js?v=1" defer></script>
     <script src="masks.js?v=1" defer></script>
+    <script src="diary.js?v=1" defer></script>
 <div class="glass-popup-overlay" id="glassPopup">
     <div class="glass-popup-box">
         <div class="glass-popup-title" id="glassTitle">标题</div>
