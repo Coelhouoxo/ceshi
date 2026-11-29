@@ -31,6 +31,16 @@
         event.preventDefault();
         goToPage(currentPage + (event.key === 'ArrowLeft' ? -1 : 1));
     });
+    // Keep horizontal paging available when a child cannot consume the gesture.
+    let pageSwipe;
+    pages.addEventListener('touchstart',e=>{if(e.touches.length===1){const p=e.touches[0];pageSwipe={x:p.clientX,y:p.clientY,page:currentPage};}else pageSwipe=null;},{passive:true});
+    pages.addEventListener('touchend',e=>{
+        const start=pageSwipe;pageSwipe=null;
+        if(!start||gesture?.held||!e.changedTouches.length)return;
+        const point=e.changedTouches[0],dx=point.clientX-start.x,dy=point.clientY-start.y;
+        if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)goToPage(start.page+(dx<0?1:-1));
+    },{passive:true});
+    pages.addEventListener('touchcancel',()=>{pageSwipe=null;},{passive:true});
     let pageWidth = pages.clientWidth;
     new ResizeObserver(() => {
         if (pages.clientWidth === pageWidth) return;

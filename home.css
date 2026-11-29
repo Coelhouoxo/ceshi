@@ -459,4 +459,15 @@ body.has-wallpaper .miu-home {
 .miu-home .miu-tile,.miu-home :is(#app5IconWrapper,#app6IconWrapper){width:var(--miu-app-size);height:var(--miu-app-size);min-width:var(--miu-app-size);min-height:var(--miu-app-size);max-width:var(--miu-app-size);max-height:var(--miu-app-size);border-radius:12px;box-sizing:border-box;flex:none;aspect-ratio:1}
 .miu-home .miu-dock{--miu-dock-tile:calc(var(--miu-app-size) * var(--miu-home-scale))}
 .miu-home .miu-dock .miu-tile{width:var(--miu-dock-tile);height:var(--miu-dock-tile);min-width:var(--miu-dock-tile);min-height:var(--miu-dock-tile);max-width:var(--miu-dock-tile);max-height:var(--miu-dock-tile)}
-.miu-page{touch-action:pan-x;overflow:hidden;overscroll-behavior:none}
+.miu-pages{touch-action:pan-x;overscroll-behavior-y:none}
+.miu-page{touch-action:pan-x;overflow:clip;overscroll-behavior:auto}
+
+/* A frosted liquid lens: transparent centre, refracting rim, directional glints. */
+.miu-dock{position:relative;isolation:isolate;background:linear-gradient(150deg,#ffffff30,#ffffff0a 48%,#ffffff24);border-color:#ffffff9c;-webkit-backdrop-filter:blur(3.2px) saturate(145%);backdrop-filter:blur(3.2px) saturate(145%);box-shadow:0 7px 22px #1a26351c,inset 0 .65px .8px #ffffffe0,inset 0 -.8px 1.1px #ffffff8c}
+.miu-dock>.miu-app{position:relative;z-index:2}
+.dock-liquid-optics{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none;contain:paint}
+.dock-liquid-lens{position:absolute;inset:0;opacity:.88}
+.dock-liquid-wallpaper{position:absolute;background-size:cover;background-position:center;background-repeat:no-repeat}
+.dock-liquid-glint{position:absolute;inset:0;background:var(--dock-rim) center/100% 100% no-repeat;pointer-events:none}
+.miu-dock:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(126deg,#ffffff24,transparent 27% 71%,#ffffff15);box-shadow:inset 1.2px 0 1.4px #ffffff5c,inset -1px 0 1.7px #4c688125}
+@media(prefers-reduced-transparency:reduce){.dock-liquid-optics{display:none}.miu-dock{background:#f3f3f6e8;-webkit-backdrop-filter:none;backdrop-filter:none}}
