@@ -4270,7 +4270,7 @@ async function generateAiReply(chat, isRegenerate = false) {
     const oneDayAgo = Date.now() - (24 * 60 * 60 * 1000); // 24小时前
 
     const userMoments = momentList.filter(m => 
-        m.userId === 'me' &&              // 必须是我的
+        m.userId === 'me' && m.visibility !== 'private' && // 必须是公开的我的动态
         m.id > lastSeenTime &&            // 必须是新发布的（时间晚于已读时间）
         m.id > oneDayAgo                  // 必须是热乎的（24小时内）
     ).slice(0, 3);
@@ -8419,6 +8419,7 @@ async function triggerAiMomentInteraction(chat) {
     // 1. 获取“我(User)”发布的朋友圈
     // 并且过滤掉：1. 并不是我发的 2. AI已经评论过的
     const myUnrepliedMoments = momentList.filter(m => {
+        if (m.visibility === 'private') return false;
         const isMe = (m.userId === 'me');
         if (!isMe) return false;
         
@@ -8483,7 +8484,7 @@ ${momentsText}
         // 执行评论
         if (result.action === 'COMMENT' && result.targetId && result.content) {
             const targetMoment = momentList.find(m => m.id == result.targetId);
-            if (targetMoment) {
+            if (targetMoment && targetMoment.visibility !== 'private') {
                 if (!targetMoment.comments) targetMoment.comments = [];
                 targetMoment.comments.push({ name: chat.name, content: result.content });
                 
@@ -14304,6 +14305,7 @@ window.toggleLoopMode = function() {
  * 当您发布朋友圈时，通知所有被允许的 AI 角色排队过来浏览和评论
  */
 async function triggerAllAiCommentsOnUserPost(moment) {
+    if (moment.visibility === 'private') return;
     const allowedIds = globalData.autoAllowedCharIds || [];
     
     chatList.forEach(chat => {
@@ -14328,7 +14330,7 @@ async function evaluateSingleAiCommentOnUserPost(chat, moment) {
 
     // 确保该动态依然存在，且自己没评论过
     const targetMoment = momentList.find(m => m.id === moment.id);
-    if (!targetMoment) return;
+    if (!targetMoment || targetMoment.visibility === 'private') return;
     const hasCommented = targetMoment.comments && targetMoment.comments.some(c => c.name === chat.name);
     if (hasCommented) return;
 
@@ -14438,7 +14440,7 @@ async function evaluateAiMoodSocialAction(chat) {
         return `${sender}: ${m.text.replace(/<[^>]+>/g, '[媒体内容]')}`;
     }).join('\n');
 
-    const myMoments = momentList.filter(m => m.userId === 'me').slice(0, 1);
+    const myMoments = momentList.filter(m => m.userId === 'me' && m.visibility !== 'private').slice(0, 1);
     let userLatestMomentStr = "无最近动态";
     let userLatestMomentId = null;
     if (myMoments.length > 0) {
@@ -14519,7 +14521,7 @@ ${userLatestMomentStr}
         } 
         else if (result.action === 'COMMENT' && result.content && result.targetId) {
             const targetMoment = momentList.find(m => m.id == result.targetId);
-            if (targetMoment) {
+            if (targetMoment && targetMoment.visibility !== 'private') {
                 if (!targetMoment.comments) targetMoment.comments = [];
                 targetMoment.comments.push({ name: chat.name, content: result.content });
                 chat.lastMomentTime = Date.now();
@@ -14537,6 +14539,7 @@ ${userLatestMomentStr}
 }
 
 async function triggerAiCommentReply(chat, moment, userCommentText) {
+    if (moment.visibility === 'private') return;
     // 使用中央路由分流 (分类归入论坛/动态模块)
     const apiConfig = window.getApiCredentials('forum');
     const endpoint = apiConfig.endpoint;
@@ -14606,7 +14609,7 @@ ${commentsHistory}
 
         if (result.action === 'REPLY' && result.content) {
             const targetMoment = momentList.find(m => m.id === moment.id);
-            if (targetMoment) {
+            if (targetMoment && targetMoment.visibility !== 'private') {
                 if (!targetMoment.comments) targetMoment.comments = [];
                 // 写入盖楼
                 targetMoment.comments.push({

@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="app-fixes.css?v=5">
     <link rel="stylesheet" href="masks.css?v=2">
     <link rel="stylesheet" href="diary.css?v=2">
+    <link rel="stylesheet" href="moments.css?v=1">
 </head>
 <body>
     <div class="phone-frame" id="phoneFrame">
@@ -301,89 +302,8 @@
  <div id="diary-loading-indicator" hidden style="display:none"></div>
 </div>
 
-<div id="view-moments" class="tab-view" style="padding: 0 !important; overflow: hidden;">
-<div id="view-moment" class="active">
-    <!-- 1. 动态背景层 -->
-    <!-- 修改点：onclick 改为 showMenu(event, 'momentBg') -->
-    <div class="moment-bg-layer" id="momentBgLayer" onclick="showMenu(event, 'momentBg')"></div>
-    
-    <!-- 悬浮玻璃卡片 -->
-    <div class="moment-glass-card">
-        <!-- 2. 顶部 Banner -->
-        <div class="moment-header-banner">
-            <!-- 修改点：onclick 改为 showMenu(event, 'momentBanner') -->
-            <img src="https://i.postimg.cc/8z6M7W7M/moment-bg.jpg" id="momentBannerImg" class="moment-banner-img" onclick="showMenu(event, 'momentBanner')">
-            
-            <!-- 顶部操作按钮保持不变 -->
-            <div class="moment-close-btn" onclick="switchAppTab(0)">
-                <i class="fas fa-arrow-left"></i>
-            </div>
-            <div class="moment-fab-btn" onclick="openMomentPublish()">
-                <i class="fas fa-camera"></i>
-            </div>
-        </div>
-        
-        <!-- 个人信息区 -->
-        <div class="moment-profile-section">
-            <!-- 3. 头像 -->
-            <!-- 修改点：onclick 改为 showMenu(event, 'momentAvatar') -->
-            <div class="moment-avatar-container" onclick="showMenu(event, 'momentAvatar')">
-                <img src="https://placehold.co/100x100/pink/white?text=Me" id="momentUserAvatar" class="moment-avatar-img">
-            </div>
-            
-            <!-- 下面的文字部分保持不变 -->
-            <div class="moment-name-row">
-                <div class="moment-user-name" id="momentUserName" onclick="editMomentText('name')">My Name</div>
-                <div class="moment-follow-btn">
-                    <i class="fas fa-user-plus" style="font-size: 14px;"></i> 关注
-                </div>
-            </div>
-            <!-- ... -->
-            
-            <!-- 6. Handle 和 Bio (点击修改) -->
-            <div class="moment-handle" id="momentUserHandle" onclick="editMomentText('handle')">@userid_001</div>
-            <div class="moment-bio-text" id="momentUserBio" onclick="editMomentText('bio')">
-                这里是我的精神角落。记录生活，记录每一个感动的瞬间。
-            </div>
-        </div>
-        
-        <!-- 导航 Tab -->
-        <div class="moment-tab-bar">
-            <div class="moment-tab-item active" onclick="switchMomentTab('all', this)">朋友圈</div>
-            <div class="moment-tab-item" onclick="switchMomentTab('me', this)">我的相册</div>
-        </div>
-        
-        <!-- 动态列表 (Feed) -->
-        <div class="moment-scroll-area" id="momentFeedList">
-            <!-- JS 将在此处生成内容 -->
-        </div>
-    </div>
-</div>
+<div id="view-moments" class="tab-view wxmom-app"><div id="wxMoments"></div><div id="wxMomentModal" hidden></div><div id="wxMomentToast" role="status" hidden></div><input id="wxMomentFiles" type="file" accept="image/*" multiple hidden><input id="wxMomentVisual" type="file" accept="image/*" hidden><div hidden id="momentBgLayer"></div><span hidden id="momentUserHandle"></span></div>
 
-    <!-- 发布动态弹窗 -->
-    <div class="moment-publish-modal" id="momentPublishModal">
-        <div class="moment-publish-box">
-            <div class="mp-modal-title">发布动态</div>
-            <textarea class="mp-input-area" id="mpInputText" placeholder="分享这一刻的想法..."></textarea>
-            
-            <div class="mp-image-selector" onclick="triggerMomentImgUpload()">
-                <i class="fas fa-image"></i> 添加图片 (点击选择)
-            </div>
-            <input type="file" id="momentImgInput" accept="image/*" style="display: none;" onchange="handleMomentImgSelect(this)">
-            
-            <!-- 图片预览区 -->
-            <div id="mpImgPreview" style="display:none; width:100px; height:100px; border-radius:8px; overflow:hidden; margin:0 auto;">
-                <img src="" id="mpPreviewSrc" style="width:100%; height:100%; object-fit:cover;">
-            </div>
-
-            <div class="mp-btn-row">
-                <div class="mp-btn mp-btn-cancel" onclick="closeMomentPublish()">取消</div>
-                <div class="mp-btn mp-btn-pub" onclick="confirmPublishMoment()">发布</div>
-            </div>
-        </div>
-    </div>
-</div>
-                
                 <div id="view-me" class="tab-view ios-account-page">
                     <header class="ios-account-header"><button type="button" class="ios-account-back" onclick="closeApp()" aria-label="返回桌面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button><h1>我的</h1></header>
                     <div class="ios-account-content"><div class="ios-account-group"><button type="button" class="ios-account-mask" onclick="openUserMaskPage()"><span class="ios-account-mask-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v7c0 5-4 9-8 10-4-1-8-5-8-10Z"/><path d="M7 9h2m6 0h2m-9 5c2.5 2 5.5 2 8 0"/></svg></span><span>面具</span><svg class="ios-account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
@@ -1471,7 +1391,7 @@
     <script data-cfasync="false" src="conversation.js?v=10"></script>
     <script defer src="kiss-liquid.js?v=1"></script>
     <script defer src="kiss-bridge.js?v=12"></script>
-    <script data-cfasync="false" src="script.js?v=15"></script>
+    <script data-cfasync="false" src="script.js?v=16"></script>
     <script data-cfasync="false" src="api-settings.js?v=4" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script data-cfasync="false" src="home.js?v=9" defer></script>
@@ -1480,6 +1400,7 @@
     <script src="app-fixes.js?v=1" defer></script>
     <script src="masks.js?v=1" defer></script>
     <script src="diary.js?v=2" defer></script>
+    <script src="moments.js?v=1" defer></script>
 <div class="glass-popup-overlay" id="glassPopup">
     <div class="glass-popup-box">
         <div class="glass-popup-title" id="glassTitle">标题</div>
