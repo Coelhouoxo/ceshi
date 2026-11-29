@@ -14,3 +14,6 @@ other.isHidden=false;other.isRecalled=true;assert.equal(R.resolve(chat,{name:'�
 assert.equal(R.resolve(chat,{name:'我自己',content:''}),null);
 assert.equal(R.plain('<b>你好</b>\n 世界'),'你好 世界');
 console.log('Passed: stable reply identity, edits, duplicate text, deletion, sender matching, hidden/recalled originals.');
+const messages=[];for(let i=0;i<10000;i++){const original={isSelf:i%2===0,text:'原文 '+i,replyKey:'key-'+i};messages.push(original,{isSelf:false,text:'回复',replyCtx:{messageKey:original.replyKey,content:original.text}});}
+const started=performance.now(),indexed=R.index({messages});assert.equal(indexed.targets.size,10000);assert.equal(indexed.threads.get(messages[0])[0],messages[1]);assert.equal(indexed.positions.get(messages[19999]),19999);
+console.log('Indexed 20,000 messages in '+Math.round(performance.now()-started)+' ms.');

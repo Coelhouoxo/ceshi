@@ -154,7 +154,8 @@ function create({host,root}){
  }
  function update(){
   frame=0;
-  if(disposed||!host.isConnected)return;
+  if(disposed||!host.isConnected||doc.hidden)return;
+  const room=host.closest('#chatRoom');if(room&&!room.classList.contains('active'))return;
   const surface=root.querySelector('.surface'),history=root.querySelector('.history');
   if(!surface||!history||!surface.offsetWidth||!surface.offsetHeight)return;
   const surfaceRect=surface.getBoundingClientRect();

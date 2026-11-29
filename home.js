@@ -6,6 +6,7 @@
     let currentPage = 0;
 
     function setCurrentPage(index) {
+        if(currentPage===index&&dots[index]?.hasAttribute('aria-current'))return;
         currentPage = index;
         dots.forEach((dot, position) => {
             if (position === index) dot.setAttribute('aria-current', 'page');
@@ -41,7 +42,7 @@
     const sheets = slides.map(slide => slide.querySelector('.miu-sheet'));
     const dock = home.querySelector('.miu-dock');
     const items = new Map(sheets.flatMap(sheet => Array.from(sheet.children, item => [item.dataset.homeItem, item])));
-    const layoutKey = 'miu-home-layout-v2';
+    const layoutKey = 'miu-home-layout-v3';
 
     function setColumn(item, column) {
         if (item.classList.contains('miu-app')) {
@@ -55,43 +56,58 @@
         return Number(item.style.getPropertyValue('--column')) || 1;
     }
 
-    try {
-        const saved = JSON.parse(localStorage.getItem(layoutKey));
-        if (Array.isArray(saved)) {
-            const restored = new Set();
-            saved.forEach((entries, index) => {
-                const zone = sheets[index];
-                if (!zone || !Array.isArray(entries)) return;
-                entries.forEach(entry => {
-                    if (!Array.isArray(entry)) return;
-                    const [id, col] = entry;
-                    const item = items.get(id);
-                    if (!item || restored.has(id)) return;
-                    restored.add(id);
-                    setColumn(item, Number.isInteger(col) ? col : getColumn(item));
-                    zone.append(item);
-                });
-            });
-            if (!restored.has('dock-forum')) {
-                const firstSheet = sheets[0];
-                const books = items.get('books');
-                const duo = items.get('duo');
-                const next = books?.parentElement === firstSheet ? books : duo?.parentElement === firstSheet ? duo : null;
-                firstSheet.insertBefore(items.get('dock-forum'), next);
+    // App cells have their own bounded grid; widgets retain their saved order.
+    const appIds=[...items].filter(([,item])=>item.classList.contains('miu-app')).map(([id])=>id);
+    const appGrids=sheets.map(sheet=>{
+        const grid=document.createElement('div');grid.className='miu-app-grid';
+        const anchor=[...sheet.children].find(n=>n.classList.contains('miu-app'));
+        sheet.insertBefore(grid,anchor||null);return grid;
+    });
+    let saved=null;
+    try{saved=JSON.parse(localStorage.getItem(layoutKey));}catch{}
+    let widgets=saved?.widgets;
+    if(!saved){try{widgets=JSON.parse(localStorage.getItem('miu-home-layout-v2'));}catch{}}
+    if(Array.isArray(widgets)){
+        const restored=new Set();
+        widgets.slice(0,sheets.length).forEach((entries,i)=>{
+            if(!Array.isArray(entries))return;
+            for(const entry of entries){
+                if(!Array.isArray(entry))continue;
+                const [id,col]=entry,item=items.get(id);
+                if(!item||item.classList.contains('miu-app')||restored.has(id))continue;
+                restored.add(id);setColumn(item,Number.isInteger(col)?col:1);sheets[i].append(item);
             }
-        }
-    } catch {
-        // The default DOM order is usable when storage is unavailable.
+        });
     }
-
-    function saveLayout() {
-        const layout = sheets.map(zone => Array.from(zone.children, item => [item.dataset.homeItem, getColumn(item)]));
-        try {
-            localStorage.setItem(layoutKey, JSON.stringify(layout));
-        } catch {
-            // Keep the current arrangement usable for this session.
-        }
+    HomeLayout.arrange(saved?.apps,appIds,sheets.length).forEach((ids,i)=>{
+        ids.forEach(id=>appGrids[i].append(items.get(id)));
+    });
+    // Keep apps grouped between the main widgets and the lower decoration.
+    for(let i=0;i<sheets.length;i++){
+        const anchor=i===0?items.get('duo'):i===1?null:items.get('camera');
+        if(anchor?.parentElement===sheets[i])sheets[i].insertBefore(appGrids[i],anchor);
+        else if(i===1)sheets[i].append(appGrids[i]);
     }
+    function saveLayout(){
+        const layout={version:3,apps:appGrids.map(grid=>[...grid.children].map(n=>n.dataset.homeItem)),widgets:sheets.map(zone=>[...zone.children].filter(n=>n.dataset.homeItem).map(n=>[n.dataset.homeItem,getColumn(n)]))};
+        try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch{}
+        queueHomeFit();
+    }
+    let fitFrame=0;
+    function queueHomeFit(){if(!fitFrame)fitFrame=requestAnimationFrame(fitHome);}
+    function fitHome(){
+        fitFrame=0;
+        const available=pages.clientHeight;
+        if(!available)return;
+        const natural=Math.max(...sheets.map(sheet=>sheet.offsetHeight));
+        const scale=Math.min(1,available/Math.max(1,natural));
+        const value=String(Math.floor(scale*1000)/1000);
+        if(home.style.getPropertyValue('--miu-home-scale')!==value)home.style.setProperty('--miu-home-scale',value);
+    }
+    new ResizeObserver(queueHomeFit).observe(pages);
+    for(const sheet of sheets)new ResizeObserver(queueHomeFit).observe(sheet);
+    home.addEventListener('load',queueHomeFit,true);
+    saveLayout();
 
     let gesture;
     let suppressClickUntil = 0;
@@ -126,6 +142,7 @@
             preview.inert = true;
             preview.style.width = rect.width + 'px';
             preview.style.height = rect.height + 'px';
+            if(item.classList.contains('miu-app')){const tile=item.querySelector('.miu-tile');preview.style.setProperty('--miu-app-size',tile.getBoundingClientRect().width+'px');}
             item.classList.add('miu-drag-source');
             home.append(preview);
             state.preview = preview;
@@ -137,14 +154,16 @@
     function findDrop(state) {
         const hit = document.elementFromPoint(state.x, state.y);
         const dotIndex = dots.indexOf(hit);
-        if (dotIndex >= 0) return { zone: sheets[dotIndex], dot: hit, column: getColumn(state.item) };
+        if (dotIndex >= 0) {const zone=state.item.classList.contains('miu-app')?appGrids[dotIndex]:sheets[dotIndex];if(state.item.classList.contains('miu-app')&&!HomeLayout.canPlace(zone.children.length,state.item.parentElement===zone))return null;return {zone,dot:hit,column:getColumn(state.item)};}
         if (!hit || !home.contains(hit)) return null;
 
         const isApp = state.item.classList.contains('miu-app');
-        const zone = sheets[slides.indexOf(hit.closest('.miu-page'))];
+        const pageIndex=slides.indexOf(hit.closest('.miu-page'));
+        const zone = (isApp?appGrids:sheets)[pageIndex];
         if (!zone) return null;
 
-        const candidates = Array.from(zone.children).filter(item => item !== state.item);
+        const candidates = Array.from(zone.children).filter(item => item !== state.item&&item.dataset.homeItem);
+        if(isApp&&!HomeLayout.canPlace(zone.children.length,state.item.parentElement===zone)&&!hit.closest('.miu-app'))return null;
         const target = hit.closest('[data-home-item]');
         const bounds = zone.getBoundingClientRect();
         const style = getComputedStyle(zone);
@@ -161,11 +180,13 @@
             return { zone, target, before: state.y < targetRect.top + targetRect.height / 2 ? target : target.nextElementSibling, column };
         }
         if (target === state.item) return null;
+        if(!isApp&&target?.classList.contains('miu-app'))return null;
 
         const before = candidates.find(item => {
             const rect = item.getBoundingClientRect();
             return state.y < rect.top || (state.y < rect.bottom && state.x < rect.left + rect.width / 2);
         });
+        if(isApp&&!HomeLayout.canPlace(zone.children.length,state.item.parentElement===zone))return null;
         return { zone, before, target: before, column };
     }
 
@@ -196,9 +217,7 @@
             paintGesture(state);
             return;
         }
-        const slide = slides[currentPage];
-        if (state.y < area.top + 36) slide.scrollTop -= 10;
-        if (state.y > area.bottom - 36) slide.scrollTop += 10;
+
     }
 
     function moveGesture(event, point) {
@@ -248,7 +267,7 @@
             drop.zone.insertBefore(state.item, drop.before || null);
             setColumn(state.item, drop.column);
         }
-        if (drop.dot) goToPage(sheets.indexOf(drop.zone), true);
+        if (drop.dot) goToPage((state.item.classList.contains('miu-app')?appGrids:sheets).indexOf(drop.zone), true);
         saveLayout();
     }
 

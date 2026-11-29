@@ -398,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
     history.addEventListener('click',event=>{if(Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();}},true);
     root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('.menu-layer').hidden){event.preventDefault();closeMenu();input.focus();}});
     history.addEventListener('scroll',()=>{ $('.jump').hidden = history.scrollHeight-history.scrollTop-history.clientHeight<180; optics.schedule(); },{passive:true});
-    const rimObservers = new Map();
+    const rimObserver = new ResizeObserver(entries=>{for(const {target}of entries){traceIncomingBubble(target);optics.invalidate(target.closest('.message-wrapper'));}});
     function traceIncomingBubble(bubble) {
         const outline = bubble.querySelector('.incoming-rim path');
         if (!outline) return;
@@ -411,8 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
         outline.setAttribute('d', `M18.5 .4 H${w-18.5} C${w-8.5} .4 ${w-.4} 8.5 ${w-.4} 18.5 V${h-18.5} C${w-.4} ${h-8.5} ${w-8.5} ${h-.4} ${w-18.5} ${h-.4} ${bottomLeft} V18.5 C.4 8.5 8.5 .4 18.5 .4Z`);
     }
     function mountIncomingRims() {
-        for (const observer of rimObservers.values()) observer.disconnect();
-        rimObservers.clear();
+        rimObserver.disconnect();
         if (!host.hasAttribute('wallpaper')) return;
         for (const bubble of root.querySelectorAll('.received :is(.message-bubble:not(.html-bubble), .voice-bubble)')) {
             const ns = 'http://www.w3.org/2000/svg';
@@ -424,19 +423,25 @@ document.addEventListener('DOMContentLoaded', () => {
             rim.append(path);
             bubble.append(rim);
             traceIncomingBubble(bubble);
-            if (typeof ResizeObserver === 'function') {
-                const observer = new ResizeObserver(() => {
-                    traceIncomingBubble(bubble);
-                    optics.invalidate(bubble.closest('.message-wrapper'));
-                });
-                observer.observe(bubble);
-                rimObservers.set(bubble, observer);
-            }
+            rimObserver.observe(bubble);
         }
+    }
+    function syncContact(){
+        const title=document.getElementById('roomTitle').textContent;if($('.name b').textContent!==title)$('.name b').textContent=title;
+        const avatar = document.getElementById('conversation-avatar');
+        const image = $('.contact img.avatar');
+        const src=avatar?.getAttribute('src')||'';if(image.getAttribute('src')!==src)image.setAttribute('src',src);
+        image.hidden = !avatar?.getAttribute('src');
+        let initial = $('.avatar-initial');
+        if (!initial) { initial=document.createElement('span');initial.className='avatar avatar-initial';$('.contact').prepend(initial); }
+        initial.textContent = document.getElementById('conversation-initial').textContent;
+        initial.hidden = !image.hidden;
+        image.onerror = () => { image.hidden = true; initial.hidden = false; };
     }
     const replies=ChatReplies.create({host,root,chat:()=>chatList.find(c=>String(c.id)===String(currentChatId)),source,makeRow,cancel:()=>cancelReply(),schedule});
     function sync() {
         pending = 0;
+        if(!room.classList.contains('active')||document.hidden)return;
         const changed = previousId !== currentChatId;
         const stick = changed || history.scrollHeight-history.scrollTop-history.clientHeight<180;
         const scroll = history.scrollTop;
@@ -449,16 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.scrollTo(0,0);
             document.getElementById('appOverlay').scrollTop = 0;
         }
-        $('.name b').textContent = document.getElementById('roomTitle').textContent;
-        const avatar = document.getElementById('conversation-avatar');
-        const image = $('.contact img.avatar');
-        image.src = avatar?.getAttribute('src') || '';
-        image.hidden = !avatar?.getAttribute('src');
-        let initial = $('.avatar-initial');
-        if (!initial) { initial=document.createElement('span');initial.className='avatar avatar-initial';$('.contact').prepend(initial); }
-        initial.textContent = document.getElementById('conversation-initial').textContent;
-        initial.hidden = !image.hidden;
-        image.onerror = () => { image.hidden = true; initial.hidden = false; };
+        syncContact();
         const background = getComputedStyle(room).backgroundImage;
         const url = background.match(/^url\(["']?(.*?)["']?\)$/)?.[1] || '';
         host.toggleAttribute('wallpaper',!!url);
@@ -518,11 +514,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function schedule() { if (!pending) pending=requestAnimationFrame(sync); }
     new MutationObserver(schedule).observe(source,{childList:true,subtree:true,characterData:true});
-    new MutationObserver(schedule).observe(document.getElementById('roomTitle'),{childList:true,characterData:true,subtree:true});
+    new MutationObserver(()=>{if(room.classList.contains('active')){syncContact();optics.schedule();}}).observe(document.getElementById('roomTitle'),{childList:true,characterData:true,subtree:true});
     new MutationObserver(schedule).observe(room,{attributes:true,attributeFilter:['class','style']});
     nativeInput.addEventListener('input',()=>{if(root.activeElement!==input){input.value=nativeInput.value;submit.classList.toggle('send',!!input.value.trim());}});
     window.addEventListener('resize',()=>{closeMenu();schedule();},{passive:true});
     room.addEventListener('chat-appearance-change',schedule);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
     new MutationObserver(()=>{const c=chatList.find(c=>String(c.id)===String(currentChatId));root.querySelectorAll('.tapback').forEach(b=>MessageReactions.paintBadge(b,c,host.hasAttribute('wallpaper'),host.hasAttribute('dark-backdrop')));}).observe(host,{attributes:true,attributeFilter:['dark-backdrop','wallpaper']});
     schedule();
 });

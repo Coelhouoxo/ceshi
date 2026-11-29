@@ -238,25 +238,19 @@ function paintConversationContour(bubble) {
     contour.style.transform = row?.classList.contains('user') && tail ? 'scaleX(-1)' : 'none';
 }
 
+const conversationContourObservers = new WeakMap();
 function refreshConversationPhotos(history) {
-    for (const contour of history.querySelectorAll('.conversation-contour')) {
-        const bubble = contour.parentElement;
-        const measure = () => paintConversationContour(bubble);
-        measure();
-        if (typeof ResizeObserver === 'function') {
-            const observer = new ResizeObserver(() => {
-                if (!bubble.isConnected) { observer.disconnect(); return; }
-                measure();
-            });
-            observer.observe(bubble);
-            // Removed message elements are released when their render container changes.
-            const cleanup = new MutationObserver(() => {
-                if (bubble.isConnected) return;
-                observer.disconnect();
-                cleanup.disconnect();
-            });
-            cleanup.observe(history, {childList: true});
-        }
+    let state=conversationContourObservers.get(history);
+    if(!state&&typeof ResizeObserver==='function'){
+        const elements=new Set();
+        const resize=new ResizeObserver(entries=>{for(const {target}of entries)if(target.isConnected)paintConversationContour(target);});
+        const cleanup=new MutationObserver(()=>{for(const bubble of elements)if(!history.contains(bubble)){resize.unobserve(bubble);elements.delete(bubble);}});
+        cleanup.observe(history,{childList:true});
+        state={elements,resize};conversationContourObservers.set(history,state);
+    }
+    for(const contour of history.querySelectorAll('.conversation-contour')){
+        const bubble=contour.parentElement;paintConversationContour(bubble);
+        if(state&&!state.elements.has(bubble)){state.elements.add(bubble);state.resize.observe(bubble);}
     }
     for (const wave of history.querySelectorAll('.voice-bubble .voice-animate-icon')) {
         const pattern = [6, 12, 17, 9, 21, 33, 25, 13, 7, 17, 27, 21, 12, 6, 11, 18, 29, 36, 18, 11, 22, 28, 14, 8, 16, 24, 18, 8, 14, 25, 31, 19, 10, 17, 9, 5];

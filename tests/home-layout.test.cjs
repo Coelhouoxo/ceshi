@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const L=require('../home-layout.js');
+const ids=[...L.active,'cloud','feather','star'];
+const pages=L.arrange(null,ids);
+assert.deepEqual(pages[0],L.active);assert.deepEqual(pages[1],['cloud','feather','star']);
+const repaired=L.arrange([[...ids,'invalid','chat'],['api']],ids);
+assert(repaired.every(p=>p.length<=8));assert.deepEqual(new Set(repaired.flat()),new Set(ids));
+assert.equal(L.canPlace(8,false),false);assert.equal(L.canPlace(8,false,true),true);assert.equal(L.canPlace(8,true),true);assert.equal(L.canPlace(7,false),true);
+const reordered=L.arrange([['gallery','chat'],['api'],['star']],ids);assert.deepEqual(reordered[0].slice(0,2),['gallery','chat']);assert(reordered[2].includes('star'));
+console.log('Passed: active apps first, eight-cell capacity, overflow/duplicate repair, saved placement, full-page swap rules.');
