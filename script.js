@@ -2832,10 +2832,7 @@ async function sendMsg() {
     }
 
     if (activeReplyContext) {
-        newMsg.replyCtx = {
-            name: activeReplyContext.name,
-            content: activeReplyContext.content
-        };
+        newMsg.replyCtx = { ...activeReplyContext };
         cancelReply(); 
     }
     

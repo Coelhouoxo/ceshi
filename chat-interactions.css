@@ -37,3 +37,16 @@
 .tapback .tapback-glyph{color:var(--reaction-ink,#fff);text-shadow:none;font:20px/1 'Apple Color Emoji','Segoe UI Emoji',sans-serif}
 .tapback .tapback-shape{display:none!important}
 .cs-preview-history .tapbacks{top:-27px}
+/* Quoted messages retain KISS contours and use the original sender's palette. */
+:host([custom-user]) .reply-reference.from-me{--quote-fill:var(--cs-user);--quote-color:var(--cs-user-ink);--quote-edge:color-mix(in srgb,var(--cs-user-ink) 28%,var(--cs-user))}
+:host([custom-ai]) .reply-reference.from-them{--quote-fill:var(--cs-ai);--quote-color:var(--cs-ai-ink);--quote-edge:color-mix(in srgb,var(--cs-ai-ink) 28%,var(--cs-ai))}
+:host([custom-ai][wallpaper]) .reply-reference.from-them .reply-excerpt::before{background:var(--cs-ai);backdrop-filter:none;-webkit-backdrop-filter:none}
+.reply-unavailable .reply-excerpt::before{display:none}
+.reply-reference.reply-unavailable{--quote-color:var(--muted)!important;--quote-edge:var(--muted)!important}
+.reply-feed .message-wrapper{margin-top:14px}
+.reply-feed .reply-origin{margin-bottom:8px}
+.reply-feed .reply-origin .message-bubble{max-width:79%}
+.replying .reply-focus{padding-inline:var(--chat-gutter)}
+.reply-focus .message-bubble-row{width:100%}
+.reply-anchor>.reply-connector{z-index:0}
+.reply-reference{cursor:pointer}

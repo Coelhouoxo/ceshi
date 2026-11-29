@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     referenceStyle.rel = 'stylesheet';
     referenceStyle.href = 'ios26-messages.css?v=5';
     root.append(referenceStyle);
-    const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=2';root.append(interactions);
+    const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=3';root.append(interactions);
     const extra = document.createElement('style');
     extra.textContent = `
         .avatar-initial{display:grid;place-items:center;font-size:29px;color:white;background:linear-gradient(145deg,#b1cde6,#7d8bb7)}
@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     submit.onclick = async () => {
         nativeInput.value = input.value;
+        if(!activeReplyContext&&input.value.trim())activeReplyContext=replies.composeContext();
         await sendMsg();
         input.value = nativeInput.value;
         updateInput();
@@ -262,14 +263,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const copy = cleanClone(content);
             while (copy.firstChild) bubble.append(copy.firstChild);
             if (Array.from(bubble.textContent.trim()).length === 1) bubble.classList.add('single-glyph');
-            const reply = nativeRow.querySelector('.reply-tiny-bubble');
-            if (reply) {
-                const quote = document.createElement('div');
-                quote.className = 'quoted-message';
-                quote.textContent = reply.textContent;
-                bubble.prepend(quote);
-                row.classList.add('has-reply');
-            }
             line.append(bubble);
         } else if (content.querySelector('.conversation-photo')) {
             line.append(attachPhotos(content,row,key));
@@ -389,7 +382,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let picked;if(box.height>bounds.height*.28){picked=document.createElement('div');picked.className='message-bubble';picked.textContent=selected.textContent;preview.classList.add('cs-menu-excerpt');}else picked=selected.cloneNode(true);
         picked.querySelectorAll('.tapbacks,iframe,video,object,embed,.cs-message-avatar').forEach(n=>n.remove());preview.append(picked);preview.style.width=Math.min(box.width,bounds.width-30)+'px';
         const actions=[['reply','回复'],['copy','拷贝'],['edit','编辑'],[sent?'recall':'regen',sent?'撤回':'重新生成'],['multi','选择信息']];
-        for(const [action,label]of actions){if(action==='recall'&&message.timestamp&&Date.now()-message.timestamp>120000)continue;const b=document.createElement('button');b.className='message-action';b.setAttribute('role','menuitem');b.innerHTML=svg(action==='multi'?'select':['recall','regen'].includes(action)?'undo':action);const text=document.createElement('span');text.textContent=label;b.append(text);if(action==='reply'||action==='copy')b.classList.add('menu-group-end');b.onclick=()=>{if(!chat.messages.includes(message)||String(currentChatId)!==String(chat.id)){closeMenu();return;}activeMsgIndex=chat.messages.indexOf(message);activeMsgElement=sourceContent;closeMenu();handleMenuAction(action);schedule();};list.append(b);}
+        for(const [action,label]of actions){if(action==='recall'&&message.timestamp&&Date.now()-message.timestamp>120000)continue;const b=document.createElement('button');b.className='message-action';b.setAttribute('role','menuitem');b.innerHTML=svg(action==='multi'?'select':['recall','regen'].includes(action)?'undo':action);const text=document.createElement('span');text.textContent=label;b.append(text);if(action==='reply'||action==='copy')b.classList.add('menu-group-end');b.onclick=()=>{if(!chat.messages.includes(message)||String(currentChatId)!==String(chat.id)){closeMenu();return;}activeMsgIndex=chat.messages.indexOf(message);activeMsgElement=sourceContent;closeMenu();handleMenuAction(action);if(action==='reply'&&activeReplyContext){activeReplyContext=ChatReplies.context(message,activeReplyContext);input.focus();}schedule();};list.append(b);}
         layer.append(scrim,strip,preview,menu);layer.hidden=false;
         const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
         const layout=()=>{const topInset=Math.max(12,parseFloat(getComputedStyle($('.floating-header')).paddingTop)||0),bottom=bounds.height-16,stripSpace=72,previewHeight=Math.min(preview.offsetHeight,bounds.height*.29);menu.style.maxHeight=Math.max(64,Math.min(310,bottom-topInset-stripSpace-previewHeight-12))+'px';const h=menu.offsetHeight,w=menu.offsetWidth;const top=clamp(box.top-bounds.top-stripSpace,topInset,bottom-stripSpace-previewHeight-h-12);const left=clamp(box.left-bounds.left,12,bounds.width-preview.offsetWidth-12);preview.style.left=left+'px';preview.style.top=top+stripSpace+'px';menu.style.top=top+stripSpace+previewHeight+12+'px';menu.style.left=clamp(sent?box.right-bounds.left-w:box.left-bounds.left,12,bounds.width-w-12)+'px';const sw=strip.offsetWidth,sl=clamp(sent?box.right-bounds.left-sw:box.left-bounds.left,12,bounds.width-sw-12);strip.style.top=top+'px';strip.style.left=sl+'px';strip.style.setProperty('--picker-left',clamp((sent?left:box.right-bounds.left)-sl,18,sw-65)+'px');};layout();menu.tabIndex=-1;menu.focus({preventScroll:true});
@@ -421,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const observer of rimObservers.values()) observer.disconnect();
         rimObservers.clear();
         if (!host.hasAttribute('wallpaper')) return;
-        for (const bubble of history.querySelectorAll('.received :is(.message-bubble:not(.html-bubble), .voice-bubble)')) {
+        for (const bubble of root.querySelectorAll('.received :is(.message-bubble:not(.html-bubble), .voice-bubble)')) {
             const ns = 'http://www.w3.org/2000/svg';
             const rim = document.createElementNS(ns, 'svg');
             rim.setAttribute('class', 'incoming-rim');
@@ -441,6 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
+    const replies=ChatReplies.create({host,root,chat:()=>chatList.find(c=>String(c.id)===String(currentChatId)),source,makeRow,cancel:()=>cancelReply(),schedule});
     function sync() {
         pending = 0;
         const changed = previousId !== currentChatId;
@@ -494,6 +488,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 rows.push(note);
             }
         }
+        replies.sync(rows,typeof activeReplyContext!=='undefined'?activeReplyContext:null);
         rows.forEach((row,index)=>{
             if (!row.classList.contains('message-wrapper')) return;
             const next = rows[index+1];
@@ -513,16 +508,6 @@ document.addEventListener('DOMContentLoaded', () => {
         history.replaceChildren(...rows);
         mountIncomingRims();
         const composer=$('.composer');
-        let reply = $('.reply-compose');
-        if (typeof activeReplyContext !== 'undefined' && activeReplyContext) {
-            if (!reply) {
-                reply=document.createElement('div');reply.className='reply-compose glass';
-                const text=document.createElement('span'),cancel=document.createElement('button');
-                cancel.textContent='×';cancel.setAttribute('aria-label','取消回复');cancel.onclick=()=>{cancelReply();schedule();};
-                reply.append(text,cancel);composer.prepend(reply);
-            }
-            reply.querySelector('span').textContent = activeReplyContext.name + ' · ' + activeReplyContext.content;
-        } else reply?.remove();
         if (document.activeElement !== nativeInput && root.activeElement !== input) {
             input.value = nativeInput.value;
             updateInput();
