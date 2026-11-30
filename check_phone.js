@@ -7,117 +7,42 @@
 
     // 1. 注入 HTML 结构
     const htmlTemplate = `
-    <!-- 隐藏的文件上传 Input -->
-    <input type="file" id="cp-wallpaper-input" accept="image/*" style="display:none;">
-
-    <!-- 1. 选人遮罩 -->
-    <div id="cp-selector-overlay">
-        <div class="cp-blue-glass">
-            <div class="cp-blue-header">选择要检查的设备</div>
-            <div class="couple-scroll-area" id="phone-char-list" style="flex:1; overflow-y:auto;"></div>
-            <div class="wb-cancel-btn" onclick="closeCheckPhoneSelector()" style="margin-top:20px; text-align:center; cursor:pointer; color:#666;">取消</div>
+    <input type="file" id="cp-wallpaper-input" accept="image/*" hidden>
+    <div id="cp-selector-overlay"><div class="cp-blue-glass"><div class="cp-blue-header">选择要检查的设备</div><div class="couple-scroll-area" id="phone-char-list"></div><button type="button" class="cp-selector-cancel" onclick="closeCheckPhoneSelector()">取消</button></div></div>
+    <div id="phone-system-overlay" onclick="handleOverlayClick(event)"><div class="phone-bezel" onclick="event.stopPropagation()">
+      <div class="phone-screen-layer" id="phoneScreenBg"></div>
+      <div class="cp-status-bar" aria-hidden="true"><span>▂▄▆ 中国移动 ◉</span><time id="cpStatusTime">09:41</time><span>100% ▰</span></div>
+      <section id="cpHomeScreen" class="cp-springboard" aria-label="角色手机桌面">
+        <header class="cp-home-header"><button type="button" onclick="exitPhoneSystem()" aria-label="退出查手机">退出</button><span id="cpDeviceName">手机</span><button type="button" onclick="cpLockPhone()" aria-label="锁定手机">锁屏</button></header>
+        <div id="cpHomeApps" class="cp-home-apps"></div>
+        <p id="cpHomeHint" class="cp-home-hint"></p><div class="cp-home-dots" aria-hidden="true">● <span>●</span></div><nav id="cpHomeDock" class="cp-home-dock" aria-label="手机常用应用"></nav>
+      </section>
+      <section class="lock-screen-panel" id="phoneLockScreen" aria-label="手机锁屏">
+        <div class="ls-clock-container"><time class="ls-time-huge" id="lsTimeHuge">09:41</time><div class="ls-date-header" id="lsDateHeader"></div></div>
+        <button type="button" class="ls-exit-btn" onclick="exitPhoneSystem()" aria-label="退出查手机">退出</button>
+        <button type="button" id="cpLockNotice" class="cp-lock-notice" onclick="cpUnlockNotice()" hidden><span class="cp-lock-notice-icon">●●</span><span><strong>微信</strong><small id="cpLockNoticeText"></small></span><time>现在</time></button>
+        <div class="lock-screen-loading" id="lsLoading" role="status"><div class="cp-spinner"></div><span class="loading-text">正在解锁…</span></div>
+        <div class="cp-lock-bottom"><div class="slider-container" id="unlockSlider"><span class="slider-text">滑动来解锁</span><button type="button" class="slider-knob" id="unlockKnob" aria-label="滑动解锁，或按回车解锁">➜</button></div><button type="button" class="cp-lock-camera" onclick="document.getElementById('cp-wallpaper-input').click()" aria-label="更换手机壁纸"><span>▰</span><span>◉</span></button></div>
+      </section>
+      <section class="app-main-container" id="appMainContainer" hidden>
+        <header class="cp-app-header"><button type="button" class="cp-icon-btn cp-back-button" onclick="handleHeaderBack()">手机</button><h1 class="cp-header-title" id="cpHeaderTitle">手机</h1><button type="button" class="cp-icon-btn" onclick="refreshPhoneData()" id="headerRefreshBtn" aria-label="刷新手机记录"><i class="fas fa-sync-alt" id="refreshIcon"></i><span>刷新</span></button></header>
+        <div class="cp-content-area" id="cpContentArea">
+          <div class="cp-page-view" id="view-msg"><div id="msgListContainer"></div></div>
+          <div class="cp-page-view" id="view-memo"><div id="memoListContainer"></div></div>
+          <div class="cp-page-view" id="view-shop"><div id="shopListContainer"></div></div>
+          <div class="cp-page-view" id="view-tiktok"><div id="tiktokListContainer"></div></div>
+          <div class="cp-page-view" id="view-search"><div class="cp-safari-address"><span>http://</span><span>⌕ 搜索</span></div><h2 class="cp-history-title">浏览历史</h2><div id="searchListContainer"></div></div>
+          <div class="cp-page-view" id="view-calls"><div id="cpCallsList"></div></div>
+          <div class="cp-page-view" id="view-alarms"><div id="cpAlarmsList"></div></div>
+          <div class="cp-page-view" id="view-drafts"><div id="cpDraftsList"></div></div>
+          <div class="cp-page-view" id="view-music"><div id="cpMusicList"></div></div>
+          <div class="cp-page-view" id="view-photos"><div id="cpPhotosList"></div></div>
+          <div class="cp-page-view" id="view-settings"><div id="cpPhoneSettings"></div></div>
         </div>
-    </div>
-
-    <!-- 2. 手机系统 -->
-    <div id="phone-system-overlay" onclick="handleOverlayClick(event)">
-        <div class="phone-bezel" onclick="event.stopPropagation()">
-            <!-- 壁纸层 -->
-            <div class="phone-screen-layer" id="phoneScreenBg" onclick="handleWallpaperClick(event)"></div>
-
-            <!-- A. 锁屏层 (极简+换壁纸) -->
-            <!-- 点击这个区域(空白处)会触发 handleWallpaperClick 换壁纸 -->
-            <div class="lock-screen-panel" id="phoneLockScreen" onclick="handleWallpaperClick(event)">
-
-            <div class="ls-exit-btn" onclick="window.exitPhoneSystem(); event.stopPropagation();">
-                    <i class="fas fa-times"></i>
-                </div>
-                
-                <!-- 纯净的时间日期 (无状态栏) -->
-                <div class="ls-clock-container">
-                    <div class="ls-date-header" id="lsDateHeader">10月9日 星期四</div>
-                    <div class="ls-time-huge" id="lsTimeHuge">09:00</div>
-                </div>
-                
-                <!-- 加载提示 -->
-                <div class="lock-screen-loading" id="lsLoading">
-                    <div class="cp-spinner"></div>
-                    <span class="loading-text">解锁中...</span>
-                </div>
-
-                <!-- 原始样式的滑动条 (阻止点击冒泡，防止拖动时触发换壁纸) -->
-                <div class="slider-container" id="unlockSlider" onclick="event.stopPropagation()">
-                    <div class="slider-text">滑动查看内容</div>
-                    <div class="slider-knob" id="unlockKnob"><i class="fas fa-chevron-right"></i></div>
-                </div>
-            </div>
-
-            <!-- B. APP 主界面容器 -->
-            <div class="app-main-container" id="appMainContainer">
-                
-                <!-- 顶部标题栏 -->
-                <div class="cp-app-header">
-                    <!-- 左侧：返回箭头 (无背景) -->
-                    <div class="cp-icon-btn" onclick="handleHeaderBack()">
-                        <i class="fas fa-chevron-left"></i>
-                    </div>
-                    
-                    <div class="cp-header-title" id="cpHeaderTitle">手机</div>
-                    
-                    <!-- 右侧：刷新 (无背景) -->
-                    <div class="cp-icon-btn" onclick="refreshPhoneData()" id="headerRefreshBtn">
-                        <i class="fas fa-sync-alt" id="refreshIcon" style="font-size:16px;"></i>
-                    </div>
-                </div>
-
-                <!-- 列表内容区 -->
-                <div class="cp-content-area" id="cpContentArea">
-                    <div class="cp-page-view active" id="view-msg"><div id="msgListContainer"></div></div>
-                    <div class="cp-page-view" id="view-memo"><div id="memoListContainer"></div></div>
-                    <div class="cp-page-view" id="view-shop"><div id="shopListContainer"></div></div>
-                    <div class="cp-page-view" id="view-tiktok"><div id="tiktokListContainer"></div></div>
-                    <div class="cp-page-view" id="view-search"><div id="searchListContainer"></div></div>
-                </div>
-
-                <!-- 底部 Tab 导航 -->
-                <div class="cp-tab-bar" id="cpTabBar">
-                    <div class="cp-tab-item active" onclick="switchPhoneTab('msg', this)">
-                        <i class="fas fa-comment cp-tab-icon"></i><span class="cp-tab-label">微信</span>
-                    </div>
-                    <div class="cp-tab-item" onclick="switchPhoneTab('memo', this)">
-                        <i class="far fa-sticky-note cp-tab-icon"></i><span class="cp-tab-label">备忘录</span>
-                    </div>
-                    <div class="cp-tab-item" onclick="switchPhoneTab('shop', this)">
-                        <i class="fas fa-shopping-bag cp-tab-icon"></i><span class="cp-tab-label">购物</span>
-                    </div>
-                    <div class="cp-tab-item" onclick="switchPhoneTab('tiktok', this)">
-                        <i class="fab fa-tiktok cp-tab-icon"></i><span class="cp-tab-label">抖音</span>
-                    </div>
-                    <div class="cp-tab-item" onclick="switchPhoneTab('search', this)">
-                        <i class="fab fa-safari cp-tab-icon"></i><span class="cp-tab-label">浏览器</span>
-                    </div>
-                </div>
-
-                <!-- ★★★ 详情页覆盖层 (全屏覆盖) ★★★ -->
-                <div class="cp-detail-view" id="cpDetailView">
-                    <!-- 详情页头部 (复用) -->
-                    <div class="cp-app-header" style="background:#F2F3F5; border-bottom:1px solid #e0e0e0;">
-                        <div class="cp-icon-btn" onclick="closeDetailView()">
-                            <i class="fas fa-chevron-left"></i>
-                        </div>
-                        <div class="cp-header-title" id="cpDetailTitle">详情</div>
-                        <div class="cp-icon-btn" style="opacity:0;"><i class="fas fa-ellipsis-h"></i></div>
-                    </div>
-                    
-                    <div class="cp-detail-content" id="cpDetailContent">
-                        <!-- 动态内容 -->
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
-    `;
+        <nav class="cp-tab-bar" id="cpTabBar" aria-label="手机应用"><button type="button" class="cp-tab-item" onclick="switchPhoneTab('msg',this)"><i class="fas fa-comment cp-tab-icon"></i><span class="cp-tab-label">微信</span></button><button type="button" class="cp-tab-item" onclick="switchPhoneTab('memo',this)"><i class="far fa-sticky-note cp-tab-icon"></i><span class="cp-tab-label">备忘录</span></button><button type="button" class="cp-tab-item" onclick="switchPhoneTab('shop',this)"><i class="fas fa-shopping-bag cp-tab-icon"></i><span class="cp-tab-label">购物</span></button><button type="button" class="cp-tab-item" onclick="switchPhoneTab('tiktok',this)"><i class="fab fa-tiktok cp-tab-icon"></i><span class="cp-tab-label">抖音</span></button><button type="button" class="cp-tab-item" onclick="switchPhoneTab('search',this)"><i class="fab fa-safari cp-tab-icon"></i><span class="cp-tab-label">浏览器</span></button></nav>
+        <section class="cp-detail-view" id="cpDetailView" aria-label="记录详情"><header class="cp-app-header"><button type="button" class="cp-icon-btn cp-back-button" onclick="closeDetailView()">返回</button><h2 class="cp-header-title" id="cpDetailTitle">详情</h2><span class="cp-header-spacer"></span></header><div class="cp-detail-content" id="cpDetailContent"></div></section>
+      </section><div id="cpRetroToast" role="status" hidden></div><div id="cpRefreshStatus" role="status" hidden></div>
+    </div></div>`;
 
     root.innerHTML = htmlTemplate;
 
@@ -125,8 +50,10 @@
     let currentCheckCharId = null;
     let isLocked = true;
     let isGenerating = false;
-    let g_phoneData = null; 
-    let isDetailOpen = false; 
+    let g_phoneData = null;
+    let isDetailOpen = false;
+    let session=0,refreshController=null,unlockTimer=0,clockTimer=0,currentPhoneTab='home',noticeApp=null,detailPageToken=0;
+    const archive=window.PhoneArchive;
     window.cp_data_cache = window.cp_data_cache || {};
 
     // --- 1. 选人逻辑 ---
@@ -134,18 +61,17 @@
         const overlay = document.getElementById('cp-selector-overlay');
         const list = document.getElementById('phone-char-list');
         list.innerHTML = '';
-        
+
         if (typeof chatList !== 'undefined' && chatList.length > 0) {
             const grid = document.createElement('div');
             grid.className = 'couple-grid';
             chatList.forEach(chat => {
-                const item = document.createElement('div');
+                const item = document.createElement('button');item.type='button';
                 item.className = 'couple-item';
                 item.onclick = () => enterPhoneSystem(chat.id);
-                item.innerHTML = `
-                    <div class="couple-avatar-box"><img src="${chat.avatar}" class="couple-avatar"></div>
-                    <div class="couple-name" style="color:#333;">${chat.name}</div>
-                `;
+                const avatarBox=document.createElement('div');avatarBox.className='couple-avatar-box';
+                const avatar=document.createElement('img');avatar.className='couple-avatar';avatar.alt='';if(safeImage(charImage(chat)))avatar.src=charImage(chat);avatarBox.append(avatar);
+                const name=document.createElement('div');name.className='couple-name';name.textContent=chat.name||'联系人';item.append(avatarBox,name);
                 grid.appendChild(item);
             });
             list.appendChild(grid);
@@ -165,12 +91,13 @@
     window.cp_wallpapers_cache = window.cp_wallpapers_cache || {};
 
         window.enterPhoneSystem = function(charId) {
+        session++;clearTimeout(unlockTimer);refreshController?.abort();refreshController=null;isDragging=false;dragDiff=0;cancelAnimationFrame(dragFrame);dragFrame=0;
         currentCheckCharId = charId;
         closeCheckPhoneSelector();
-        
+
         const char = chatList.find(c => c.id === charId);
         if(char) {
-            document.getElementById('cpHeaderTitle').innerText = char.name + "的手机";
+            document.getElementById('cpDeviceName').textContent=char.name+'的手机';
         }
         window.cp_data_cache = window.cp_data_cache || {};
         window.cp_wallpapers_cache = window.cp_wallpapers_cache || {};
@@ -179,21 +106,21 @@
         isLocked = true;
         isGenerating = false;
         isDetailOpen = false;
-        
+
         // ★★★ 修复 1：优先从本地数据库恢复数据 ★★★
         if (char && char.checkPhoneData) {
-            g_phoneData = char.checkPhoneData;
+            g_phoneData = archive.normalize(char.checkPhoneData);
             window.cp_data_cache[charId] = g_phoneData; // 同步回内存
             console.log("已从数据库恢复手机数据");
         } else if (window.cp_data_cache[charId]) {
-            g_phoneData = window.cp_data_cache[charId]; 
+            g_phoneData = archive.normalize(window.cp_data_cache[charId]);
         } else {
-            g_phoneData = null; 
+            g_phoneData = null;
         }
 
         const lockScreen = document.getElementById('phoneLockScreen');
-        const homeBg = document.getElementById('phoneScreenBg'); 
-        
+        const homeBg = document.getElementById('phoneScreenBg');
+
         // ★★★ 修复 2：优先从本地数据库恢复壁纸 ★★★
         let savedWallpaper = null;
         if (char && char.checkPhoneWallpaper) {
@@ -202,7 +129,7 @@
         } else if (window.cp_wallpapers_cache[charId]) {
             savedWallpaper = window.cp_wallpapers_cache[charId];
         }
-        
+
         if (savedWallpaper) {
             const styleString = `url(${savedWallpaper})`;
             if(lockScreen) {
@@ -218,7 +145,7 @@
             if(homeBg) homeBg.style.backgroundImage = '';
         }
         lockScreen.style.transform = 'translateY(0)';
-        
+
         document.getElementById('lsLoading').classList.remove('show');
         document.getElementById('unlockSlider').style.opacity = 1;
         document.getElementById('unlockSlider').style.pointerEvents = 'auto';
@@ -227,7 +154,9 @@
 
         resetUnlockSlider();
         updateLockScreenTime();
-        switchPhoneTab('msg', document.querySelector('.cp-tab-item'));
+        noticeApp=null;showHome();renderAllTabs(g_phoneData||{});updateLockNotice();setRefreshBusy(false);
+        clearInterval(clockTimer);clockTimer=setInterval(()=>{if(!document.hidden)updateLockScreenTime();},15000);
+        document.getElementById('cpRefreshStatus').hidden=true;
 
         const overlay = document.getElementById('phone-system-overlay');
         overlay.style.display = 'flex';
@@ -237,14 +166,14 @@
 
     // 头部返回按钮逻辑
     window.handleHeaderBack = function() {
-        // 主界面的返回退出手机
-        exitPhoneSystem();
+        showHome();
     };
 
     window.exitPhoneSystem = function() {
         const overlay = document.getElementById('phone-system-overlay');
+        session++;clearTimeout(unlockTimer);clearInterval(clockTimer);refreshController?.abort();refreshController=null;isGenerating=false;
         overlay.classList.remove('active');
-        setTimeout(() => overlay.style.display = 'none', 400);
+        setTimeout(() => {if(!overlay.classList.contains('active'))overlay.style.display='none';},220);
     };
 
     window.handleOverlayClick = function(e) {
@@ -253,42 +182,45 @@
         }
     };
 
-    
+
 
     // --- 4. 渲染列表 ---
     function renderAllTabs(data) {
-        g_phoneData = data; // 保存全局
+        g_phoneData=archive.normalize(data);
+        data=archive.html(g_phoneData); // Escape generated text at the HTML boundary; keep stored records intact.
 
         // A. 消息
         const msgContainer = document.getElementById('msgListContainer');
         msgContainer.innerHTML = '';
-        
+
         const char = chatList.find(c => c.id === currentCheckCharId);
-        
+
         // --- 1. 渲染【我】(置顶卡片) ---
         // 获取真实的最后一条消息
         let myPreview = "暂无消息";
         let myTime = "刚刚";
-        if (char && char.messages.length > 0) {
+        if (char && Array.isArray(char.messages) && char.messages.length > 0) {
             const lastMsg = char.messages[char.messages.length - 1];
             // 简单过滤 HTML 标签
-            myPreview = lastMsg.text.replace(/<[^>]+>/g, '').slice(0, 20);
-            if(lastMsg.text.includes('<img')) myPreview = '[图片]';
-        }
-        
-        // 获取我的头像
-        const myAvatar = document.getElementById('meAvatarImg') ? document.getElementById('meAvatarImg').src : 'https://placehold.co/100';
-        
-        // ★★★ 修复点 1：尝试获取角色对我的备注 ★★★
-        // 优先读取 char.user_name (如果插件支持)，否则读取 char.name 的对话对象，最后兜底 "我"
-        let myName = "我"; 
-        if (char.user_name) {
-            myName = char.user_name; // 部分系统会有这个字段
-        } else {
-             // 这里可以根据你的需求自定义，比如写死 "亲爱的" 或者保持 "我"
-             myName = "我"; 
+            myPreview = plain(lastMsg.text).slice(0, 40);
+            if(archive.text(lastMsg.text).includes('<img')) myPreview = '[图片]';
         }
 
+        // 获取我的头像
+        const userImage=document.getElementById('meAvatarImg')?.getAttribute('src');
+        const myAvatar=safeImage(userImage)?archive.escape(userImage):avatarData('我');
+
+        // ★★★ 修复点 1：尝试获取角色对我的备注 ★★★
+        // 优先读取 char.user_name (如果插件支持)，否则读取 char.name 的对话对象，最后兜底 "我"
+        let myName = "我";
+        if (char?.user_name) {
+            myName = archive.escape(char.user_name); // 部分系统会有这个字段
+        } else {
+             // 这里可以根据你的需求自定义，比如写死 "亲爱的" 或者保持 "我"
+             myName = "我";
+        }
+
+        myPreview=archive.escape(myPreview);
         // 构造置顶卡片 (这是真实的聊天入口)
         const pinnedGroup = document.createElement('div');
         pinnedGroup.className = 'cp-list-group';
@@ -309,19 +241,19 @@
         if(data.messages && data.messages.length > 0) {
             const otherGroup = document.createElement('div');
             otherGroup.className = 'cp-list-group';
-            
+
             // ★★★ 修复点 2：过滤掉 AI 可能生成的“我/User/宝宝”等重复项 ★★★
-            const filterKeywords = ['我', 'Me', 'User', '男朋友', '女朋友', '老公', '老婆', '宝宝', myName];
-            
+            const filterKeywords=['我','me','user','玩家',archive.text(char?.userRemark).toLowerCase()].filter(Boolean);
+
             data.messages.forEach((item, index) => {
                 // 如果 AI 生成的名字包含上面的关键词，直接跳过，防止重复
-                if (filterKeywords.some(k => item.name.includes(k))) return;
+                if (filterKeywords.some(k => archive.text(item.name).toLowerCase()===k)) return;
 
-                const ava = `https://placehold.co/100/e0e0e0/555?text=${item.name ? item.name[0] : 'U'}`;
-                
+                const ava=avatarData(archive.text(item.name).slice(0,1)||'友');
+
                 // ★★★ 兼容多回合聊天格式 ★★★
                 let displayPreview = "查看消息";
-                if (item.chatHistory && item.chatHistory.length > 0) {
+                if (Array.isArray(item.chatHistory) && item.chatHistory.length > 0) {
                     // 如果有历史记录，取最后一条作为列表页的预览
                     displayPreview = item.chatHistory[item.chatHistory.length - 1].text;
                 } else {
@@ -329,7 +261,7 @@
                     const incomingMsg = item.incoming || item.msg || "查看消息";
                     displayPreview = item.reply ? item.reply : incomingMsg;
                 }
-                
+
                 otherGroup.innerHTML += `
                     <div class="cp-chat-card" onclick="window.openDetail('msg', ${index})">
                         <img src="${ava}" class="cp-card-avatar">
@@ -349,25 +281,25 @@
         const memoContainer = document.getElementById('memoListContainer');
         memoContainer.innerHTML = '';
         if(data.memos && data.memos.length) {
-            data.memos.forEach((item) => {
+            data.memos.forEach((item,index) => {
                 // ★★★ 修复：清理 AI 生成的首行缩进空格，并替换换行符 ★★★
-                const cleanText = item.text.replace(/^[ \t]+/gm, ''); 
+                const cleanText = archive.text(item.text).replace(/^[ \t]+/gm, '');
                 const textContent = cleanText.replace(/\n/g, '<br>');
                 const titleText = item.title || "记录";
-                
+
                 // 去掉了多余的 dateText 时间戳
                 memoContainer.innerHTML += `
                     <div class="cp-memo-item">
-                        <div class="cp-memo-header">
+                        <button type="button" class="cp-memo-header" onclick="openDetail('memo', ${index})">
                             <span class="cp-memo-title">${titleText}</span>
-                        </div>
+                        </button>
                         <div class="cp-memo-box">
                             ${textContent}
                         </div>
                     </div>`;
             });
-        } else { 
-            memoContainer.innerHTML = '<div style="text-align:center;color:#999;margin-top:50px;">暂无备忘录</div>'; 
+        } else {
+            memoContainer.innerHTML = '<div style="text-align:center;color:#999;margin-top:50px;">暂无备忘录</div>';
         }
 
 
@@ -417,6 +349,7 @@
                     </div>`;
             });
         } else { searchContainer.innerHTML = '<div style="text-align:center;color:#999;margin-top:50px;">搜索记录为空</div>'; }
+        renderExtras();updateHomeState();
     }
 
         window.openDetail = function(type, index) {
@@ -425,29 +358,29 @@
         const detailTitle = document.getElementById('cpDetailTitle');
         const char = chatList.find(c => c.id === currentCheckCharId);
 
-        isDetailOpen = true;
+        isDetailOpen = true;detailPageToken++;view.dataset.kind=type;
 
         if (type === 'me') {
-            detailTitle.innerText = "我";
+            detailTitle.innerText = char?.userRemark||'我';
             renderRealChatDetail(content, char);
             view.style.background = '#F2F3F5';
         } else if (type === 'msg') {
-            const msgData = g_phoneData.messages[index];
+            const msgData = archive.html(g_phoneData.messages[index]||{});
             detailTitle.innerText = msgData.name;
             renderSimulatedChatDetail(content, msgData);
             view.style.background = '#F2F3F5';
         } else if (type === 'memo') {
-            const memoData = g_phoneData.memos[index];
+            const memoData = archive.html(g_phoneData.memos[index]||{});
             detailTitle.innerText = "备忘录";
             renderMemoDetail(content, memoData);
             view.style.background = '#fff';
         } else if (type === 'tiktok') {
-            const ttData = g_phoneData.tiktok[index];
+            const ttData = archive.html(g_phoneData.tiktok[index]||{});
             detailTitle.innerText = "视频详情";
             renderTiktokDetail(content, ttData);
             view.style.background = '#000';
         } else if (type === 'search') {
-            const searchData = g_phoneData.search[index];
+            const searchData = archive.html(g_phoneData.search[index]||{});
             detailTitle.innerText = "浏览器";
             renderSearchDetail(content, searchData);
             view.style.background = '#fff';
@@ -459,10 +392,11 @@
     window.closeDetailView = function() {
         const view = document.getElementById('cpDetailView');
         view.classList.remove('active');
-        isDetailOpen = false;
-        
+        isDetailOpen = false;const token=++detailPageToken;
+
         setTimeout(() => {
-            view.style.background = '#F2F3F5'; 
+            if(token!==detailPageToken||isDetailOpen)return;
+            view.style.background = '#F2F3F5';
             document.getElementById('cpDetailContent').innerHTML = '';
         }, 300);
     };
@@ -481,35 +415,35 @@
 
     // 替换：渲染多回合聊天详情
     function renderSimulatedChatDetail(container, data) {
-        const npcAvatar = `https://placehold.co/100/e0e0e0/555?text=${data.name ? data.name[0] : '?'}`;
-        let charAvatar = 'https://placehold.co/100';
+        const npcAvatar=avatarData(archive.text(data.name).slice(0,1)||'?');
+        let charAvatar=avatarData('我');
         if(currentCheckCharId && typeof chatList !== 'undefined') {
             const charObj = chatList.find(c => c.id === currentCheckCharId);
-            if(charObj) charAvatar = charObj.avatar;
+            if(charObj&&safeImage(charObj.avatar))charAvatar=archive.escape(charObj.avatar);
         }
 
         let html = `<div class="chat-detail-container"><div class="chat-time-center">${data.time}</div>`;
 
-        if (data.chatHistory && data.chatHistory.length > 0) {
+        if (Array.isArray(data.chatHistory) && data.chatHistory.length > 0) {
             // 新版：遍历多条聊天记录
             data.chatHistory.forEach(msg => {
                 const isSelf = msg.sender === 'self';
                 const rowClass = isSelf ? 'right' : 'left';
                 const bubbleClass = isSelf ? 'chat-msg-right-bubble' : 'chat-msg-left-bubble';
                 const avatarSrc = isSelf ? charAvatar : npcAvatar;
-                
+
                 html += `
                 <div class="chat-msg-row ${rowClass}">
                     <img src="${avatarSrc}" class="chat-avatar-img">
                     <div class="chat-bubble-box">
-                        <div class="chat-msg-bubble ${bubbleClass}">${msg.text.replace(/\n/g, '<br>')}</div>
+                        <div class="chat-msg-bubble ${bubbleClass}">${archive.text(msg.text).replace(/\n/g, '<br>')}</div>
                     </div>
                 </div>`;
             });
         } else {
             // 兼容旧版
             const incomingText = data.incoming || data.msg || "Wait...";
-            const replyText = data.reply || ""; 
+            const replyText = data.reply || "";
             html += `
                 <div class="chat-msg-row left">
                     <img src="${npcAvatar}" class="chat-avatar-img">
@@ -528,9 +462,9 @@
             }
         }
 
-        html += `</div>`; 
+        html += `</div>`;
         container.innerHTML = html;
-        
+
         setTimeout(() => {
             const detailContent = document.getElementById('cpDetailContent');
             if(detailContent) detailContent.scrollTop = detailContent.scrollHeight;
@@ -545,10 +479,10 @@
 
         // 2. 视频画面描述
         const videoScript = data.script || data.desc || "视频正在缓冲...";
-        
+
         // 3. 评论处理 (加入随机名字兜底)
         const fallbackNames = ["Momo", "熬夜冠军", "纯路人", "用户8859", "快乐小狗", "芝士雪豹", "AAA建材老王", "也就是个小号", "卡比巴拉"];
-        
+
         let commentsHtml = '';
         if (data.comments && data.comments.length > 0) {
             data.comments.forEach(c => {
@@ -612,32 +546,16 @@
     }
 
     // --- 新增：处理点击播放文字描述的函数 ---
-    window.playTiktokDescription = function(el) {
-        const icon = el.querySelector('#ttPlayIcon');
-        const overlay = el.querySelector('#ttTextOverlay');
-        const scriptText = el.querySelector('#ttHiddenScript').innerText;
-
-        // 如果已经播放过，就不再播放
-        if (overlay.innerText.length > 0) return;
-
-        // 隐藏播放按钮
-        if(icon) icon.style.opacity = '0';
-
-        // 打字机效果
-        let i = 0;
-        const speed = 50; // 打字速度
-        function typeWriter() {
-            if (i < scriptText.length) {
-                overlay.innerHTML += scriptText.charAt(i);
-                i++;
-                setTimeout(typeWriter, speed);
-            }
-        }
-        typeWriter();
+    window.playTiktokDescription=function(el){
+        const icon=el.querySelector('#ttPlayIcon'),overlay=el.querySelector('#ttTextOverlay'),script=el.querySelector('#ttHiddenScript')?.textContent||'';
+        if(overlay.textContent)return;if(icon)icon.style.opacity=0;
+        const started=performance.now(),token=session,detail=detailPageToken;
+        function tick(now){if(token!==session||detail!==detailPageToken||!el.isConnected)return;const count=Math.min(script.length,Math.floor((now-started)/18)+1);overlay.textContent=script.slice(0,count);if(count<script.length)requestAnimationFrame(tick);}
+        requestAnimationFrame(tick);
     };
 
     // --- 3. 生成内容 (API) - 修复版：加入世界书读取 ---
-    async function realGeneratePhoneContent(charId) {
+    async function realGeneratePhoneContent(charId,signal) {
         const char = chatList.find(c => c.id === charId);
         if (!char) throw new Error("角色不存在");
 
@@ -646,15 +564,15 @@
     const endpoint = apiConfig.endpoint;
     const key = apiConfig.key;
     const model = apiConfig.model;
-    
+
     if (!key) throw new Error("请先在副 API 配置中填写 Key 并勾选对应功能");
 
         // 1. 获取人设
         let persona = typeof getFullPersona === 'function' ? getFullPersona(char) : `角色：${char.name}\n设定：${char.charPersona}`;
-        
+
         // 2. 获取最近聊天 (作为上下文)
-        const recentChat = char.messages.slice(-20).map(m => `${m.isSelf ? '用户' : '我'}: ${m.text}`).join('\n');
-        
+        const recentChat = (char.messages||[]).filter(m=>!m.isHidden).slice(-20).map(m => `${m.isSelf ? '用户' : char.name}: ${plain(m.text).slice(0,1800)}`).join('\n');
+
                 let wbContext = "";
         // 检查主程序里有没有这个函数 (script.js 里的)
         if (typeof getWorldBookContext === 'function') {
@@ -679,119 +597,17 @@
         }
 
 
-        const systemPrompt = `
-你现在扮演“${char.name}”，正在展示你手机里的真实内容。
-
-【背景设定】：
-${persona}
-
-【必须遵守的世界观/额外设定】：
-${wbContext}
-
-${onlineMemText ? `【线上微信记忆摘要】：\n${onlineMemText}\n` : ''}
-${offlineMemText ? `【线下剧场/约会记忆】：\n${offlineMemText}\n` : ''}
-
-【最近聊天摘要】：
-${recentChat}
-
-【任务要求】：
-生成以下 5 个模块的 JSON 数据。请根据上面的【世界观】、【人设】和【记忆摘要】来生成内容。
-
-1. **messages (微信消息)**：
-   - 生成 3-5 个其他联系人（父母、朋友、同学、世界观里的NPC等）。
-   - **禁止**生成与“我/User/宝宝”等代指玩家本人的直接聊天记录。
-   - **核心要求1：极其真实的碎片化聊天！** 绝对不要把长篇大论塞进一个气泡里！像现代真人发微信一样，**一句话甚至几个字就发一条**。如果对方有很多事要说，必须拆分成连续的 3-5 条短消息连发！
-   - **核心要求2：多回合拉扯**。模拟真实的聊天流（因为拆分得很细，每个联系人请生成 6-15 条短对话）。
-   - **核心要求3：关联最近聊天与记忆**。请让其中 **1-2个联系人** 的聊天话题，与上面的【最近聊天摘要】或【记忆摘要】中发生的事情相关！（比如在背后和闺蜜/兄弟吐槽线下约会的细节、分享、求助关于 User 的事情，或者提及刚刚发生的事）。
-   - 字段格式：包含 name, time, 以及 chatHistory 数组（sender 为 "other" 表示对方发来的，"self" 表示你发出的）。
-
-2. **search (浏览器/社区历史)**：
-   - **数量要求**：生成 5-10 条记录。
-   - **核心要求**：请为其中 5 到 8条记录生成详细的“正文(forumBody)”和“评论区(forumReplies)”。
-   - **内容类型**：吐槽贴、求助贴、日常记录等。
-   - **评论格式 (forumReplies) 重要指令**：
-     - **name 字段**：**不要编造名字！** 所有路人/陌生人统一填写 **"网友"**。只有当你（楼主）回复时，name 填写 **"${char.name}"**。
-     - **★★★ 核心要求：评论区必须热闹！每篇帖子必须强制生成 8 到 15 条评论！！！绝对不能少于8条！★★★**
-     - **你的互动**：请在评论区里挑 1-2 条进行回复。回复格式必须使用 **"回复X楼："**，不要使用 "@用户名"。
-
-3. **tiktok (抖音/短视频)**：
-   - 生成 2-4 条视频。包含 creator(博主名), desc(文案), script(画面描述), comments(3-5条评论)。
-
-4. **其他模块**：
-   - memos (备忘录)：生成 2-4 条。**核心要求**：不要只写干瘪的“买菜/拿快递”。请结合【线下约会记忆】或【线上聊天】，写一些符合人设的“私人记录”，比如：关于 User 的暗中观察日记、吃醋记录、吵架后的反思、或者不可告人的小秘密。
-     - 字段必须包含：title(标题), date(日期), text(正文内容，可以详细一点)。
-   - shopping (购物车)：1-3 条。
-
-【输出格式 (JSON 示例)】：
-{
-  "messages": [ 
-      {
-          "name": "高扬", 
-          "time": "17:30",
-          "chatHistory": [
-              {"sender": "other", "text": "周一训练你来吗"},
-              {"sender": "other", "text": "教练说要定名单了"},
-              {"sender": "self", "text": "去"},
-              {"sender": "other", "text": "行"},
-              {"sender": "other", "text": "记得把训练服带上"},
-              {"sender": "other", "text": "对了"},
-              {"sender": "other", "text": "物理错题集整理好没"},
-              {"sender": "other", "text": "借我抄下思路[可怜]"},
-              {"sender": "self", "text": "在书包里"},
-              {"sender": "self", "text": "周一给你"}
-          ]
-      },
-      {
-          "name": "死党",
-          "time": "刚刚",
-          "chatHistory": [
-              {"sender": "self", "text": "救命"},
-              {"sender": "self", "text": "我好像说错话了"},
-              {"sender": "other", "text": "？"},
-              {"sender": "other", "text": "你又干嘛了"},
-              {"sender": "self", "text": "（结合最近聊天摘要的内容进行极短的吐槽...）"}
-          ]
-      }
-  ],
-  "memos": [ 
-      {
-          "title": "关于(User名字)的观察日记", 
-          "date": "10月9日 23:00", 
-          "text": "今天他/她居然... 真的好可爱，但是又不想直接跟他说。下次要记得惹他/她生气的时候买那个蛋糕哄一下。"
-      }
-  ],
-  "shopping": [ {"title": "复古胶片相机", "price": "¥299"} ],
-  "tiktok": [ 
-      {
-          "creator": "甚至有点好笑",
-          "desc": "异地恋怎么维持新鲜感？", 
-          "tag": "情感心理", 
-          "script": "镜头对着博主...",
-          "comments": [{"name": "网友", "text": "太真实了"}]
-      }
-  ],
-  "search": [ 
-      {
-          "text": "（吐槽）男朋友是个直男是什么体验", 
-          "time": "18:00",
-          "forumBody": "真的服了，昨天我暗示他...",
-          "forumReplies": [
-              {"name": "网友", "text": "同一个世界同一个男友。"},
-              {"name": "${char.name}", "text": "回复1楼：太难了。"}
-          ]
-      }
-  ]
-}
-        `;
-
-        
-
+        const previous=archive.normalize(char.checkPhoneData);
+        const previousSummary=JSON.stringify(Object.fromEntries(archive.modules.map(key=>[key,previous[key].slice(0,3).map(item=>({name:item.name,title:item.title||item.text||item.label||item.subject,time:item.time||item.date}))]))).slice(0,4500);
+        const time=typeof getVirtualTimePrompt==='function'?getVirtualTimePrompt(char):new Date().toLocaleString('zh-CN');
+        const music=typeof musicPlaylist!=='undefined'?musicPlaylist.filter(t=>!t.isKeepAlive).slice(0,30).map(t=>t.name+' / '+(t.artist||'')).join('、'):'';
+        const systemPrompt=archive.prompt({name:char.name,persona,world:wbContext,online:onlineMemText,offline:offlineMemText,recent:recentChat,time,previous:previousSummary,music});
 
         const response = await fetch(`${endpoint}/chat/completions`, {
-            method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json', 
-                'Authorization': `Bearer ${key}` 
+            method: 'POST',signal,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${key}`
             },
             body: JSON.stringify({
                 model: model,
@@ -808,7 +624,7 @@ ${recentChat}
 
         // 1. 拦截“假成功”
         if (
-            (data.usage && data.usage.completion_tokens === 0) || 
+            (data.usage && data.usage.completion_tokens === 0) ||
             (data.choices && data.choices.length > 0 && data.choices[0].finish_reason === "content_filter")
         ) {
             throw new Error("生成失败：内容被AI模型拦截或为空，请修改提示词后重试。");
@@ -823,108 +639,35 @@ ${recentChat}
             throw new Error("生成失败：内容被AI模型拦截或为空，请修改提示词后重试。");
         }
 
-        let content = data.choices[0].message.content;
-
-        content = content.replace(/```json/gi, '').replace(/```/g, '').trim();
-        const first = content.indexOf('{');
-        const last = content.lastIndexOf('}');
-        if (first !== -1 && last !== -1) {
-            content = content.substring(first, last + 1);
-        }
-        
-        return JSON.parse(content);
+        return archive.parse(data.choices[0]?.message?.content,char.checkPhoneData);
     }
 
     // --- 6. 交互：滑动解锁 (修改版：仅解锁，不刷新) ---
-    async function triggerUnlockProcess() {
-        // 如果正在交互中，防止重复触发
-        if(isGenerating) return; 
-        
-        // UI 动画：滑块滑到底
-        const knob = document.getElementById('unlockKnob');
-        const slider = document.getElementById('unlockSlider');
-        const maxMove = slider.offsetWidth - knob.offsetWidth - 8;
-        knob.style.transform = `translateX(${maxMove}px)`; 
-        slider.style.pointerEvents = 'none';
-        document.querySelector('.slider-text').style.opacity = 0;
-        
-        // 显示一点点加载动画，增加仪式感（也可以去掉）
-        document.getElementById('lsLoading').classList.add('show');
-
-        // 模拟解锁延迟 (500ms)，让用户感觉像真手机解锁
-        setTimeout(() => {
-            // ★★★ 核心逻辑修改：不生成，直接渲染 ★★★
-            
-            if (g_phoneData) {
-                // 1. 如果有缓存数据，直接显示
-                renderAllTabs(g_phoneData);
-            } else {
-                // 2. 如果没有数据（第一次进），渲染空状态
-                // 构造一个全空的对象，防止 renderAllTabs 报错
-                const emptyData = {
-                    messages: [],
-                    memos: [{ date: "系统", text: "暂无数据，请点击右上角刷新按钮获取内容。" }], // 提示用户去刷新
-                    shopping: [],
-                    tiktok: [],
-                    search: []
-                };
-                renderAllTabs(emptyData);
-            }
-
-            // 执行解锁动作
-            isLocked = false;
-            document.getElementById('phoneLockScreen').style.transform = 'translateY(-100%)';
-            
-            // 重置 UI 状态
-            document.getElementById('lsLoading').classList.remove('show');
-            isGenerating = false;
-            
-        }, 600); 
+    function triggerUnlockProcess(){
+        if(!isLocked)return;
+        isLocked=false;const token=session;
+        knob.style.transition='transform .18s';knob.style.transform='translateX('+Math.max(0,slider.clientWidth-knob.offsetWidth-8)+'px)';slider.style.pointerEvents='none';
+        document.querySelector('.slider-text').style.opacity=0;
+        unlockTimer=setTimeout(()=>{if(token!==session)return;document.getElementById('phoneLockScreen').style.transform='translate3d(0,-100%,0)';if(noticeApp){openPhoneApp(noticeApp);noticeApp=null;}},120);
     }
-
-        window.refreshPhoneData = async function() {
-        if(!currentCheckCharId) return;
-        
-        const icon = document.getElementById('refreshIcon');
-        icon.classList.add('fa-spin'); // 图标转圈圈
-        
-        try {
-            // 调用 AI 生成接口
-            const data = await realGeneratePhoneContent(currentCheckCharId);
-            
-            // 存入内存缓存
-            window.cp_data_cache[currentCheckCharId] = data;
-            g_phoneData = data; 
-            
-            // ★★★ 修复 3：生成成功后，存入主数据库，防止刷新丢失 ★★★
-            const char = chatList.find(c => c.id === currentCheckCharId);
-            if (char) {
-                char.checkPhoneData = data;
-                if (typeof saveData === 'function') saveData();
-            }
-            
-            // 渲染界面
-            renderAllTabs(data);
-            
-        } catch(e) {
-            alert("刷新失败: " + e.message);
-        } finally {
-            icon.classList.remove('fa-spin'); // 停止转圈
-        }
+    window.refreshPhoneData=async function(){
+        if(!currentCheckCharId||isGenerating)return;
+        const id=currentCheckCharId,token=session,controller=new AbortController();refreshController=controller;isGenerating=true;
+        const status=document.getElementById('cpRefreshStatus');status.replaceChildren();const copy=document.createElement('span');copy.textContent='正在整理新的手机记录…';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取消';cancel.onclick=()=>controller.abort();status.append(copy,cancel);status.hidden=false;
+        setRefreshBusy(true);const timeout=setTimeout(()=>controller.abort('timeout'),180000);
+        try{
+            const data=await realGeneratePhoneContent(id,controller.signal);
+            if(token!==session||controller.signal.aborted)return;
+            const char=chatList.find(c=>c.id===id);if(!char)return;
+            const saved={...char,checkPhoneData:data};await db.chats.put(saved);
+            char.checkPhoneData=data;window.cp_data_cache[id]=data;
+            if(token!==session)return;
+            renderAllTabs(data);if(currentPhoneTab==='photos')renderPhonePhotos();updateLockNotice();retroToast('手机记录已更新');
+        }catch(e){if(token!==session)return;if(controller.signal.aborted)retroToast(controller.signal.reason==='timeout'?'整理超时，旧记录已保留':'已取消，旧记录已保留');else retroToast('刷新失败：'+e.message);}
+        finally{clearTimeout(timeout);if(token===session){isGenerating=false;refreshController=null;setRefreshBusy(false);status.hidden=true;}}
     };
+    window.switchPhoneTab=function(tabName){openPhoneApp(tabName);};
 
-
-    window.switchPhoneTab = function(tabName, el) {
-        document.querySelectorAll('.cp-tab-item').forEach(item => item.classList.remove('active'));
-        el.classList.add('active');
-        document.querySelectorAll('.cp-page-view').forEach(view => view.classList.remove('active'));
-        document.getElementById('view-' + tabName).classList.add('active');
-    };
-
-    window.handleWallpaperClick = function(e) {
-        if (!isLocked) document.getElementById('cp-wallpaper-input').click();
-    };
-    
     const wallpaperInput = document.getElementById('cp-wallpaper-input');
     if (wallpaperInput) {
         // 1. 克隆节点：移除旧的监听器，防止重复绑定导致代码运行多次
@@ -942,42 +685,19 @@ ${recentChat}
                 return;
             }
 
-                        const reader = new FileReader();
-            reader.onload = function(evt) {
-                const resultSrc = evt.target.result;
-                const bgUrl = `url(${resultSrc})`;
-
-                // --- A. 应用到当前界面 (立刻生效) ---
-                
-                // 1. 锁屏层 (Lock Screen)
-                const lockScreen = document.getElementById('phoneLockScreen');
-                if (lockScreen) {
-                    lockScreen.style.backgroundImage = bgUrl;
-                    lockScreen.style.backgroundSize = 'cover';
-                    lockScreen.style.backgroundPosition = 'center';
-                }
-
-                // 2. 主屏幕底层 (Home Screen)
-                const homeBg = document.getElementById('phoneScreenBg');
-                if (homeBg) {
-                    homeBg.style.backgroundImage = bgUrl;
-                    homeBg.style.backgroundSize = 'cover';
-                    homeBg.style.backgroundPosition = 'center';
-                }
-
-                // --- B. 保存到全局缓存 (下次进来还有) ---
-                window.cp_wallpapers_cache = window.cp_wallpapers_cache || {};
-                window.cp_wallpapers_cache[currentCheckCharId] = resultSrc;
-                
-                // ★★★ 修复 4：将壁纸存入主数据库，防止刷新丢失 ★★★
-                const char = chatList.find(c => c.id === currentCheckCharId);
-                if (char) {
-                    char.checkPhoneWallpaper = resultSrc;
-                    if (typeof saveData === 'function') saveData();
-                }
-                
-                console.log(`已保存角色 [${currentCheckCharId}] 的壁纸`);
+                        const wallpaperCharId=currentCheckCharId;
+            if(!file.type.startsWith('image/')||file.size>20*1024*1024){retroToast('请选择小于20MB的图片');return;}
+            const reader = new FileReader();
+            reader.onload = async function(evt){
+                const resultSrc=evt.target.result,char=chatList.find(c=>c.id===wallpaperCharId);if(!char)return;
+                try{
+                    await db.chats.put({...char,checkPhoneWallpaper:resultSrc});char.checkPhoneWallpaper=resultSrc;window.cp_wallpapers_cache[wallpaperCharId]=resultSrc;
+                    if(wallpaperCharId!==currentCheckCharId)return;
+                    for(const id of ['phoneLockScreen','phoneScreenBg'])document.getElementById(id).style.backgroundImage='url('+JSON.stringify(resultSrc)+')';
+                    retroToast('壁纸已保存');
+                }catch{retroToast('壁纸保存失败，请重试');}
             };
+            reader.onerror=()=>retroToast('图片读取失败，请重试');
             reader.readAsDataURL(file);
 
             // 清空 value 以便下次还能选同一张图
@@ -985,125 +705,172 @@ ${recentChat}
         });
     }
 
-    // --- 确保点击锁屏任意位置触发换图 ---
-    window.handleWallpaperClick = function(e) {
-        // 只有在锁定状态下点击才有效
-        if (isLocked) {
-             const input = document.getElementById('cp-wallpaper-input');
-             if(input) input.click();
-        }
-    };
-
     // 滑动条
     const slider = document.getElementById('unlockSlider');
     const knob = document.getElementById('unlockKnob');
     let isDragging = false, startX = 0;
 
     function resetUnlockSlider() {
-        knob.style.transform = 'translateX(0px)';
+        knob.style.transition='transform .18s ease';knob.style.transform = 'translateX(0px)';
         document.querySelector('.slider-text').style.opacity = 1;
         document.getElementById('unlockSlider').style.pointerEvents = 'auto';
     }
 
-    function onDragStart(e) {
-        if(isGenerating) return;
-        isDragging = true;
-        startX = (e.touches ? e.touches[0].clientX : e.clientX);
-        knob.style.transition = 'none';
-    }
-    function onDragMove(e) {
-        if (!isDragging || isGenerating) return;
-        const currentX = (e.touches ? e.touches[0].clientX : e.clientX);
-        let diff = currentX - startX;
-        const maxMove = slider.offsetWidth - knob.offsetWidth - 8;
-        if (diff < 0) diff = 0;
-        if (diff > maxMove) diff = maxMove;
-        knob.style.transform = `translateX(${diff}px)`;
-        document.querySelector('.slider-text').style.opacity = 1 - (diff / maxMove);
-        if (diff >= maxMove - 5) {
-            isDragging = false;
-            triggerUnlockProcess();
-        }
-    }
-    function onDragEnd() {
-        if (!isDragging) return;
-        isDragging = false;
-        knob.style.transition = 'transform 0.3s';
-        knob.style.transform = 'translateX(0px)';
-        document.querySelector('.slider-text').style.opacity = 1;
-    }
-
-    knob.addEventListener('mousedown', onDragStart);
-    window.addEventListener('mousemove', onDragMove);
-    window.addEventListener('mouseup', onDragEnd);
-    knob.addEventListener('touchstart', onDragStart);
-    window.addEventListener('touchmove', onDragMove);
-    window.addEventListener('touchend', onDragEnd);
+    let dragFrame=0,dragDiff=0;
+    function onDragStart(e){if(!isLocked)return;isDragging=true;startX=e.clientX;knob.style.transition='none';try{knob.setPointerCapture?.(e.pointerId);}catch{}}
+    function onDragMove(e){if(!isDragging||!isLocked)return;const max=Math.max(1,slider.clientWidth-knob.offsetWidth-8);dragDiff=Math.max(0,Math.min(max,e.clientX-startX));if(!dragFrame)dragFrame=requestAnimationFrame(()=>{dragFrame=0;knob.style.transform='translate3d('+dragDiff+'px,0,0)';document.querySelector('.slider-text').style.opacity=1-dragDiff/max;});}
+    function onDragEnd(e){if(!isDragging)return;isDragging=false;cancelAnimationFrame(dragFrame);dragFrame=0;const max=Math.max(1,slider.clientWidth-knob.offsetWidth-8);if(e.type!=='pointercancel'&&dragDiff>=max*.84)triggerUnlockProcess();else resetUnlockSlider();dragDiff=0;}
+    knob.addEventListener('pointerdown',onDragStart);knob.addEventListener('pointermove',onDragMove);knob.addEventListener('pointerup',onDragEnd);knob.addEventListener('pointercancel',onDragEnd);
+    knob.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();triggerUnlockProcess();}});
 
     // --- 极简时间更新 (日期在上，时间在下) ---
     function updateLockScreenTime() {
-        const now = new Date();
-        
-        // 1. 日期行 (10月9日 星期四)
-        const month = now.getMonth() + 1;
-        const date = now.getDate();
-        const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-        const dayStr = days[now.getDay()];
-        const dateStr = `${month}月${date}日 ${dayStr}`;
-
-        // 2. 时间行 (09:00)
-        const hh = String(now.getHours()).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
-        const timeStr = `${hh}:${mm}`;
-
-        const timeEl = document.getElementById('lsTimeHuge');
-        const dateEl = document.getElementById('lsDateHeader');
-        
-        if (dateEl) dateEl.innerText = dateStr;
-        if (timeEl) timeEl.innerText = timeStr;
+        const char=chatList.find(c=>c.id===currentCheckCharId);let vt;
+        try{vt=char&&typeof getVirtualTimeData==='function'?getVirtualTimeData(char,false):null;}catch{}
+        const now=new Date(vt?.ms||Date.now());let dateStr;
+        try{dateStr=new Intl.DateTimeFormat('zh-CN',{timeZone:char?.charTimezone||'Asia/Shanghai',month:'long',day:'numeric',weekday:'long'}).format(now);}catch{dateStr=now.toLocaleDateString('zh-CN');}
+        const timeStr=vt?.timeStr||now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+        document.getElementById('lsTimeHuge').textContent=timeStr;document.getElementById('lsDateHeader').textContent=dateStr;document.getElementById('cpStatusTime').textContent=timeStr;
     }
+    window.handleWallpaperClick=()=>{};
 
-    // --- 点击换壁纸处理 ---
-    window.handleWallpaperClick = function(e) {
-        // 如果正在解锁或已经解锁，不触发
-        if (!isLocked) return;
-        // 触发文件选择
-        document.getElementById('cp-wallpaper-input').click();
-    };
-
-    console.log("✅ 查手机 V3.5 (海盐仿微信版) 已加载");
-})();
-
-    // --- 补回丢失的函数：浏览器/论坛详情渲染 (终极防报错版) ---
-    function renderSearchDetail(container, data) {
-        let charName = "匿名用户";
-        let charAvatar = "https://placehold.co/100";
-        
-        // 【核心修复】：直接从手机界面的标题栏获取名字，彻底避开作用域报错！
-        const titleEl = document.getElementById('cpHeaderTitle');
-        if (titleEl && typeof chatList !== 'undefined') {
-            const extractedName = titleEl.innerText.replace('的手机', '');
-            const charObj = chatList.find(c => c.name === extractedName);
-            if (charObj) {
-                charName = charObj.name;
-                charAvatar = charObj.avatar;
-            }
+    const labels={msg:'微信',memo:'备忘录',shop:'购物',tiktok:'抖音',search:'浏览器',calls:'通话记录',alarms:'闹钟',drafts:'草稿箱',music:'最近播放',photos:'照片',settings:'设置'};
+    const appPaths={msg:'<ellipse cx="11" cy="10" rx="8" ry="6"/><path d="m6 14-2 5 7-4"/><circle cx="8" cy="9" r=".7"/><circle cx="13" cy="9" r=".7"/>',memo:'<path d="M4 3h16v19H4zM4 7h16M7 11h10M7 15h10M7 19h8"/>',shop:'<path d="M3 5h3l2 11h12l2-8H7M10 4v4m6-4v4"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>',tiktok:'<path d="M14 3v13a4 4 0 1 1-4-4m4-9c1 5 5 6 7 6"/>',search:'<circle cx="12" cy="12" r="10"/><path d="m16 7-2 8-7 2 3-8zM12 2v2m0 16v2M2 12h2m16 0h2"/>',calls:'<path d="m4 3 5 4-2 4c1 3 3 5 6 6l4-2 4 5c-3 6-10 1-14-3S0 6 4 3Z"/>',alarms:'<circle cx="12" cy="13" r="9"/><path d="M12 7v7l4 2M3 2l4 2m10 0 4-2M7 21l-2 2m12-2 2 2"/>',drafts:'<rect x="2" y="4" width="20" height="16" rx="1"/><path d="m2 5 10 8L22 5M2 20l7-8m6 0 7 8"/>',music:'<path d="M9 18V5l12-2v13M9 8l12-2"/><ellipse cx="5" cy="19" rx="4" ry="3"/><ellipse cx="17" cy="17" rx="4" ry="3"/>',photos:'<path d="m2 5 5 2 5-5 5 5 5-2-2 8 2 7-8-1-7 3-1-8z"/><circle cx="12" cy="12" r="4"/>',settings:'<path d="m9 2 6 0 1 4 4 1 2 6-4 2-1 5-6 2-2-4-5-1-2-6 4-2Z"/><circle cx="12" cy="12" r="4"/>'};
+    function cpNode(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;if(value!=null)node.textContent=value;return node;}
+    function cpButton(label,fn,cls){const b=cpNode('button',cls,label);b.type='button';b.onclick=fn;return b;}
+    function plain(text){const doc=new DOMParser().parseFromString(archive.text(text),'text/html');return doc.body.textContent||'';}
+    function safeImage(src){return typeof src==='string'&&/^(https?:\/\/|data:image\/(?:png|jpe?g|gif|webp|svg\+xml)[;,]|blob:)/i.test(src);}
+    function charImage(c){return c.avatar||avatarData(archive.text(c.name).slice(0,1));}
+    function avatarData(letter){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#c5ccd3"/><stop offset="1" stop-color="#788595"/></linearGradient></defs><rect width="80" height="80" rx="8" fill="url(#g)"/><text x="40" y="53" font-size="36" text-anchor="middle" fill="white">'+archive.escape(letter||'友')+'</text></svg>');}
+    let retroToastTimer;
+    function retroToast(text){const n=document.getElementById('cpRetroToast');n.textContent=text;n.hidden=false;clearTimeout(retroToastTimer);retroToastTimer=setTimeout(()=>n.hidden=true,3600);}
+    function setRefreshBusy(busy){document.querySelectorAll('#phone-system-overlay [data-cp-refresh],#headerRefreshBtn,#phone-system-overlay .cp-alarm-switch').forEach(b=>b.disabled=busy);document.getElementById('refreshIcon')?.classList.toggle('fa-spin',busy);}
+    function buildHome(){
+        const makeIcon=(key,label)=>{const button=cpButton('',()=>openPhoneApp(key),'cp-app-shortcut');button.setAttribute('aria-label',label||labels[key]);const art=cpNode('span','cp-retro-icon cp-icon-'+key);art.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+appPaths[key]+'</svg>';button.append(art,cpNode('span','cp-app-caption',label||labels[key]));return button;};
+        for(const key of ['msg','memo','shop','tiktok','search','calls','alarms','drafts','music'])document.getElementById('cpHomeApps').append(makeIcon(key));
+        for(const [key,label]of [['calls','电话'],['drafts','邮件'],['photos','照片'],['settings','设置']])document.getElementById('cpHomeDock').append(makeIcon(key,label));
+    }
+    function updateHomeState(){
+        const hint=document.getElementById('cpHomeHint');hint.replaceChildren();
+        if(!archive.modules.some(key=>g_phoneData?.[key]?.length)){hint.append(cpNode('span','','还没有整理过这部手机。'));const refresh=cpButton('整理手机记录',()=>refreshPhoneData());refresh.dataset.cpRefresh='';refresh.disabled=isGenerating;hint.append(refresh);}
+        const old= document.querySelector('#cpHomeApps .cp-record-badge');old?.remove();
+        const count=g_phoneData?.drafts?.length||0;if(count){const host=document.querySelector('#cpHomeApps .cp-icon-drafts');host.append(cpNode('span','cp-record-badge',count));}
+    }
+    function updateLockNotice(){
+        const notice=document.getElementById('cpLockNotice'),record=g_phoneData?.messages?.[0];notice.hidden=!record;
+        if(record){const history=Array.isArray(record.chatHistory)?record.chatHistory:[];const last=history[history.length-1];document.getElementById('cpLockNoticeText').textContent=archive.text(record.name)+'：'+archive.text(last?.text||record.incoming||record.msg||'查看最近对话').slice(0,64);}
+    }
+    function showHome(){currentPhoneTab='home';document.getElementById('appMainContainer').hidden=true;document.getElementById('cpHomeScreen').hidden=false;const view=document.getElementById('cpDetailView');view.classList.remove('active');isDetailOpen=false;detailPageToken++;document.getElementById('cpDetailContent').replaceChildren();}
+    function openPhoneApp(key){
+        if(!labels[key])return;
+        currentPhoneTab=key;detailPageToken++;isDetailOpen=false;document.getElementById('cpDetailView').classList.remove('active');document.getElementById('cpDetailContent').replaceChildren();
+        document.getElementById('cpHomeScreen').hidden=true;document.getElementById('appMainContainer').hidden=false;
+        document.getElementById('appMainContainer').dataset.app=key;document.getElementById('cpHeaderTitle').textContent=labels[key];
+        root.querySelectorAll('.cp-page-view').forEach(n=>n.classList.toggle('active',n.id==='view-'+key));
+        const legacy=['msg','memo','shop','tiktok','search'];document.getElementById('cpTabBar').hidden=!legacy.includes(key);
+        root.querySelectorAll('.cp-tab-item').forEach((n,i)=>n.classList.toggle('active',legacy[i]===key));
+        document.getElementById('cpContentArea').scrollTop=0;
+        if(key==='photos')renderPhonePhotos();
+    }
+    window.cpOpenPhoneApp=openPhoneApp;
+    window.cpLockPhone=function(){showHome();isLocked=true;noticeApp=null;document.getElementById('phoneLockScreen').style.transform='translate3d(0,0,0)';resetUnlockSlider();updateLockScreenTime();updateLockNotice();};
+    window.cpUnlockNotice=function(){noticeApp='msg';triggerUnlockProcess();};
+    function emptyRecords(parent,label){const box=cpNode('div','cp-retro-empty');box.append(cpNode('p','',label));const b=cpButton('整理手机记录',()=>refreshPhoneData());b.dataset.cpRefresh='';b.disabled=isGenerating;box.append(b);parent.append(box);}
+    function detail(title,node,kind='record'){const view=document.getElementById('cpDetailView');detailPageToken++;isDetailOpen=true;view.dataset.kind=kind;document.getElementById('cpDetailTitle').textContent=title;document.getElementById('cpDetailContent').replaceChildren(node);view.style.background='';view.classList.add('active');}
+    function recordPaper(title,text,meta){const paper=cpNode('article','cp-record-paper');if(meta)paper.append(cpNode('p','cp-record-meta',meta));paper.append(cpNode('h2','',title),cpNode('p','cp-record-body',text));return paper;}
+    function simpleRecord(parent,title,subtitle,fn,extraClass=''){const row=cpButton('',fn,'cp-archive-row '+extraClass);const copy=cpNode('span','cp-archive-copy');copy.append(cpNode('strong','',title),cpNode('small','',subtitle));row.append(copy,cpNode('span','cp-archive-chevron','›'));parent.append(row);return row;}
+    async function changeAlarm(index,enabled){
+        if(isGenerating)return;const char=chatList.find(c=>c.id===currentCheckCharId),token=session;if(!char)return;
+        const data=archive.normalize(char.checkPhoneData||g_phoneData);if(!data.alarms[index])return;
+        data.alarms=data.alarms.map((item,i)=>i===index?{...item,enabled}:item);
+        try{await db.chats.put({...char,checkPhoneData:data});char.checkPhoneData=data;window.cp_data_cache[char.id]=data;if(token===session){g_phoneData=data;renderExtras();}}
+        catch{retroToast('保存失败，闹钟未修改');}
+    }
+    function renderExtras(){
+        const data=g_phoneData||archive.normalize({});
+        const calls=document.getElementById('cpCallsList');calls.replaceChildren();
+        for(const record of data.calls){const type=({incoming:'呼入',outgoing:'呼出',missed:'未接来电'})[record.type]||'通话';simpleRecord(calls,archive.text(record.name)||'未知联系人',[type,record.time,record.duration].filter(Boolean).join(' · '),()=>detail('通话记录',recordPaper(record.name||'未知联系人',record.note||'未填写备注',[type,record.time,record.duration].filter(Boolean).join(' · '))),record.type==='missed'?'cp-missed':'');}
+        if(!data.calls.length)emptyRecords(calls,'还没有通话记录');
+        const alarms=document.getElementById('cpAlarmsList');alarms.replaceChildren();
+        for(const [i,record]of data.alarms.entries()){
+            const row=cpNode('div','cp-alarm-row'),copy=cpNode('span');copy.append(cpNode('strong','cp-alarm-time',record.time||'--:--'),cpNode('small','',[record.label,record.days].filter(Boolean).join('，')));
+            const sw=cpButton('',()=>changeAlarm(i,record.enabled!==true),'cp-alarm-switch');sw.setAttribute('role','switch');sw.setAttribute('aria-label',archive.text(record.time)+' '+archive.text(record.label));sw.setAttribute('aria-checked',String(record.enabled===true));sw.append(cpNode('span','',record.enabled===true?'ON':'OFF'));sw.disabled=isGenerating;row.append(copy,sw);alarms.append(row);
         }
+        if(!data.alarms.length)emptyRecords(alarms,'这部手机还没有闹钟记录');else alarms.append(cpNode('p','cp-archive-footnote','只保存这部角色手机里的开关状态。'));
+        const drafts=document.getElementById('cpDraftsList');drafts.replaceChildren();
+        for(const record of data.drafts)simpleRecord(drafts,record.subject||('致 '+(record.recipient||'未填写收件人')),archive.text(record.text).slice(0,64),()=>detail('草稿箱',recordPaper(record.subject||'未发送',record.text||'',('收件人：'+(record.recipient||'未填写')+'　'+(record.updatedAt||''))),'drafts'));
+        if(!data.drafts.length)emptyRecords(drafts,'草稿箱是空的');
+        const music=document.getElementById('cpMusicList');music.replaceChildren();
+        for(const record of data.recentlyPlayed){
+            const card=cpNode('article','cp-music-record'),cover=cpNode('span','cp-album-placeholder','♫'),copy=cpNode('div');copy.append(cpNode('strong','',record.title||'未命名曲目'),cpNode('p','',record.artist||'未知演奏者'),cpNode('small','',[record.playedAt,record.note].filter(Boolean).join(' · ')));
+            const progress=cpNode('progress');progress.max=100;progress.value=Math.max(0,Math.min(100,Number(record.progress)||0));progress.setAttribute('aria-label','这次记录的播放进度');copy.append(progress);
+            let index=-1;if(typeof musicPlaylist!=='undefined')index=musicPlaylist.findIndex(t=>!t.isKeepAlive&&t.name===record.title&&(!record.artist||!t.artist||t.artist===record.artist));
+            const play=cpButton('▶',()=>{if(index<0)return;try{Promise.resolve(playTrack(index)).catch(()=>retroToast('暂时无法播放这首歌'));}catch{retroToast('暂时无法播放这首歌');}},'cp-retro-play');play.setAttribute('aria-label','播放 '+archive.text(record.title));play.disabled=index<0;if(index<0)copy.append(cpNode('small','cp-music-unavailable','播放记录，暂无音源'));
+            card.append(cover,copy,play);music.append(card);
+        }
+        if(!data.recentlyPlayed.length)emptyRecords(music,'还没有最近播放记录');
+        const char=chatList.find(c=>c.id===currentCheckCharId);
+        const settings=document.getElementById('cpPhoneSettings');settings.replaceChildren();
+        simpleRecord(settings,'更换壁纸','用于锁屏和手机桌面',()=>document.getElementById('cp-wallpaper-input').click());
+        simpleRecord(settings,'恢复默认壁纸','复古水滴壁纸',async()=>{const c=chatList.find(c=>c.id===currentCheckCharId),token=session;if(!c)return;try{await db.chats.put({...c,checkPhoneWallpaper:''});c.checkPhoneWallpaper='';delete window.cp_wallpapers_cache[c.id];if(token===session){document.getElementById('phoneLockScreen').style.backgroundImage='';document.getElementById('phoneScreenBg').style.backgroundImage='';retroToast('已恢复默认壁纸');}}catch{retroToast('壁纸保存失败');}});
+        const refresh=simpleRecord(settings,'整理手机记录','结合当前人设与最近聊天更新',()=>refreshPhoneData());refresh.dataset.cpRefresh='';refresh.disabled=isGenerating;
+        simpleRecord(settings,'锁定手机','回到滑动解锁画面',()=>cpLockPhone());
+        simpleRecord(settings,'离开这部手机',char?.name||'',()=>exitPhoneSystem());
+    }
+    let photoScanToken=0;
+    function renderPhonePhotos(){
+        const holder=document.getElementById('cpPhotosList'),char=chatList.find(c=>c.id===currentCheckCharId),token=session,scan=++photoScanToken;
+        holder.replaceChildren();const rows=char?.messages||[],seen=new Set();let cursor=rows.length-1,working=false;
+        const more=cpButton('继续查看更早的照片',load,'cp-history-more');more.style.gridColumn='1/-1';
+        async function load(){
+            if(working)return;working=true;more.disabled=true;let added=0,count=0;
+            while(cursor>=0&&added<60){
+                if(token!==session||scan!==photoScanToken||currentPhoneTab!=='photos')return;
+                const message=rows[cursor--];if(!message.isHidden&&archive.text(message.text).includes('<img')){
+                    const doc=new DOMParser().parseFromString(archive.text(message.text),'text/html');
+                    for(const source of doc.querySelectorAll('img:not(.chat-sticker-img)')){
+                        const src=source.getAttribute('src');if(!safeImage(src)||seen.has(src))continue;seen.add(src);added++;
+                        const button=cpButton('',()=>{const image=cpNode('img','cp-photo-full');image.src=src;image.alt='聊天中分享的照片';detail('照片',image,'photos');},'cp-photo-thumb'),image=cpNode('img');image.src=src;image.alt='聊天中分享的照片';image.loading='lazy';button.append(image);holder.append(button);
+                    }
+                }
+                if(++count%50===0)await new Promise(requestAnimationFrame);
+            }
+            if(cursor>=0){holder.append(more);more.disabled=false;}else more.remove();
+            if(!seen.size)holder.append(cpNode('p','cp-retro-empty','还没有在这段聊天中分享照片。'));working=false;
+        }
+        load();
+    }
+    // Preserve the original real-conversation entry without an unbounded DOM render.
+    function renderRealChatDetail(container,char){
+        const records=(char?.messages||[]).filter(m=>!m.isHidden),fragment=document.createDocumentFragment(),wrap=cpNode('div','chat-detail-container');let start=Math.max(0,records.length-100);
+        function appendRows(from,to,before){const block=cpNode('div');for(const message of records.slice(from,to)){const row=cpNode('div','chat-msg-row '+(message.isSelf?'left':'right')),bubble=cpNode('div','chat-msg-bubble '+(message.isSelf?'chat-msg-left-bubble':'chat-msg-right-bubble'));const doc=new DOMParser().parseFromString(archive.text(message.text),'text/html');const text=doc.body.textContent||'';if(text)bubble.append(cpNode('span','',text));for(const source of doc.querySelectorAll('img')){const src=source.getAttribute('src');if(safeImage(src)){const image=cpNode('img','cp-chat-photo');image.src=src;image.alt='图片';image.loading='lazy';bubble.append(image);}}row.append(bubble);block.append(row);}if(before)wrap.prepend(block);else wrap.append(block);}
+        appendRows(start,records.length);if(start){const more=cpButton('显示更早的消息',()=>{const previous=start;start=Math.max(0,start-100);appendRows(start,previous,true);if(!start)more.remove();},'cp-history-more');fragment.append(more);}if(!records.length)wrap.append(cpNode('p','cp-retro-empty','还没有聊天记录'));fragment.append(wrap);container.replaceChildren(fragment);
+    }
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('phone-system-overlay').classList.contains('active'))updateLockScreenTime();});
+    buildHome();
+
+    console.log("✅ 查手机 · iOS 6 已加载");
+
+    // Browser detail retains the current character identity after the new home navigation.
+    function renderSearchDetail(container, data) {
+        const character=chatList.find(c=>c.id===currentCheckCharId);
+        const charName=archive.escape(character?.name||'匿名用户');
+        const charAvatar=character&&safeImage(character.avatar)?archive.escape(character.avatar):avatarData('友');
 
         const postTitle = data.text || "无标题";
-        const postBody = data.forumBody || data.text; 
+        const postBody = data.forumBody || data.text;
         const replies = data.forumReplies || [];
 
         let repliesHtml = '';
         if (replies.length > 0) {
             replies.forEach((rep, idx) => {
-                const repName = rep.name || "";
+                const repName = archive.text(rep.name);
                 const isLZ = (repName === charName || repName === '楼主' || repName.includes(charName));
                 const badgeHtml = isLZ ? `<span class="fc-lz-badge" style="margin-left:6px;">楼主</span>` : '';
                 const floorNum = idx + 1;
 
-                let displayText = rep.text;
-                displayText = displayText.replace(/@[\w\u4e00-\u9fa5]+\s?[:：]?/g, ''); 
+                let displayText = archive.text(rep.text);
+                displayText = displayText.replace(/@[\w\u4e00-\u9fa5]+\s?[:：]?/g, '');
                 displayText = displayText.replace(/(回复\d+楼[:：]?)/g, '<span style="color:#999;font-size:0.9em;margin-right:4px;">$1</span>');
                 displayText = displayText.replace(/^(回复[:：])/g, '<span style="color:#999;font-size:0.9em;margin-right:4px;">$1</span>');
 
@@ -1135,3 +902,5 @@ ${recentChat}
                 <div class="forum-comment-list">${repliesHtml}</div>
             </div>`;
     }
+
+})();

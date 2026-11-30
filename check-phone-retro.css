@@ -1,0 +1,182 @@
+/* A single scoped iOS 6 material system; no live backdrop filters or animation loops. */
+#phone-system-overlay{--cp-status:calc(env(safe-area-inset-top,0px) + 22px);--cp-blue:#4d678a;--cp-stripe:repeating-linear-gradient(90deg,#d7dce3 0 2px,#d1d7e0 2px 4px);background:#111;transition:opacity .2s;font:15px/1.4 "Helvetica Neue",Arial,"PingFang SC",sans-serif;color:#24272b;color-scheme:light}
+#phone-system-overlay *,#cp-selector-overlay *{box-sizing:border-box}
+#phone-system-overlay [hidden],#cp-selector-overlay [hidden]{display:none!important}
+#phone-system-overlay button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#phone-system-overlay button:focus-visible{outline:2px solid #2674cb;outline-offset:2px}
+#phone-system-overlay button:disabled{opacity:.5;cursor:default}
+#phone-system-overlay .phone-bezel{background:#292d30;font-family:inherit;contain:layout paint}
+#phone-system-overlay .phone-screen-layer,#phone-system-overlay .lock-screen-panel{background:#828b90 url('check-phone-wallpaper.svg') center/cover no-repeat}
+#phone-system-overlay .phone-screen-layer{position:absolute;inset:0;pointer-events:none}
+#phone-system-overlay .cp-status-bar{position:absolute;inset:0 0 auto;height:var(--cp-status);padding:env(safe-area-inset-top,0px) 6px 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(#24282c,#070809);color:white;font-size:12px;font-weight:700;z-index:10010;text-shadow:0 -1px #000;pointer-events:none}
+#phone-system-overlay .cp-status-bar span:last-child{text-align:right}
+#phone-system-overlay .cp-status-bar time{font-size:12px}
+#phone-system-overlay .lock-screen-panel{padding:var(--cp-status) 0 0;cursor:default;z-index:30;transition:transform .3s cubic-bezier(.25,.75,.3,1);will-change:auto}
+#phone-system-overlay .ls-clock-container{width:100%;padding:12px 0 15px;gap:1px;background:linear-gradient(#151c2370,#090e125c);box-shadow:0 1px #ffffff5e,0 -1px #00000065;order:0;text-shadow:0 2px 3px #0007}
+#phone-system-overlay .ls-time-huge{font-size:clamp(62px,10.5dvh,82px);font-weight:300;line-height:1.07;letter-spacing:-3px}
+#phone-system-overlay .ls-date-header{font-size:17px;font-weight:400;margin:0;letter-spacing:0}
+#phone-system-overlay .ls-exit-btn{position:absolute;top:calc(var(--cp-status) + 10px);left:9px;width:auto;height:28px;padding:0 9px;border:1px solid #0b0c0e;border-radius:5px;background:linear-gradient(#6d7479aa,#242a30aa);box-shadow:inset 0 1px #ffffff40;color:#fff;font-size:12px;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:1}
+#phone-system-overlay .cp-lock-notice{display:flex;align-items:center;gap:10px;position:absolute;top:calc(var(--cp-status) + 170px);left:12px;right:12px;min-height:70px;padding:10px;border:1px solid #1b2026;border-radius:8px;background:linear-gradient(#6e7782d9,#1d252ee6);box-shadow:inset 0 1px #ffffff6e,0 2px 5px #0005;color:white;text-align:left;text-shadow:0 -1px #000}
+#phone-system-overlay .cp-lock-notice>span:nth-child(2){min-width:0;flex:1}
+#phone-system-overlay .cp-lock-notice strong{font-size:17px;display:block}
+#phone-system-overlay .cp-lock-notice small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#phone-system-overlay .cp-lock-notice time{align-self:flex-start;color:#d3d8de;font-size:11px}
+#phone-system-overlay .cp-lock-notice-icon{display:grid;place-items:center;width:43px;height:43px;flex:none;border-radius:9px;background:linear-gradient(#91da68,#2d8224);border:1px solid #173e1c;box-shadow:inset 0 1px #fff9;font-size:19px;color:#fff}
+#phone-system-overlay .cp-lock-bottom{position:absolute;bottom:0;left:0;right:0;height:calc(101px + env(safe-area-inset-bottom,0px));padding:17px 54px calc(18px + env(safe-area-inset-bottom,0px)) 17px;border-top:1px solid #939ca4;background:linear-gradient(#495057dd,#14191de8);box-shadow:inset 0 1px #ffffff26;display:flex;align-items:center}
+#phone-system-overlay .slider-container{position:relative;bottom:auto;width:100%;height:57px;padding:4px;border-radius:12px;background:linear-gradient(#000e,#202020d9);border:1px solid #06090b;box-shadow:inset 0 2px 6px #0009,0 1px #ffffff4a;backdrop-filter:none;-webkit-backdrop-filter:none}
+#phone-system-overlay .slider-text{font-size:19px;font-weight:400;letter-spacing:1px;color:#c0c3c5;text-shadow:0 1px #000;left:19px;width:calc(100% - 19px)}
+#phone-system-overlay .slider-knob{width:68px;height:47px;flex:none;display:grid;place-items:center;border:1px solid #aaa;border-radius:9px;background:linear-gradient(#fff,#d7d7d7 48%,#a7a7a7 51%,#d3d3d3);box-shadow:inset 0 1px #fff,0 2px 3px #0008;color:#616568;font-size:35px;text-shadow:0 1px white;touch-action:none;user-select:none}
+#phone-system-overlay .cp-lock-camera{position:absolute;right:11px;bottom:calc(28px + env(safe-area-inset-bottom,0px));border:0;background:none;color:#c8cbd0;display:flex;flex-direction:column;align-items:center;gap:0;font-size:22px;text-shadow:0 -1px #000;line-height:1}
+#phone-system-overlay .cp-lock-camera span:first-child{font-size:20px;border-top:3px double #9ea4ab;line-height:10px;margin-bottom:4px}
+#phone-system-overlay .lock-screen-loading{border-radius:6px}
+#phone-system-overlay .cp-springboard{position:absolute;inset:var(--cp-status) 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+#phone-system-overlay .cp-home-header{height:39px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#fff;font-size:12px;text-shadow:0 1px 2px #000}
+#phone-system-overlay .cp-home-header button{border:1px solid #ffffff45;border-radius:5px;color:#fff;background:linear-gradient(#6c767f99,#28303999);padding:4px 8px;font-size:12px;box-shadow:inset 0 1px #ffffff36}
+#phone-system-overlay .cp-home-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:92px;align-content:start;gap:14px 0;padding:10px 12px 0}
+#phone-system-overlay .cp-app-shortcut{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:0;border:0;background:none;color:white;min-width:0}
+#phone-system-overlay .cp-retro-icon{position:relative;display:grid;place-items:center;width:60px;height:60px;border-radius:12px;border:1px solid #0006;box-shadow:inset 0 1px 1px #ffffffbd,inset 0 -2px 3px #0003,0 3px 4px #0006;background:linear-gradient(#c5c5c5,#777);color:#fff}
+#phone-system-overlay .cp-retro-icon:before{content:'';position:absolute;left:1px;right:1px;top:1px;height:46%;border-radius:11px 11px 45% 45%;background:linear-gradient(#ffffff84,#ffffff14);pointer-events:none}
+#phone-system-overlay .cp-retro-icon svg{width:38px;height:38px;filter:drop-shadow(0 1px 1px #0005);position:relative}
+#phone-system-overlay .cp-app-caption{font-size:12px;text-shadow:0 1px 2px #000,0 1px 3px #000;white-space:nowrap;line-height:1.2;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#phone-system-overlay .cp-icon-msg,#phone-system-overlay .cp-icon-calls{background:linear-gradient(#9de56c,#3a9e2c 52%,#29751c)}
+#phone-system-overlay .cp-icon-memo{background:repeating-linear-gradient(0deg,transparent 0 8px,#a99c5d55 8px 9px),linear-gradient(#6e4024 0 22%,#fff3ab 23%,#e4cd78);color:#796744}
+#phone-system-overlay .cp-icon-memo svg{height:29px;margin-top:10px;filter:none}
+#phone-system-overlay .cp-icon-shop{background:linear-gradient(#b5a1db,#77529a 60%,#512f79)}
+#phone-system-overlay .cp-icon-tiktok{background:linear-gradient(#626775,#151820 55%,#080b0e)}
+#phone-system-overlay .cp-icon-tiktok svg{filter:drop-shadow(2px 1px #e45981) drop-shadow(-1px -1px #44d7db)}
+#phone-system-overlay .cp-icon-search{background:linear-gradient(#b9e1f9,#4b9ddc 53%,#15508f);color:#fff3db}
+#phone-system-overlay .cp-icon-alarms{background:linear-gradient(#eec8a4,#c57542 60%,#704025)}
+#phone-system-overlay .cp-icon-alarms svg{background:#fffbe8;border-radius:50%;padding:2px;color:#373328;width:43px;height:43px;box-shadow:0 1px 3px #0008}
+#phone-system-overlay .cp-icon-drafts{background:linear-gradient(#e1c49e,#ad875c 60%,#715032)}
+#phone-system-overlay .cp-icon-music{background:linear-gradient(#ffc96a,#e98b18 60%,#b24c07)}
+#phone-system-overlay .cp-icon-photos{background:linear-gradient(#93b8df,#e4ebec);color:#f3be19}
+#phone-system-overlay .cp-icon-photos svg{fill:#f3c220;stroke:#8a6d0c;filter:drop-shadow(0 1px #fff8)}
+#phone-system-overlay .cp-icon-settings{background:linear-gradient(#b7b9b9,#5a5f65);color:#e4e5e5}
+#phone-system-overlay .cp-record-badge{position:absolute;right:-7px;top:-7px;min-width:23px;height:23px;display:grid;place-items:center;padding:0 5px;background:linear-gradient(#f6958a,#d33125 50%,#b10f04);border:2px solid white;border-radius:15px;color:#fff;font:700 12px Arial;box-shadow:0 1px 3px #0008;z-index:1}
+#phone-system-overlay .cp-home-hint{margin:20px 25px;color:white;text-shadow:0 1px 2px #000;text-align:center;font-size:13px}
+#phone-system-overlay .cp-home-hint button{display:block;margin:10px auto;padding:7px 14px;border:1px solid #c1c8cf;border-radius:5px;background:linear-gradient(#8195ad,#3b526e);color:white;box-shadow:inset 0 1px #fff7}
+#phone-system-overlay .cp-home-dots{margin:auto 0 10px;text-align:center;color:white;font-size:11px;letter-spacing:8px;text-shadow:0 1px 3px #000}
+#phone-system-overlay .cp-home-dots span{color:#ffffff66}
+#phone-system-overlay .cp-home-dock{height:101px;flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 12px 0;border-top:1px solid #ffffffa6;background:linear-gradient(#c4cdd188,#7e898e99 52%,#c4ccd0a6);box-shadow:inset 0 1px #ffffff3b,0 -4px 8px #0002}
+#phone-system-overlay .app-main-container{top:var(--cp-status);height:auto;bottom:0;background:var(--cp-stripe);z-index:20}
+#phone-system-overlay .cp-app-header{height:46px;min-height:46px;padding:0 8px;gap:6px;display:grid;grid-template-columns:74px 1fr 74px;background:linear-gradient(#b4c2d3 0%,#8298b4 49%,#6f87a6 50%,#526c8d 100%)!important;border-top:1px solid #dce3eb;border-bottom:1px solid #354963!important;box-shadow:0 1px 2px #0004;z-index:2}
+#phone-system-overlay .cp-header-title{font:bold 19px/1.2 "Helvetica Neue",Arial,sans-serif;color:white;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0;text-shadow:0 -1px #334a65}
+#phone-system-overlay .cp-icon-btn{width:auto;height:30px;padding:0 8px;border:1px solid #3d5069;border-radius:5px;background:linear-gradient(#92a7c1,#516d91 50%,#3f5c82 51%,#526f94);box-shadow:inset 0 1px #c6d0de,0 1px #ffffff2e;color:white;font-size:12px;font-weight:600;text-shadow:0 -1px #2e4562;display:flex;gap:4px}
+#phone-system-overlay .cp-icon-btn i{font-size:12px}
+#phone-system-overlay .cp-back-button{clip-path:polygon(12% 0,100% 0,100% 100%,12% 100%,0 50%);padding-left:15px}
+#phone-system-overlay .cp-icon-btn:hover{opacity:1}
+#phone-system-overlay .cp-content-area{min-height:0;padding:0;overflow:auto;overscroll-behavior:contain;background:var(--cp-stripe);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#phone-system-overlay .cp-page-view{height:auto;min-height:100%;padding:0;display:none}
+#phone-system-overlay .cp-page-view.active{display:block}
+#phone-system-overlay .cp-tab-bar{height:calc(52px + env(safe-area-inset-bottom,0px));padding:3px 3px calc(3px + env(safe-area-inset-bottom,0px));gap:0;border-top:1px solid #6a6c6e;background:linear-gradient(#55595e,#25292e 49%,#111418 50%,#07090b);box-shadow:0 -1px 2px #0003}
+#phone-system-overlay .cp-tab-item{height:45px;width:20%;border:0;border-radius:4px;background:none;color:#9ea7b2;gap:3px;text-shadow:0 -1px #000}
+#phone-system-overlay .cp-tab-item.active{background:linear-gradient(#ffffff18,#ffffff03);color:#8fcefb}
+#phone-system-overlay .cp-tab-icon{font-size:22px}
+#phone-system-overlay .cp-tab-label{font-size:10px;transform:none}
+#phone-system-overlay .cp-list-group{margin:0;border-radius:0;background:#fff;box-shadow:none;border:0}
+#phone-system-overlay .cp-chat-card{display:flex;align-items:center;gap:11px;min-height:77px;padding:11px 12px;border-bottom:1px solid #aeb4bd;background:linear-gradient(#fff,#eef0f3);box-shadow:inset 0 1px #fff;cursor:pointer}
+#phone-system-overlay .cp-card-avatar{width:47px;height:47px;flex:none;border-radius:6px;object-fit:cover;border:1px solid #8f969e;background:#c7ccd3}
+#phone-system-overlay .cp-card-info{min-width:0;flex:1}
+#phone-system-overlay .cp-card-row1{display:flex;justify-content:space-between;gap:12px}
+#phone-system-overlay .cp-card-name{font-size:16px;font-weight:bold;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phone-system-overlay .cp-card-time{font-size:12px;color:#536b8b;flex:none}
+#phone-system-overlay .cp-card-preview{font-size:13px;color:#5d6269;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:4px}
+#phone-system-overlay .app-main-container[data-app=memo]>.cp-app-header,#phone-system-overlay .cp-detail-view[data-kind=memo]>.cp-app-header,#phone-system-overlay .cp-detail-view[data-kind=drafts]>.cp-app-header{background:repeating-linear-gradient(45deg,#ffffff04 0 1px,transparent 1px 3px),linear-gradient(#8b674f,#5b3826 50%,#3c241b)!important;border-color:#392115!important;border-bottom:2px dashed #b99169!important}
+#phone-system-overlay #view-memo{background:repeating-linear-gradient(#f9efb9 0 29px,#c8bf9b 29px 30px);padding:10px 0 25px}
+#phone-system-overlay .cp-memo-item{padding:8px 19px 18px;margin:0 0 15px;border:0;border-bottom:1px solid #c1af79;border-radius:0;background:none;box-shadow:none}
+#phone-system-overlay .cp-memo-header{margin:0 0 5px;border:0;display:block}
+#phone-system-overlay .cp-memo-title{font-size:19px;color:#4b3523;font-weight:600}
+#phone-system-overlay .cp-memo-box{background:none;padding:0;border:0;border-radius:0;box-shadow:none;line-height:30px;color:#403427;font-size:15px;white-space:normal}
+#phone-system-overlay .cp-detail-view{background:var(--cp-stripe);transition:transform .22s ease;z-index:3}
+#phone-system-overlay .cp-detail-content{padding:12px;min-height:0;overscroll-behavior:contain;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));scrollbar-width:none}
+#phone-system-overlay .cp-detail-view:not(.active){pointer-events:none}
+#phone-system-overlay .cp-detail-view[data-kind=memo] .cp-detail-content,#phone-system-overlay .cp-detail-view[data-kind=drafts] .cp-detail-content{background:repeating-linear-gradient(#fff4bd 0 29px,#c8bf9b 29px 30px)}
+#phone-system-overlay .memo-detail-container,#phone-system-overlay .cp-record-paper{padding:8px 7px;color:#3b352f;font-size:15px}
+#phone-system-overlay .md-date,#phone-system-overlay .cp-record-meta{font-size:12px;color:#866348;margin:0 0 14px}
+#phone-system-overlay .md-title,#phone-system-overlay .cp-record-paper h2{font-size:21px;margin:0 0 12px;font-weight:600}
+#phone-system-overlay .md-text,#phone-system-overlay .cp-record-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+#phone-system-overlay .cp-shop-card{margin:0;padding:16px 14px;border:0;border-bottom:1px solid #b3bac4;box-shadow:inset 0 1px #fff;border-radius:0;background:linear-gradient(#fff,#e9edf2);display:flex;align-items:center;gap:12px}
+#phone-system-overlay .cp-shop-icon{width:43px;height:43px;border-radius:8px;background:linear-gradient(#d2b3e8,#845aa7);color:white;font-size:24px;display:grid;place-items:center;border:1px solid #77638b;box-shadow:inset 0 1px #fff9}
+#phone-system-overlay .cp-shop-title{font-size:15px;font-weight:600;color:#20232a}
+#phone-system-overlay .cp-shop-price{color:#796347;font-size:14px;margin-top:4px}
+#phone-system-overlay .cp-tiktok-card{min-height:88px;margin:0;padding:12px;border-radius:0;box-shadow:inset 0 1px #fff;border:0;border-bottom:1px solid #aeb6c1;background:linear-gradient(#fefefe,#e8ecf1);display:flex;align-items:center;gap:12px}
+#phone-system-overlay .cp-tiktok-cover{width:60px;height:60px;flex:none;border:1px solid #242932;border-radius:5px;background:linear-gradient(#858d99,#303744);color:#eee}
+#phone-system-overlay .cp-tiktok-desc{font-size:14px;color:#333;line-height:1.5}
+#phone-system-overlay .cp-tiktok-like{position:static;font-size:15px;margin-left:auto}
+#phone-system-overlay .cp-safari-address{display:flex;gap:8px;background:linear-gradient(#b8c8dc,#8097b5);padding:8px;position:sticky;top:0;z-index:1;border-bottom:1px solid #526983;color:#7a7f89}
+#phone-system-overlay .cp-safari-address span{background:linear-gradient(#dbe1e9,#fff 20%);border:1px solid #596f8c;box-shadow:inset 0 1px 3px #0005;border-radius:7px;padding:4px 9px;font-size:14px;flex:1}
+#phone-system-overlay .cp-safari-address span:last-child{flex:0 0 29%}
+#phone-system-overlay .cp-history-title{font-size:16px;color:#4b617c;text-shadow:0 1px #fff;margin:16px 16px 8px}
+#phone-system-overlay #searchListContainer{padding:0 12px 16px}
+#phone-system-overlay .cp-search-card{display:flex;gap:8px;align-items:center;padding:13px 11px;margin:0;min-height:48px;background:linear-gradient(#fff,#edf0f4);border:1px solid #a5acb7;border-top:0;border-radius:0;box-shadow:inset 0 1px #fff}
+#phone-system-overlay .cp-search-card:first-child{border-top:1px solid #a5acb7;border-radius:9px 9px 0 0}
+#phone-system-overlay .cp-search-card:last-child{border-radius:0 0 9px 9px}
+#phone-system-overlay .cp-search-text{font-size:15px;color:#222;overflow-wrap:anywhere}
+#phone-system-overlay .chat-detail-container{gap:12px;padding:0 0 15px;min-height:0}
+#phone-system-overlay .chat-msg-row{margin-bottom:12px;gap:7px;align-items:flex-start}
+#phone-system-overlay .chat-avatar-img{width:32px;height:32px;border-radius:4px;object-fit:cover}
+#phone-system-overlay .chat-msg-bubble{padding:9px 12px;line-height:1.5;font-size:14px;max-width:86%;border-radius:13px;border:1px solid #a2a7ae;box-shadow:inset 0 1px #ffffffd1,0 1px 2px #0002;white-space:pre-wrap;overflow-wrap:anywhere}
+#phone-system-overlay .chat-bubble-box .chat-msg-bubble{max-width:100%}
+#phone-system-overlay .chat-msg-left-bubble{background:linear-gradient(#fff,#e3e3e3);color:#25282a}
+#phone-system-overlay .chat-msg-right-bubble{background:linear-gradient(#d8f2b1,#9dce64);color:#1c2d14;border-color:#7aa253}
+#phone-system-overlay .chat-msg-bubble:before,#phone-system-overlay .chat-msg-bubble:after{display:none}
+#phone-system-overlay .chat-time-center{font-size:11px;color:#617086;text-shadow:0 1px #fff;margin:6px 0 14px}
+#phone-system-overlay .cp-chat-photo{display:block;max-width:100%;max-height:240px;object-fit:contain;margin-top:5px;border-radius:3px}
+#phone-system-overlay .cp-history-more{margin:3px auto 14px;display:block;background:linear-gradient(#fff,#d9dfe8);border:1px solid #9fa9b7;border-radius:5px;padding:6px 12px;color:#4d617b;font-size:12px}
+#phone-system-overlay .cp-archive-row,#phone-system-overlay .cp-alarm-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:15px 13px;min-height:66px;border:0;border-bottom:1px solid #adb5c0;border-radius:0;background:linear-gradient(#fff,#e8ecf1);box-shadow:inset 0 1px #fff;color:#23282d}
+#phone-system-overlay .cp-archive-copy{min-width:0;flex:1}
+#phone-system-overlay .cp-archive-copy strong{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phone-system-overlay .cp-archive-copy small,#phone-system-overlay .cp-alarm-row small{display:block;font-size:12px;color:#6b7582;line-height:1.5;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phone-system-overlay .cp-archive-chevron{color:#778393;font:bold 25px Arial}
+#phone-system-overlay .cp-missed strong{color:#c12d23}
+#phone-system-overlay .cp-alarm-row{min-height:95px}
+#phone-system-overlay .cp-alarm-time{display:block;font-size:36px;font-weight:300;line-height:1}
+#phone-system-overlay .cp-alarm-switch{position:relative;flex:none;width:83px;height:30px;padding:0;border:1px solid #8c969f;border-radius:15px;background:linear-gradient(#a7b4c2,#e3e6ea);box-shadow:inset 0 2px 4px #0003;color:#6a6e73;font:bold 12px Arial;text-align:right}
+#phone-system-overlay .cp-alarm-switch span{padding:0 7px}
+#phone-system-overlay .cp-alarm-switch:after{content:'';position:absolute;top:0;left:0;width:30px;height:28px;border-radius:50%;background:linear-gradient(#fff,#d8d8d8);border:1px solid #929ca6;box-shadow:0 1px 3px #0004;transition:transform .15s}
+#phone-system-overlay .cp-alarm-switch[aria-checked=true]{background:linear-gradient(#2a70c0,#4d9cf2);color:white;text-align:left;text-shadow:0 -1px #2f66a0}
+#phone-system-overlay .cp-alarm-switch[aria-checked=true]:after{transform:translateX(51px)}
+#phone-system-overlay .cp-archive-footnote{font-size:12px;color:#647184;text-align:center;text-shadow:0 1px #fff;margin:15px}
+#phone-system-overlay .cp-music-record{display:flex;gap:11px;align-items:center;padding:14px 12px;background:linear-gradient(#fff,#e3e9f1);border-bottom:1px solid #aeb7c4;box-shadow:inset 0 1px #fff}
+#phone-system-overlay .cp-music-record>div{min-width:0;flex:1}
+#phone-system-overlay .cp-music-record strong{display:block;font-size:15px}
+#phone-system-overlay .cp-music-record p{font-size:13px;color:#6b7686;margin:3px 0}
+#phone-system-overlay .cp-music-record small{font-size:11px;color:#6b7686;display:block}
+#phone-system-overlay .cp-music-record progress{display:block;width:100%;height:7px;margin:7px 0;accent-color:#738fae}
+#phone-system-overlay .cp-album-placeholder{width:57px;height:57px;border:1px solid #6f7783;background:radial-gradient(circle at 30% 35%,#c2cbd6,#7895ad 35%,#33455a);box-shadow:inset 0 1px #fff7,0 1px 3px #0003;display:grid;place-items:center;color:#e0e6ee;font-size:36px;flex:none}
+#phone-system-overlay .cp-retro-play{width:36px;height:31px;flex:none;border:1px solid #8c98a7;border-radius:5px;background:linear-gradient(#fff,#cdd3dc);box-shadow:inset 0 1px white;color:#35475e;font-size:15px}
+#phone-system-overlay #cpPhotosList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;gap:5px}
+#phone-system-overlay .cp-photo-thumb{padding:0;border:2px solid white;aspect-ratio:1;background:#cbd2dc;box-shadow:0 1px 3px #0003;overflow:hidden}
+#phone-system-overlay .cp-photo-thumb img{width:100%;height:100%;object-fit:cover}
+#phone-system-overlay .cp-photo-full{width:100%;height:100%;max-height:100%;object-fit:contain}
+#phone-system-overlay #cpPhotosList>.cp-retro-empty{grid-column:1/-1}
+#phone-system-overlay .cp-retro-empty{padding:45px 22px;text-align:center;color:#596c85;font-size:14px;text-shadow:0 1px white;line-height:1.7}
+#phone-system-overlay .cp-retro-empty button{display:block;margin:14px auto;border:1px solid #9ba8b8;border-radius:5px;background:linear-gradient(#fff,#d1d9e3);box-shadow:inset 0 1px white;padding:7px 12px;color:#3d587b;font-size:13px}
+#phone-system-overlay #cpRetroToast{position:absolute;bottom:calc(117px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:90%;width:max-content;background:#17212eea;border:1px solid #ffffff5c;border-radius:7px;color:white;padding:10px 15px;text-align:center;font-size:13px;z-index:10020}
+#phone-system-overlay #cpRefreshStatus{position:absolute;bottom:calc(62px + env(safe-area-inset-bottom,0px));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #52667e;background:linear-gradient(#dae3ed,#a5b7cd);box-shadow:inset 0 1px #fff;border-radius:5px;padding:8px 10px;color:#334b68;font-size:12px;z-index:10015}
+#phone-system-overlay #cpRefreshStatus button{background:linear-gradient(#8198b6,#3d5d84);border:1px solid #4d6380;border-radius:4px;color:#fff;padding:3px 7px;font-size:12px}
+#phone-system-overlay .cp-forum-container{background:linear-gradient(#fff,#f0f1f4);color:#252a31;padding:12px;border:1px solid #a7b2bf;border-radius:5px}
+#phone-system-overlay .forum-avatar{border-radius:5px;width:35px;height:35px}
+#phone-system-overlay .forum-user-name{color:#4e6888;font-size:13px}
+#phone-system-overlay .forum-post-title{font-size:18px;font-weight:bold;line-height:1.5}
+#phone-system-overlay .forum-post-body{font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+#phone-system-overlay .forum-reply-divider{height:1px;background:#c4cbd5;margin:18px 0}
+#phone-system-overlay .forum-reply-title{font-size:14px;color:#5a6f8b}
+#phone-system-overlay .fc-content{color:#333;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+#phone-system-overlay .tt-video-placeholder{height:210px;flex:none;background:radial-gradient(ellipse at 50% 30%,#3f4753,#161c26);cursor:pointer}
+#phone-system-overlay .tt-video-text-overlay{padding:20px;white-space:pre-wrap;line-height:1.7;font-size:14px}
+#phone-system-overlay .cp-detail-view[data-kind=tiktok] .cp-detail-content{background:#15171b;color:#ddd}
+#cp-selector-overlay{background:#191d24ab;backdrop-filter:none;-webkit-backdrop-filter:none;transition:opacity .2s}
+#cp-selector-overlay .cp-blue-glass{width:min(360px,calc(100% - 30px));max-height:85dvh;border-radius:10px;border:1px solid #6b7c92;padding:0;overflow:hidden;background:repeating-linear-gradient(90deg,#d9dfe7 0 2px,#d3dae5 2px 4px);box-shadow:0 10px 35px #0007;transform:none;transition:none}
+#cp-selector-overlay .cp-blue-header{margin:0;padding:14px;color:#fff;text-shadow:0 -1px #3f536e;border-bottom:1px solid #43566e;background:linear-gradient(#afc0d6,#587393);font-size:17px}
+#cp-selector-overlay #phone-char-list{overflow:auto;min-height:90px;padding:16px;max-height:60dvh}
+#cp-selector-overlay .cp-selector-cancel{font:600 16px Arial;border:1px solid #7e8c9c;border-radius:7px;background:linear-gradient(#fff,#becad9);color:#3b5273;margin:0 14px 14px;padding:10px;cursor:pointer;box-shadow:inset 0 1px white}
+@media(max-height:700px){#phone-system-overlay .cp-home-apps{grid-auto-rows:79px;row-gap:8px;padding-top:4px}#phone-system-overlay .cp-retro-icon{width:54px;height:54px}#phone-system-overlay .cp-home-dock{height:88px;padding-top:9px}#phone-system-overlay .cp-home-header{height:32px}#phone-system-overlay .cp-home-hint{margin:8px 20px}}
+@media(prefers-reduced-motion:reduce){#phone-system-overlay,#phone-system-overlay .lock-screen-panel,#phone-system-overlay .cp-detail-view,#phone-system-overlay .cp-alarm-switch:after{transition:none}#phone-system-overlay .fa-spin{animation:none}}
+
+#phone-system-overlay #memoListContainer{background:transparent;padding:0;min-height:100%}
+#phone-system-overlay .cp-memo-header{background:none;text-align:left;padding:0;box-shadow:none;width:100%;font:inherit;cursor:pointer}
+#phone-system-overlay .cp-record-paper{border:0;background:none;box-shadow:none}
+#phone-system-overlay .cp-detail-view[data-kind=drafts] .cp-app-header .cp-icon-btn,#phone-system-overlay .cp-detail-view[data-kind=memo] .cp-app-header .cp-icon-btn,#phone-system-overlay .app-main-container[data-app=memo]>.cp-app-header .cp-icon-btn{background:linear-gradient(#99775c,#5b3927);border-color:#41291e;box-shadow:inset 0 1px #c5a687}
+
+#cp-selector-overlay .couple-item{border:0;background:none;font:inherit;cursor:pointer;min-width:0;color:#263b56;padding:4px}

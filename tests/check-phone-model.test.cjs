@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),A=require('../check-phone-model.js');
+const old={messages:[{name:'朋友',incoming:'旧格式消息',reply:'收到'}],memos:[{title:'旧日记',text:'仍保留'}],shopping:[],tiktok:[],search:[]};
+assert.equal(A.normalize(old).messages[0].incoming,'旧格式消息');assert.deepEqual(A.normalize(old).calls,[]);
+assert.equal(A.normalize({calls:[null,7,{},['bad']]}).calls.length,1);
+const next=A.parse('```json\n{"calls":[{"name":"同事"}]}\n```',old);assert.equal(next.memos[0].text,'仍保留');assert.equal(next.calls[0].name,'同事');
+for(const invalid of ['{}','{"calls":null}','{"calls":{}}','{"memos":[','[]'])assert.throws(()=>A.parse(invalid,old));
+const raw={messages:[{name:'<img src=x onerror=alert(1)>',chatHistory:[{text:'<script>alert(1)</script>'}]}]};
+const safe=A.html(raw);assert(!safe.messages[0].name.includes('<'));assert(safe.messages[0].chatHistory[0].text.includes('&lt;script&gt;'));assert(raw.messages[0].name.includes('<img'));
+const prompt=A.prompt({name:'角色',persona:'夜班的修复师',recent:'刚谈到修钟表',time:'角色时间22:30',previous:'已有联系人小陈'});
+for(const key of A.modules)assert(prompt.includes(key));assert(prompt.includes('已有联系人小陈'));assert(prompt.includes('夜班的修复师'));assert(prompt.includes('刚谈到修钟表'));assert(prompt.includes('不平白编造'));assert(prompt.includes('禁止 HTML'));
+console.log('Passed: old-record compatibility, partial response preservation, invalid response rejection, escaped display, nine grounded prompt modules.');
