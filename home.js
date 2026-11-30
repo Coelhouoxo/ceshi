@@ -101,17 +101,19 @@
         else if(i===1)sheets[i].append(appGrids[i]);
     }
     function restoreOrder(order){
-        if(!Array.isArray(order))return;
-        order.slice(0,sheets.length).forEach((ids,i)=>{
+        if(Array.isArray(order))order.slice(0,sheets.length).forEach((ids,i)=>{
             if(!Array.isArray(ids))return;
             for(const id of ids){const node=id==='@apps'?appGrids[i]:items.get(id);if(node?.parentElement===sheets[i])sheets[i].append(node);}
         });
+        // Old saved orders can leave an empty two-row app grid above the calendar.
+        sheets[1].append(appGrids[1]);
     }
     restoreOrder(saved?.order);
     function readLayout(){
         return {version:3,apps:readAppSlots(),widgets:sheets.map(zone=>[...zone.children].filter(n=>n.dataset.homeItem).map(n=>[n.dataset.homeItem,getColumn(n)])),order:sheets.map(zone=>[...zone.children].map(n=>n.classList.contains('miu-app-grid')?'@apps':n.dataset.homeItem).filter(Boolean))};
     }
     function saveLayout(){
+        sheets[1].append(appGrids[1]);
         const layout=readLayout();
         try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch{}
         queueHomeFit();
