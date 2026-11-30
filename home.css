@@ -462,21 +462,15 @@ body.has-wallpaper .miu-home {
 .miu-pages{touch-action:pan-x;overscroll-behavior-y:none}
 .miu-page{touch-action:pan-x;overflow:clip;overscroll-behavior:auto}
 
-/* A frosted liquid lens: transparent centre, refracting rim, directional glints. */
-.miu-dock{position:relative;isolation:isolate;background:linear-gradient(150deg,#ffffff30,#ffffff0a 48%,#ffffff24);border-color:#ffffff9c;-webkit-backdrop-filter:blur(3.2px) saturate(145%);backdrop-filter:blur(3.2px) saturate(145%);box-shadow:0 7px 22px #1a26351c,inset 0 .65px .8px #ffffffe0,inset 0 -.8px 1.1px #ffffff8c}
+/* Clear liquid lens: the wallpaper remains visible across the entire surface. */
+.miu-dock{position:relative;isolation:isolate;background:#ffffff12;border-color:#ffffff55;-webkit-backdrop-filter:blur(6px) saturate(125%);backdrop-filter:blur(6px) saturate(125%);box-shadow:0 6px 18px #00000026,inset 0 .7px .7px #ffffff70,inset 0 -.6px .8px #ffffff24}
 .miu-dock>.miu-app{position:relative;z-index:2}
 .dock-liquid-optics{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none;contain:paint}
-.dock-liquid-lens{position:absolute;inset:0;opacity:.88}
+.dock-liquid-lens{position:absolute;inset:0;opacity:.94}
 .dock-liquid-wallpaper{position:absolute;background-size:cover;background-position:center;background-repeat:no-repeat}
+.dock-liquid-tint{position:absolute;inset:0;background:linear-gradient(145deg,#ffffff24,#ffffff08 52%,#ffffff14)}
 .dock-liquid-glint{position:absolute;inset:0;background:var(--dock-rim) center/100% 100% no-repeat;pointer-events:none}
-.miu-dock:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(126deg,#ffffff24,transparent 27% 71%,#ffffff15);box-shadow:inset 1.2px 0 1.4px #ffffff5c,inset -1px 0 1.7px #4c688125}
-@media(prefers-reduced-transparency:reduce){.dock-liquid-optics{display:none}.miu-dock{background:#f3f3f6e8;-webkit-backdrop-filter:none;backdrop-filter:none}}
-
-/* Reference material: soft continuous rim and smoked translucency in the dark. */
-.miu-dock{border-color:#ffffff52;background:linear-gradient(145deg,#ffffff24,#ffffff0e 60%,#ffffff17);-webkit-backdrop-filter:blur(10px) saturate(108%);backdrop-filter:blur(10px) saturate(108%);box-shadow:0 4px 14px #00000020,inset 0 .5px .7px #ffffff38}
-.dock-liquid-lens{opacity:.28;padding:5px;box-sizing:border-box;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
-.dock-liquid-glint{opacity:.35}
-.miu-dock:after{background:linear-gradient(130deg,#ffffff08,transparent 40%);box-shadow:none}
+.miu-dock:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#ffffff0c,transparent 28% 76%,#ffffff08);box-shadow:inset .6px 0 .8px #ffffff40,inset -.6px 0 .8px #00000018}
 .miu-home:is([data-tone=dark],[data-tone=auto]){--miu-ink:#f5f5f7;--miu-muted:#c1c1c7;--miu-line:#ffffff26;color:var(--miu-ink);color-scheme:dark}
 .miu-home:is([data-tone=dark],[data-tone=auto]) :is(.miu-clock,.miu-week-copy>strong,.miu-memo,.miu-week-card){color:var(--miu-ink);--miu-paper-ink:var(--miu-ink)}
 .miu-home:is([data-tone=dark],[data-tone=auto]) :is(.miu-location,.miu-week-copy>p,.miu-week-date,.miu-week-date i,.miu-week-entry>time,.miu-week-album small,.miu-memo-profile p,.miu-memo-mark,.miu-memo-meta,.miu-separator){color:var(--miu-muted)}
@@ -497,9 +491,8 @@ body.has-wallpaper .miu-home {
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-todos input:checked{background:#ddd;box-shadow:inset 0 0 0 2px #393b40}
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-pagination button:after{background:#ffffff4c;box-shadow:none}
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-pagination button[aria-current]:after{background:#fff}
-.miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock{background:linear-gradient(135deg,#08090ab8,#08090ac7);border-color:#ffffff30;box-shadow:0 4px 14px #00000030,inset 0 .5px .7px #ffffff18}
-.miu-home:is([data-tone=dark],[data-tone=auto]) .dock-liquid-lens{opacity:.24}
-.miu-home:is([data-tone=dark],[data-tone=auto]) .dock-liquid-glint{opacity:.25}
+.miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock{background:#08090a16;border-color:#ffffff40;box-shadow:0 6px 18px #00000040,inset 0 .7px .7px #ffffff60,inset 0 -.6px .8px #ffffff22}
+.miu-home:is([data-tone=dark],[data-tone=auto]) .dock-liquid-tint{background:linear-gradient(145deg,#ffffff1c,#08090a35 48%,#08090a24)}
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock .miu-tile{background:#ffffff10;color:#f5f5f7}
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock .miu-tile:has(img[src]:not(.miu-image-failed)){background:transparent}
 .miu-home:is([data-tone=dark],[data-tone=auto]) :is(.captcha-label,.captcha-input,.c-icon){color:var(--miu-muted)}
@@ -510,3 +503,5 @@ body.has-wallpaper .miu-home {
 /* Cross-origin wallpapers that disallow pixel sampling still get contrast-adaptive labels. */
 .miu-home[data-tone=auto] :is(.miu-clock,.miu-app-name,.miu-identity){color:#fff;mix-blend-mode:difference;text-shadow:none}
 @media(prefers-reduced-transparency:reduce){.miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock{background:#18191c}}
+
+@media(prefers-reduced-transparency:reduce){.dock-liquid-optics{display:none}.miu-dock{background:#f3f3f6e8;-webkit-backdrop-filter:none;backdrop-filter:none}.miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock{background:#18191c}}

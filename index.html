@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="forum_app.css">
     <link rel="stylesheet" href="check_phone.css">
     <link rel="stylesheet" href="gallery_app.css">
-    <link rel="stylesheet" href="home.css?v=14">
+    <link rel="stylesheet" href="home.css?v=15">
     <link rel="stylesheet" href="api-settings.css?v=4">
-    <link rel="stylesheet" href="personal-settings.css?v=2">
+    <link rel="stylesheet" href="personal-settings.css?v=3">
     <link rel="stylesheet" href="settings-hub.css?v=2">
     <link rel="stylesheet" href="app-fixes.css?v=5">
     <link rel="stylesheet" href="masks.css?v=2">
@@ -1249,6 +1249,10 @@
         <h1>个性设置</h1>
     </header>
     <div class="personal-scroll">
+        <h2 class="personal-caption">主页</h2>
+        <div class="personal-group"><button type="button" class="personal-row" id="homePresetsOpen">
+            <span class="personal-row-icon apps"><i class="fa-regular fa-clone" aria-hidden="true"></i></span><span class="personal-row-label">主页预设</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
+        </button></div>
         <h2 class="personal-caption">壁纸</h2>
         <div class="personal-group personal-pair">
             <div class="personal-pair-item">
@@ -1280,6 +1284,13 @@
         <span class="personal-row-icon apps"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i></span><span class="personal-row-label">桌面 App 图标</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
     </button></div>
     </div>
+    <dialog id="homePresetsDialog" class="personal-dialog home-presets" aria-labelledby="homePresetsTitle">
+        <div class="personal-dialog-header"><button type="button" class="personal-back" id="homePresetsClose" aria-label="关闭主页预设"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 id="homePresetsTitle">主页预设</h2></div>
+        <p class="home-presets-hint">保存三页布局、小组件内容、图标和壁纸。</p>
+        <form id="homePresetForm"><label for="homePresetName">新预设名称</label><div class="home-preset-save"><input id="homePresetName" maxlength="30" placeholder="例如：黑白日常" required autocomplete="off"><button type="submit">保存当前主页</button></div></form>
+        <p id="homePresetsStatus" role="status" aria-live="polite"></p>
+        <div id="homePresetList"></div>
+    </dialog>
     <dialog id="personalEditor" class="personal-dialog" aria-labelledby="personalEditorTitle">
         <div class="personal-dialog-header">
             <button type="button" class="personal-back" id="personalEditorBack" aria-label="关闭"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -1396,13 +1407,14 @@
     <script defer src="chat-replies.js?v=2"></script>
     <script defer src="kiss-bridge.js?v=16"></script>
     <script src="moment-policy.js?v=1"></script>
-    <script data-cfasync="false" src="script.js?v=20"></script>
+    <script data-cfasync="false" src="script.js?v=21"></script>
     <script data-cfasync="false" src="api-settings.js?v=4" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="home-layout.js?v=1" defer></script>
     <script src="home-tone.js?v=1" defer></script>
-    <script src="home-dock-liquid.js?v=2" defer></script>
-    <script data-cfasync="false" src="home.js?v=11" defer></script>
+    <script src="home-dock-liquid.js?v=3" defer></script>
+    <script data-cfasync="false" src="home.js?v=12" defer></script>
+    <script src="home-presets.js?v=1" defer></script>
     <script src="settings-hub.js?v=2" defer></script>
     <script src="font-manager.js?v=1" defer></script>
     <script src="app-fixes.js?v=1" defer></script>

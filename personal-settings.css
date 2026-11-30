@@ -200,3 +200,24 @@
 .personal-dialog .personal-group { margin: 0; }
 .personal-dialog .personal-danger { color: #d52635; }
 .personal-settings button:focus-visible { outline: 2px solid #787880; outline-offset: -2px; }
+
+.home-presets { overflow-y:auto; overscroll-behavior:contain; }
+.home-presets-hint,.home-preset-meta,.home-preset-empty{color:var(--personal-muted);font-size:13px;line-height:1.6}
+.home-presets-hint{margin:0 4px 16px}
+.home-presets form{margin:0 4px}
+.home-presets label{font-size:13px;display:block;margin-bottom:7px}
+.home-preset-save{display:flex;gap:8px}
+.home-presets input{min-width:0;width:100%;border:1px solid var(--personal-line);border-radius:12px;background:var(--personal-card);color:var(--personal-ink);padding:11px;font:inherit;font-size:16px}
+.home-presets button:disabled,.home-presets input:disabled{opacity:.45;cursor:wait}
+.home-preset-save button,.home-preset-actions button,.home-preset-confirm button{border:0;border-radius:11px;background:#e7e7ed;padding:10px 12px;font-size:13px;white-space:nowrap}
+.home-preset-save button,.home-preset-actions button:first-child{background:#242426;color:#fff}
+#homePresetsStatus{font-size:13px;line-height:1.5;margin:12px 4px;min-height:20px}
+.home-presets .home-preset-card{padding:15px;margin-bottom:12px}
+.home-preset-card h3{font-size:16px;font-weight:600;margin:0;overflow-wrap:anywhere}
+.home-preset-meta{margin:5px 0 12px}
+.home-preset-actions{display:flex;flex-wrap:wrap;gap:7px}
+.home-preset-actions button:last-child{color:#c72d3a}
+.home-preset-confirm{border-top:1px solid var(--personal-line);margin-top:12px;padding-top:10px;font-size:13px}
+.home-preset-confirm p{margin:0 0 10px;overflow-wrap:anywhere}
+.home-preset-confirm button{margin:8px 8px 0 0}
+.home-preset-empty{text-align:center;padding:20px 0}

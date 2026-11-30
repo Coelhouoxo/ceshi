@@ -98,8 +98,19 @@
         if(anchor?.parentElement===sheets[i])sheets[i].insertBefore(appGrids[i],anchor);
         else if(i===1)sheets[i].append(appGrids[i]);
     }
+    function restoreOrder(order){
+        if(!Array.isArray(order))return;
+        order.slice(0,sheets.length).forEach((ids,i)=>{
+            if(!Array.isArray(ids))return;
+            for(const id of ids){const node=id==='@apps'?appGrids[i]:items.get(id);if(node?.parentElement===sheets[i])sheets[i].append(node);}
+        });
+    }
+    restoreOrder(saved?.order);
+    function readLayout(){
+        return {version:3,apps:appGrids.map(grid=>[...grid.children].map(n=>n.dataset.homeItem)),widgets:sheets.map(zone=>[...zone.children].filter(n=>n.dataset.homeItem).map(n=>[n.dataset.homeItem,getColumn(n)])),order:sheets.map(zone=>[...zone.children].map(n=>n.classList.contains('miu-app-grid')?'@apps':n.dataset.homeItem).filter(Boolean))};
+    }
     function saveLayout(){
-        const layout={version:3,apps:appGrids.map(grid=>[...grid.children].map(n=>n.dataset.homeItem)),widgets:sheets.map(zone=>[...zone.children].filter(n=>n.dataset.homeItem).map(n=>[n.dataset.homeItem,getColumn(n)]))};
+        const layout=readLayout();
         try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch{}
         queueHomeFit();
     }
@@ -667,4 +678,44 @@
             }
         });
     }
+
+    // Presets contain only desktop configuration, never account or API settings.
+    const legacySettings={homeKaomoji:'kaomoji',homeHandle:'handle',homeBio:'bio',locationText:'location',kawaiiText:'kawaiiText',kawaiiBottomText:'kawaiiBottomText',widgetTitle:'widgetTitle',captchaLabel:'captchaLabel',captchaInput:'captchaInput',app5Label:'app5Label',app6Label:'app6Label'};
+    const legacyImages={avatarImg:'avatarImg',kawaiiAvatarLeft:'kawaiiAvatarLeft',kawaiiAvatarRight:'kawaiiAvatarRight',captchaImg:'captchaImg',dockIcon1:'dockIcon1',dockIcon2:'dockIcon2',dockIcon3:'dockIcon3',dockIcon4:'dockIcon4',app5Img:'app5Icon',app6Img:'app6Icon'};
+    function captureDesktop(){
+        return {version:1,layout:readLayout(),texts:Object.fromEntries(customText),legacyTexts:Object.fromEntries([...home.querySelectorAll('[data-home-legacy][data-home-text]')].map(n=>[n.dataset.homeText,n.textContent])),images:Object.fromEntries([...home.querySelectorAll('img[id]')].map(n=>[n.id,n.getAttribute('src')||''])),todos:todos.map(n=>n.checked),wallpaper:document.body.style.backgroundImage};
+    }
+    function applyDesktop(state){
+        if(state?.version!==1||!state.layout||!state.images||!state.texts)throw new Error('预设内容不完整');
+        closeEditor();
+        const seen=new Set();
+        state.layout.widgets?.slice(0,sheets.length).forEach((entries,i)=>{
+            for(const [id,col] of entries){const node=items.get(id);if(!node||node.classList.contains('miu-app')||seen.has(id))continue;seen.add(id);setColumn(node,col);sheets[i].append(node);}
+        });
+        HomeLayout.arrange(state.layout.apps,appIds,sheets.length).forEach((ids,i)=>ids.forEach(id=>appGrids[i].append(items.get(id))));
+        restoreOrder(state.layout.order);
+        customText.clear();for(const [key,value] of Object.entries(state.texts))if(typeof value==='string')customText.set(key,value);
+        home.querySelectorAll('[data-home-text]').forEach(field=>{
+            if(field.hasAttribute('data-home-legacy')){const text=state.legacyTexts?.[field.dataset.homeText];if(typeof text==='string')field.textContent=text;}
+            else renderText(field,defaults.get(field)??field.textContent);
+        });
+        for(const image of home.querySelectorAll('img[id]')){
+            const src=state.images[image.id];if(typeof src!=='string')continue;
+            image.classList.remove('miu-image-failed');if(src)image.setAttribute('src',src);else image.removeAttribute('src');
+            if(image.id==='app5Img'||image.id==='app6Img'){image.style.display=src?'block':'none';document.getElementById(image.id==='app5Img'?'app5Default':'app6Default').style.display=src?'none':'';}
+        }
+        todos.forEach((n,i)=>n.checked=state.todos?.[i]===true);
+        document.body.style.backgroundImage=typeof state.wallpaper==='string'?state.wallpaper:'';
+        document.body.classList.toggle('has-wallpaper',!!document.body.style.backgroundImage);
+        localStorage.setItem(textKey,JSON.stringify(Object.fromEntries(customText)));
+        localStorage.setItem(todoKey,JSON.stringify(todos.map(n=>n.checked)));
+        saveLayout();clock.dateTime='';updateTime();queueHomeFit();
+    }
+    function desktopSettings(){
+        const state=captureDesktop(),patch={homeImages:Object.fromEntries([...home.querySelectorAll('[data-home-image][src]')].map(n=>[n.id,n.src])),homeWallpaper:state.wallpaper.startsWith('url(')?state.wallpaper.slice(4,-1).replace(/^['"]|['"]$/g,''):''};
+        for(const [id,key]of Object.entries(legacySettings))patch[key]=document.getElementById(id)?.textContent||'';
+        for(const [id,key]of Object.entries(legacyImages))patch[key]=document.getElementById(id)?.getAttribute('src')||'';
+        return patch;
+    }
+    window.HomeDesktop={capture:captureDesktop,apply:applyDesktop,settings:desktopSettings};
 })();

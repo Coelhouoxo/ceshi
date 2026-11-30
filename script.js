@@ -271,10 +271,10 @@ if (streamToggle) {
             }
             restoreDesktopImage('headerImg', globalData.headerImg);
             restoreDesktopImage('avatarImg', globalData.avatarImg);
-            if(globalData.kaomoji) document.getElementById('homeKaomoji').innerText = globalData.kaomoji;
-            if(globalData.handle) document.getElementById('homeHandle').innerText = globalData.handle;
-            if(globalData.bio) document.getElementById('homeBio').innerText = globalData.bio;
-            if(globalData.location) document.getElementById('locationText').innerText = globalData.location;
+            if(typeof globalData.kaomoji === 'string') document.getElementById('homeKaomoji').innerText = globalData.kaomoji;
+            if(typeof globalData.handle === 'string') document.getElementById('homeHandle').innerText = globalData.handle;
+            if(typeof globalData.bio === 'string') document.getElementById('homeBio').innerText = globalData.bio;
+            if(typeof globalData.location === 'string') document.getElementById('locationText').innerText = globalData.location;
             if(globalData.meBanner) document.getElementById('meBannerImg').src = globalData.meBanner;
             if(globalData.meAvatar) document.getElementById('meAvatarImg').src = globalData.meAvatar;
             if(globalData.meSlogan) document.getElementById('meSlogan').innerText = globalData.meSlogan;
@@ -282,18 +282,18 @@ if (streamToggle) {
             if(globalData.apiKey) document.getElementById('apiKey').value = globalData.apiKey;
             restoreDesktopImage('kawaiiAvatarLeft', globalData.kawaiiAvatarLeft);
             restoreDesktopImage('kawaiiAvatarRight', globalData.kawaiiAvatarRight);
-            if(globalData.kawaiiText) document.getElementById('kawaiiText').innerText = globalData.kawaiiText;
-            if(globalData.kawaiiBottomText) document.getElementById('kawaiiBottomText').innerText = globalData.kawaiiBottomText;
-            if(globalData.widgetTitle) document.getElementById('widgetTitle').innerText = globalData.widgetTitle;
-            if (globalData.captchaLabel && globalData.captchaLabel !== '片刻') document.getElementById('captchaLabel').innerText = globalData.captchaLabel;
-            if (globalData.captchaInput && globalData.captchaInput !== '留一张给今天') document.getElementById('captchaInput').innerText = globalData.captchaInput;
+            if(typeof globalData.kawaiiText === 'string') document.getElementById('kawaiiText').innerText = globalData.kawaiiText;
+            if(typeof globalData.kawaiiBottomText === 'string') document.getElementById('kawaiiBottomText').innerText = globalData.kawaiiBottomText;
+            if(typeof globalData.widgetTitle === 'string') document.getElementById('widgetTitle').innerText = globalData.widgetTitle;
+            if (typeof globalData.captchaLabel === 'string') document.getElementById('captchaLabel').innerText = globalData.captchaLabel;
+            if (typeof globalData.captchaInput === 'string') document.getElementById('captchaInput').innerText = globalData.captchaInput;
             restoreDesktopImage('captchaImg', globalData.captchaImg);
             restoreDesktopImage('dockIcon1', globalData.dockIcon1);
             restoreDesktopImage('dockIcon2', globalData.dockIcon2);
             restoreDesktopImage('dockIcon3', globalData.dockIcon3);
             restoreDesktopImage('dockIcon4', globalData.dockIcon4);
-            if(globalData.app5Label) document.getElementById('app5Label').innerText = globalData.app5Label;
-            if(globalData.app6Label) document.getElementById('app6Label').innerText = globalData.app6Label;
+            if(typeof globalData.app5Label === 'string') document.getElementById('app5Label').innerText = globalData.app5Label;
+            if(typeof globalData.app6Label === 'string') document.getElementById('app6Label').innerText = globalData.app6Label;
             if(globalData.app5Icon) { document.getElementById('app5Img').src = globalData.app5Icon; document.getElementById('app5Img').style.display = 'block'; document.getElementById('app5Default').style.display = 'none'; }
             if(globalData.app6Icon) { document.getElementById('app6Img').src = globalData.app6Icon; document.getElementById('app6Img').style.display = 'block'; document.getElementById('app6Default').style.display = 'none'; }
             if(globalData.homeWallpaper) { document.body.style.backgroundImage = `url(${globalData.homeWallpaper})`; document.body.classList.add('has-wallpaper'); }
@@ -560,6 +560,7 @@ async function saveData() {
 
     const settingsToSave = {
         id: 'main',
+        homePresets: globalData.homePresets || [],
         apiSuite: globalData.apiSuite || {},
         lastPersonalChatId: globalData.lastPersonalChatId ?? null,
         homeImages: Object.fromEntries(
