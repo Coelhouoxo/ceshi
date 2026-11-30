@@ -473,9 +473,10 @@ body.has-wallpaper .miu-home {
 @media(prefers-reduced-transparency:reduce){.dock-liquid-optics{display:none}.miu-dock{background:#f3f3f6e8;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* Reference material: soft continuous rim and smoked translucency in the dark. */
-.miu-dock{border-color:#ffffff5c;background:linear-gradient(145deg,#ffffff29,#ffffff13 55%,#ffffff20);-webkit-backdrop-filter:blur(9px) saturate(112%);backdrop-filter:blur(9px) saturate(112%);box-shadow:0 6px 18px #00000018,inset 0 .6px 1px #ffffff65,inset 0 -.7px .8px #ffffff35}
-.dock-liquid-lens{opacity:.72}
-.miu-dock:after{background:linear-gradient(130deg,#ffffff12,transparent 32% 76%,#ffffff07);box-shadow:inset .6px 0 .9px #ffffff2a,inset -.6px 0 1px #00000018}
+.miu-dock{border-color:#ffffff52;background:linear-gradient(145deg,#ffffff24,#ffffff0e 60%,#ffffff17);-webkit-backdrop-filter:blur(10px) saturate(108%);backdrop-filter:blur(10px) saturate(108%);box-shadow:0 4px 14px #00000020,inset 0 .5px .7px #ffffff38}
+.dock-liquid-lens{opacity:.28;padding:5px;box-sizing:border-box;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+.dock-liquid-glint{opacity:.35}
+.miu-dock:after{background:linear-gradient(130deg,#ffffff08,transparent 40%);box-shadow:none}
 .miu-home:is([data-tone=dark],[data-tone=auto]){--miu-ink:#f5f5f7;--miu-muted:#c1c1c7;--miu-line:#ffffff26;color:var(--miu-ink);color-scheme:dark}
 .miu-home:is([data-tone=dark],[data-tone=auto]) :is(.miu-clock,.miu-week-copy>strong,.miu-memo,.miu-week-card){color:var(--miu-ink);--miu-paper-ink:var(--miu-ink)}
 .miu-home:is([data-tone=dark],[data-tone=auto]) :is(.miu-location,.miu-week-copy>p,.miu-week-date,.miu-week-date i,.miu-week-entry>time,.miu-week-album small,.miu-memo-profile p,.miu-memo-mark,.miu-memo-meta,.miu-separator){color:var(--miu-muted)}
@@ -496,9 +497,9 @@ body.has-wallpaper .miu-home {
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-todos input:checked{background:#ddd;box-shadow:inset 0 0 0 2px #393b40}
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-pagination button:after{background:#ffffff4c;box-shadow:none}
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-pagination button[aria-current]:after{background:#fff}
-.miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock{background:linear-gradient(135deg,#101113c9,#070809b0);border-color:#ffffff26;box-shadow:0 8px 22px #0005,inset 0 .65px 1.1px #ffffff25,inset 0 -.65px 1px #ffffff17}
+.miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock{background:linear-gradient(135deg,#08090ab8,#08090ac7);border-color:#ffffff30;box-shadow:0 4px 14px #00000030,inset 0 .5px .7px #ffffff18}
 .miu-home:is([data-tone=dark],[data-tone=auto]) .dock-liquid-lens{opacity:.24}
-.miu-home:is([data-tone=dark],[data-tone=auto]) .dock-liquid-glint{opacity:.65}
+.miu-home:is([data-tone=dark],[data-tone=auto]) .dock-liquid-glint{opacity:.25}
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock .miu-tile{background:#ffffff10;color:#f5f5f7}
 .miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock .miu-tile:has(img[src]:not(.miu-image-failed)){background:transparent}
 .miu-home:is([data-tone=dark],[data-tone=auto]) :is(.captcha-label,.captcha-input,.c-icon){color:var(--miu-muted)}
