@@ -453,9 +453,9 @@ body.has-wallpaper .miu-home {
 /* One icon geometry for all three pages and the dock, including empty icons. */
 .miu-home{--miu-app-size:clamp(40px,6.2dvh,52px);--miu-home-scale:1;--miu-gap:clamp(8px,1.5dvh,16px)}
 .miu-sheet{transform:scale(var(--miu-home-scale));transform-origin:top center}
-.miu-app-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:calc(var(--miu-app-size) + 22px);gap:var(--miu-gap) 0;min-width:0}
+.miu-app-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,calc(var(--miu-app-size) + 22px));gap:var(--miu-gap) 0;min-width:0}
 .miu-app-grid:empty{display:none}
-.miu-app-grid>.miu-app{grid-column:auto!important;width:100%;height:calc(var(--miu-app-size) + 22px);min-height:0}
+.miu-app-grid>.miu-app{grid-column:var(--app-column)!important;grid-row:var(--app-row);width:100%;height:calc(var(--miu-app-size) + 22px);min-height:0}
 .miu-home .miu-tile,.miu-home :is(#app5IconWrapper,#app6IconWrapper){width:var(--miu-app-size);height:var(--miu-app-size);min-width:var(--miu-app-size);min-height:var(--miu-app-size);max-width:var(--miu-app-size);max-height:var(--miu-app-size);border-radius:12px;box-sizing:border-box;flex:none;aspect-ratio:1}
 .miu-home .miu-dock{--miu-dock-tile:calc(var(--miu-app-size) * var(--miu-home-scale))}
 .miu-home .miu-dock .miu-tile{width:var(--miu-dock-tile);height:var(--miu-dock-tile);min-width:var(--miu-dock-tile);min-height:var(--miu-dock-tile);max-width:var(--miu-dock-tile);max-height:var(--miu-dock-tile)}
@@ -505,3 +505,13 @@ body.has-wallpaper .miu-home {
 @media(prefers-reduced-transparency:reduce){.miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock{background:#18191c}}
 
 @media(prefers-reduced-transparency:reduce){.dock-liquid-optics{display:none}.miu-dock{background:#f3f3f6e8;-webkit-backdrop-filter:none;backdrop-filter:none}.miu-home:is([data-tone=dark],[data-tone=auto]) .miu-dock{background:#18191c}}
+
+/* Two free rows on page two; page three shares one row with the 2×2 widget. */
+.miu-page:nth-child(2) .miu-app-grid:empty{display:grid}
+.miu-page:nth-child(3) .miu-app-grid{display:grid;grid-column:1/span 2;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));align-self:center}
+.miu-page:nth-child(3) .camera-widget{grid-column:3/span 2;grid-row:2}
+/* Give the first page room to breathe without changing shared icon sizes. */
+.miu-page:first-child .miu-sheet{padding-top:calc(var(--safe-top) + clamp(26px,5.5dvh,56px));row-gap:clamp(14px,2.5dvh,25px)}
+.miu-page:first-child .miu-app-grid{margin-top:clamp(8px,2dvh,20px);row-gap:clamp(16px,3.1dvh,30px)}
+.miu-page:first-child .miu-duo{margin-top:clamp(8px,2dvh,20px)}
+@media(max-height:700px){.miu-page:first-child .miu-sheet{padding-top:calc(var(--safe-top) + 22px);row-gap:13px}.miu-page:first-child .miu-app-grid{margin-top:7px;row-gap:16px}.miu-page:first-child .miu-duo{margin-top:7px}}

@@ -89,9 +89,11 @@
             }
         });
     }
-    HomeLayout.arrange(saved?.apps,appIds,sheets.length).forEach((ids,i)=>{
-        ids.forEach(id=>appGrids[i].append(items.get(id)));
-    });
+    function placeApps(layout){
+        layout.forEach((ids,i)=>ids.forEach((id,slot)=>{if(!id)return;const item=items.get(id);item.dataset.homeSlot=slot;item.style.setProperty('--app-column',slot%(i===2?2:4)+1);item.style.setProperty('--app-row',Math.floor(slot/(i===2?2:4))+1);appGrids[i].append(item);}));
+    }
+    function readAppSlots(){return appGrids.map((grid,i)=>{const slots=Array(HomeLayout.capacities[i]).fill(null);for(const node of grid.children)slots[Number(node.dataset.homeSlot)]=node.dataset.homeItem;return slots;});}
+    placeApps(HomeLayout.arrange(saved?.apps,appIds,sheets.length));
     // Keep apps grouped between the main widgets and the lower decoration.
     for(let i=0;i<sheets.length;i++){
         const anchor=i===0?items.get('duo'):i===1?null:items.get('camera');
@@ -107,7 +109,7 @@
     }
     restoreOrder(saved?.order);
     function readLayout(){
-        return {version:3,apps:appGrids.map(grid=>[...grid.children].map(n=>n.dataset.homeItem)),widgets:sheets.map(zone=>[...zone.children].filter(n=>n.dataset.homeItem).map(n=>[n.dataset.homeItem,getColumn(n)])),order:sheets.map(zone=>[...zone.children].map(n=>n.classList.contains('miu-app-grid')?'@apps':n.dataset.homeItem).filter(Boolean))};
+        return {version:3,apps:readAppSlots(),widgets:sheets.map(zone=>[...zone.children].filter(n=>n.dataset.homeItem).map(n=>[n.dataset.homeItem,getColumn(n)])),order:sheets.map(zone=>[...zone.children].map(n=>n.classList.contains('miu-app-grid')?'@apps':n.dataset.homeItem).filter(Boolean))};
     }
     function saveLayout(){
         const layout=readLayout();
@@ -174,15 +176,29 @@
 
     function findDrop(state) {
         const hit = document.elementFromPoint(state.x, state.y);
+        const isApp = state.item.classList.contains('miu-app');
         const dotIndex = dots.indexOf(hit);
-        if (dotIndex >= 0) {const zone=state.item.classList.contains('miu-app')?appGrids[dotIndex]:sheets[dotIndex];if(state.item.classList.contains('miu-app')&&!HomeLayout.canPlace(zone.children.length,state.item.parentElement===zone))return null;return {zone,dot:hit,column:getColumn(state.item)};}
+        if(dotIndex>=0){
+            if(!isApp)return {zone:sheets[dotIndex],dot:hit,column:getColumn(state.item)};
+            const slots=readAppSlots()[dotIndex],slot=slots.indexOf(null);
+            return slot<0?null:{zone:appGrids[dotIndex],dot:hit,slot};
+        }
         if (!hit || !home.contains(hit)) return null;
 
-        const isApp = state.item.classList.contains('miu-app');
         const pageIndex=slides.indexOf(hit.closest('.miu-page'));
         const zone = (isApp?appGrids:sheets)[pageIndex];
         if (!zone) return null;
 
+        if(isApp){
+            const rect=zone.getBoundingClientRect(),cols=pageIndex===2?2:4;
+            if(state.x<rect.left||state.x>rect.right||state.y<rect.top||state.y>rect.bottom)return null;
+            const gap=parseFloat(getComputedStyle(zone).rowGap)||0;
+            const row=Math.min(1,Math.floor((state.y-rect.top)/( (rect.height-gap)/2+gap)));
+            const column=Math.min(cols-1,Math.floor((state.x-rect.left)/(rect.width/cols)));
+            const slot=row*cols+column,target=[...zone.children].find(n=>Number(n.dataset.homeSlot)===slot);
+            if(target===state.item)return null;
+            return {zone,slot,target};
+        }
         const candidates = Array.from(zone.children).filter(item => item !== state.item&&item.dataset.homeItem);
         if(isApp&&!HomeLayout.canPlace(zone.children.length,state.item.parentElement===zone)&&!hit.closest('.miu-app'))return null;
         const target = hit.closest('[data-home-item]');
@@ -276,7 +292,10 @@
         state.preview.remove();
         if (!drop) return;
 
-        if (drop.swap) {
+        if(state.item.classList.contains('miu-app')){
+            const from=appGrids.indexOf(state.item.parentElement),to=appGrids.indexOf(drop.zone);
+            placeApps(HomeLayout.move(readAppSlots(),from,Number(state.item.dataset.homeSlot),to,drop.slot));
+        } else if (drop.swap) {
             const marker = document.createComment('');
             const column = getColumn(state.item);
             state.item.replaceWith(marker);
@@ -692,7 +711,7 @@
         state.layout.widgets?.slice(0,sheets.length).forEach((entries,i)=>{
             for(const [id,col] of entries){const node=items.get(id);if(!node||node.classList.contains('miu-app')||seen.has(id))continue;seen.add(id);setColumn(node,col);sheets[i].append(node);}
         });
-        HomeLayout.arrange(state.layout.apps,appIds,sheets.length).forEach((ids,i)=>ids.forEach(id=>appGrids[i].append(items.get(id))));
+        placeApps(HomeLayout.arrange(state.layout.apps,appIds,sheets.length));
         restoreOrder(state.layout.order);
         customText.clear();for(const [key,value] of Object.entries(state.texts))if(typeof value==='string')customText.set(key,value);
         home.querySelectorAll('[data-home-text]').forEach(field=>{
