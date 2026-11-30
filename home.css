@@ -515,3 +515,6 @@ body.has-wallpaper .miu-home {
 .miu-page:first-child .miu-app-grid{margin-top:clamp(8px,2dvh,20px);row-gap:clamp(16px,3.1dvh,30px)}
 .miu-page:first-child .miu-duo{margin-top:clamp(8px,2dvh,20px)}
 @media(max-height:700px){.miu-page:first-child .miu-sheet{padding-top:calc(var(--safe-top) + 22px);row-gap:13px}.miu-page:first-child .miu-app-grid{margin-top:7px;row-gap:16px}.miu-page:first-child .miu-duo{margin-top:7px}}
+
+/* Page-two widget stays intact when app rows move above or below it. */
+.miu-widget-island{display:grid;gap:var(--miu-gap);min-width:0}

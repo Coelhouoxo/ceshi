@@ -51,6 +51,12 @@
     const home = pages.closest('.miu-home');
     const sheets = slides.map(slide => slide.querySelector('.miu-sheet'));
     const dock = home.querySelector('.miu-dock');
+    // Time, tasks and calendar move as one desktop widget.
+    const island=document.createElement('div');island.className='miu-widget-island';island.dataset.homeItem='island';
+    island.setAttribute('aria-label','时间、待办与日历小组件');
+    const planner=sheets[1].querySelector('[data-home-item="planner"]'),calendar=sheets[1].querySelector('[data-home-item="calendar"]');
+    planner.before(island);island.append(planner,calendar);planner.removeAttribute('data-home-item');calendar.removeAttribute('data-home-item');
+    const widgetId=id=>id==='planner'||id==='calendar'?'island':id;
     const items = new Map(sheets.flatMap(sheet => Array.from(sheet.children, item => [item.dataset.homeItem, item])));
     const layoutKey = 'miu-home-layout-v3';
 
@@ -83,7 +89,7 @@
             if(!Array.isArray(entries))return;
             for(const entry of entries){
                 if(!Array.isArray(entry))continue;
-                const [id,col]=entry,item=items.get(id);
+                const [legacyId,col]=entry,id=widgetId(legacyId),item=items.get(id);
                 if(!item||item.classList.contains('miu-app')||restored.has(id))continue;
                 restored.add(id);setColumn(item,Number.isInteger(col)?col:1);sheets[i].append(item);
             }
@@ -103,17 +109,14 @@
     function restoreOrder(order){
         if(Array.isArray(order))order.slice(0,sheets.length).forEach((ids,i)=>{
             if(!Array.isArray(ids))return;
-            for(const id of ids){const node=id==='@apps'?appGrids[i]:items.get(id);if(node?.parentElement===sheets[i])sheets[i].append(node);}
+            const seen=new Set();for(const raw of ids){const id=widgetId(raw);if(seen.has(id))continue;seen.add(id);const node=id==='@apps'?appGrids[i]:items.get(id);if(node?.parentElement===sheets[i])sheets[i].append(node);}
         });
-        // Old saved orders can leave an empty two-row app grid above the calendar.
-        sheets[1].append(appGrids[1]);
     }
     restoreOrder(saved?.order);
     function readLayout(){
         return {version:3,apps:readAppSlots(),widgets:sheets.map(zone=>[...zone.children].filter(n=>n.dataset.homeItem).map(n=>[n.dataset.homeItem,getColumn(n)])),order:sheets.map(zone=>[...zone.children].map(n=>n.classList.contains('miu-app-grid')?'@apps':n.dataset.homeItem).filter(Boolean))};
     }
     function saveLayout(){
-        sheets[1].append(appGrids[1]);
         const layout=readLayout();
         try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch{}
         queueHomeFit();
@@ -181,6 +184,7 @@
         const isApp = state.item.classList.contains('miu-app');
         const dotIndex = dots.indexOf(hit);
         if(dotIndex>=0){
+            if(state.item===island&&dotIndex!==1)return null;
             if(!isApp)return {zone:sheets[dotIndex],dot:hit,column:getColumn(state.item)};
             const slots=readAppSlots()[dotIndex],slot=slots.indexOf(null);
             return slot<0?null:{zone:appGrids[dotIndex],dot:hit,slot};
@@ -191,6 +195,17 @@
         const zone = (isApp?appGrids:sheets)[pageIndex];
         if (!zone) return null;
 
+        if(state.item===island){
+            if(pageIndex!==1)return null;
+            const grid=appGrids[1],rect=grid.getBoundingClientRect();
+            if(state.y>=rect.top&&state.y<=rect.bottom)return {zone:sheets[1],before:state.y<rect.top+rect.height/2?grid:grid.nextElementSibling,target:grid,column:1};
+        }
+        if(isApp&&pageIndex===1&&island.contains(hit)){
+            const same=state.item.parentElement===zone,slot=same?Number(state.item.dataset.homeSlot):readAppSlots()[1].indexOf(null);
+            if(slot<0)return null;
+            const rect=island.getBoundingClientRect();
+            return {zone,slot,target:island,appPosition:state.y<rect.top+rect.height/2?'above':'below'};
+        }
         if(isApp){
             const rect=zone.getBoundingClientRect(),cols=pageIndex===2?2:4;
             if(state.x<rect.left||state.x>rect.right||state.y<rect.top||state.y>rect.bottom)return null;
@@ -297,6 +312,8 @@
         if(state.item.classList.contains('miu-app')){
             const from=appGrids.indexOf(state.item.parentElement),to=appGrids.indexOf(drop.zone);
             placeApps(HomeLayout.move(readAppSlots(),from,Number(state.item.dataset.homeSlot),to,drop.slot));
+            if(drop.appPosition==='above')island.before(appGrids[1]);
+            else if(drop.appPosition==='below')island.after(appGrids[1]);
         } else if (drop.swap) {
             const marker = document.createComment('');
             const column = getColumn(state.item);
@@ -711,7 +728,7 @@
         closeEditor();
         const seen=new Set();
         state.layout.widgets?.slice(0,sheets.length).forEach((entries,i)=>{
-            for(const [id,col] of entries){const node=items.get(id);if(!node||node.classList.contains('miu-app')||seen.has(id))continue;seen.add(id);setColumn(node,col);sheets[i].append(node);}
+            for(const [raw,col] of entries){const id=widgetId(raw),node=items.get(id);if(!node||node.classList.contains('miu-app')||seen.has(id))continue;seen.add(id);setColumn(node,col);sheets[i].append(node);}
         });
         placeApps(HomeLayout.arrange(state.layout.apps,appIds,sheets.length));
         restoreOrder(state.layout.order);
