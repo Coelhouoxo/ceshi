@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),R=require('../check-phone-records.js'),A=require('../check-phone-model.js');
+for(const [m,meta,want]of [[{type:'transfer',amount:66},{},'transfer'],[{text:'[转账] ¥66.66'},{},'transfer'],[{text:'hello'},{voice:true},'voice'],[{text:'[视频通话] 时长 0分1秒'},{},'call'],[{text:'picture'},{image:true},'image'],[{type:'sticker'},{image:true},'sticker']])assert.equal(R.kind(m,meta),want);
+const npc=R.parseNPC('{"messages":[{"sender":"self","type":"voice","text":"带伞了没","duration":6}]}');assert.equal(npc[0].sender,'other');assert.equal(npc[0].duration,6);assert.throws(()=>R.parseNPC('{"messages":[]}'));
+const before={memos:[{id:'manual',title:'手写',local:true}],album:[{id:'pic',title:'自己的照片',src:'data:image/png;base64,test'}],phoneThreads:{user:[{sender:'self',text:'只在查手机里回复'}]},appState:{musicStars:['a']}};
+const after=A.parse('{"memos":[],"album":[],"messages":[],"phoneThreads":{},"appState":{}}',before);assert.equal(after.memos[0].id,'manual');assert.equal(after.album[0].id,'pic');assert.equal(after.phoneThreads.user[0].text,'只在查手机里回复');assert.deepEqual(after.appState.musicStars,['a']);
+console.log('Passed: rich message kinds, NPC direction, local media/notes/thread/favorite preservation across refresh.');

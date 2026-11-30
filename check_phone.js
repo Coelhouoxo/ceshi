@@ -13,16 +13,15 @@
       <div class="phone-screen-layer" id="phoneScreenBg"></div>
       <div class="cp-status-bar" aria-hidden="true"><span>▂▄▆ 中国移动 ◉</span><time id="cpStatusTime">09:41</time><span>100% ▰</span></div>
       <section id="cpHomeScreen" class="cp-springboard" aria-label="角色手机桌面">
-        <header class="cp-home-header"><button type="button" onclick="exitPhoneSystem()" aria-label="退出查手机">退出</button><span id="cpDeviceName">手机</span><button type="button" onclick="cpLockPhone()" aria-label="锁定手机">锁屏</button></header>
+        <header class="cp-home-header"><span id="cpDeviceName">手机</span></header>
         <div id="cpHomeApps" class="cp-home-apps"></div>
         <p id="cpHomeHint" class="cp-home-hint"></p><div class="cp-home-dots" aria-hidden="true">● <span>●</span></div><nav id="cpHomeDock" class="cp-home-dock" aria-label="手机常用应用"></nav>
       </section>
       <section class="lock-screen-panel" id="phoneLockScreen" aria-label="手机锁屏">
         <div class="ls-clock-container"><time class="ls-time-huge" id="lsTimeHuge">09:41</time><div class="ls-date-header" id="lsDateHeader"></div></div>
-        <button type="button" class="ls-exit-btn" onclick="exitPhoneSystem()" aria-label="退出查手机">退出</button>
         <button type="button" id="cpLockNotice" class="cp-lock-notice" onclick="cpUnlockNotice()" hidden><span class="cp-lock-notice-icon">●●</span><span><strong>微信</strong><small id="cpLockNoticeText"></small></span><time>现在</time></button>
         <div class="lock-screen-loading" id="lsLoading" role="status"><div class="cp-spinner"></div><span class="loading-text">正在解锁…</span></div>
-        <div class="cp-lock-bottom"><div class="slider-container" id="unlockSlider"><span class="slider-text">滑动来解锁</span><button type="button" class="slider-knob" id="unlockKnob" aria-label="滑动解锁，或按回车解锁">➜</button></div><button type="button" class="cp-lock-camera" onclick="document.getElementById('cp-wallpaper-input').click()" aria-label="更换手机壁纸"><span>▰</span><span>◉</span></button></div>
+        <div class="cp-lock-bottom"><div class="slider-container" id="unlockSlider"><span class="slider-text">滑动来解锁</span><button type="button" class="slider-knob" id="unlockKnob" aria-label="滑动解锁，或按回车解锁">➜</button></div></div>
       </section>
       <section class="app-main-container" id="appMainContainer" hidden>
         <header class="cp-app-header"><button type="button" class="cp-icon-btn cp-back-button" onclick="handleHeaderBack()">手机</button><h1 class="cp-header-title" id="cpHeaderTitle">手机</h1><button type="button" class="cp-icon-btn" onclick="refreshPhoneData()" id="headerRefreshBtn" aria-label="刷新手机记录"><i class="fas fa-sync-alt" id="refreshIcon"></i><span>刷新</span></button></header>
@@ -37,10 +36,10 @@
           <div class="cp-page-view" id="view-drafts"><div id="cpDraftsList"></div></div>
           <div class="cp-page-view" id="view-music"><div id="cpMusicList"></div></div>
           <div class="cp-page-view" id="view-photos"><div id="cpPhotosList"></div></div>
-          <div class="cp-page-view" id="view-settings"><div id="cpPhoneSettings"></div></div>
+          <div class="cp-page-view" id="view-reminders"><div id="cpRemindersList"></div></div><div class="cp-page-view" id="view-passes"><div id="cpPassesList"></div></div><div class="cp-page-view" id="view-settings"><div id="cpPhoneSettings"></div></div>
         </div>
-        <nav class="cp-tab-bar" id="cpTabBar" aria-label="手机应用"><button type="button" class="cp-tab-item" onclick="switchPhoneTab('msg',this)"><i class="fas fa-comment cp-tab-icon"></i><span class="cp-tab-label">微信</span></button><button type="button" class="cp-tab-item" onclick="switchPhoneTab('memo',this)"><i class="far fa-sticky-note cp-tab-icon"></i><span class="cp-tab-label">备忘录</span></button><button type="button" class="cp-tab-item" onclick="switchPhoneTab('shop',this)"><i class="fas fa-shopping-bag cp-tab-icon"></i><span class="cp-tab-label">购物</span></button><button type="button" class="cp-tab-item" onclick="switchPhoneTab('tiktok',this)"><i class="fab fa-tiktok cp-tab-icon"></i><span class="cp-tab-label">抖音</span></button><button type="button" class="cp-tab-item" onclick="switchPhoneTab('search',this)"><i class="fab fa-safari cp-tab-icon"></i><span class="cp-tab-label">浏览器</span></button></nav>
-        <section class="cp-detail-view" id="cpDetailView" aria-label="记录详情"><header class="cp-app-header"><button type="button" class="cp-icon-btn cp-back-button" onclick="closeDetailView()">返回</button><h2 class="cp-header-title" id="cpDetailTitle">详情</h2><span class="cp-header-spacer"></span></header><div class="cp-detail-content" id="cpDetailContent"></div></section>
+        <nav class="cp-tab-bar cp-app-toolbar" id="cpTabBar" aria-label="应用工具栏"></nav>
+        <section class="cp-detail-view" id="cpDetailView" aria-label="记录详情"><header class="cp-app-header"><button type="button" class="cp-icon-btn cp-back-button" onclick="closeDetailView()">返回</button><h2 class="cp-header-title" id="cpDetailTitle">详情</h2><span class="cp-header-spacer"></span></header><div class="cp-detail-content" id="cpDetailContent"></div><div id="cpDetailBottom"></div></section>
       </section><div id="cpRetroToast" role="status" hidden></div><div id="cpRefreshStatus" role="status" hidden></div>
     </div></div>`;
 
@@ -53,7 +52,7 @@
     let g_phoneData = null;
     let isDetailOpen = false;
     let session=0,refreshController=null,unlockTimer=0,clockTimer=0,currentPhoneTab='home',noticeApp=null,detailPageToken=0;
-    const archive=window.PhoneArchive;
+    const archive=window.PhoneArchive;let suite=null,saveSerial=Promise.resolve();
     window.cp_data_cache = window.cp_data_cache || {};
 
     // --- 1. 选人逻辑 ---
@@ -91,7 +90,7 @@
     window.cp_wallpapers_cache = window.cp_wallpapers_cache || {};
 
         window.enterPhoneSystem = function(charId) {
-        session++;clearTimeout(unlockTimer);refreshController?.abort();refreshController=null;isDragging=false;dragDiff=0;cancelAnimationFrame(dragFrame);dragFrame=0;
+        suite?.stop();session++;clearTimeout(unlockTimer);refreshController?.abort();refreshController=null;isDragging=false;dragDiff=0;cancelAnimationFrame(dragFrame);dragFrame=0;
         currentCheckCharId = charId;
         closeCheckPhoneSelector();
 
@@ -171,7 +170,7 @@
 
     window.exitPhoneSystem = function() {
         const overlay = document.getElementById('phone-system-overlay');
-        session++;clearTimeout(unlockTimer);clearInterval(clockTimer);refreshController?.abort();refreshController=null;isGenerating=false;
+        suite?.stop();session++;clearTimeout(unlockTimer);clearInterval(clockTimer);refreshController?.abort();refreshController=null;isGenerating=false;
         overlay.classList.remove('active');
         setTimeout(() => {if(!overlay.classList.contains('active'))overlay.style.display='none';},220);
     };
@@ -349,7 +348,7 @@
                     </div>`;
             });
         } else { searchContainer.innerHTML = '<div style="text-align:center;color:#999;margin-top:50px;">搜索记录为空</div>'; }
-        renderExtras();updateHomeState();
+        renderExtras();updateHomeState();suite?.render();
     }
 
         window.openDetail = function(type, index) {
@@ -358,7 +357,7 @@
         const detailTitle = document.getElementById('cpDetailTitle');
         const char = chatList.find(c => c.id === currentCheckCharId);
 
-        isDetailOpen = true;detailPageToken++;view.dataset.kind=type;
+        suite?.closeDetail();document.getElementById('cpDetailBottom').replaceChildren();isDetailOpen = true;detailPageToken++;view.dataset.kind=type;
 
         if (type === 'me') {
             detailTitle.innerText = char?.userRemark||'我';
@@ -386,10 +385,11 @@
             view.style.background = '#fff';
         }
 
-        view.classList.add('active');
+        view.classList.add('active');suite?.decorateDetail(type,index);
     };
 
     window.closeDetailView = function() {
+        suite?.closeDetail();document.getElementById('cpDetailBottom').replaceChildren();
         const view = document.getElementById('cpDetailView');
         view.classList.remove('active');
         isDetailOpen = false;const token=++detailPageToken;
@@ -489,7 +489,7 @@
                 // 如果名字是“网友”，或者为空，就随机取一个
                 let finalName = c.name;
                 if (!finalName || finalName === '网友' || finalName === 'User') {
-                    finalName = fallbackNames[Math.floor(Math.random() * fallbackNames.length)];
+                    finalName = '网友';
                 }
 
                 const ava = `https://placehold.co/100/333/fff?text=${finalName[0]}`;
@@ -662,7 +662,7 @@
             const saved={...char,checkPhoneData:data};await db.chats.put(saved);
             char.checkPhoneData=data;window.cp_data_cache[id]=data;
             if(token!==session)return;
-            renderAllTabs(data);if(currentPhoneTab==='photos')renderPhonePhotos();updateLockNotice();retroToast('手机记录已更新');
+            renderAllTabs(data);updateLockNotice();retroToast('手机记录已更新');
         }catch(e){if(token!==session)return;if(controller.signal.aborted)retroToast(controller.signal.reason==='timeout'?'整理超时，旧记录已保留':'已取消，旧记录已保留');else retroToast('刷新失败：'+e.message);}
         finally{clearTimeout(timeout);if(token===session){isGenerating=false;refreshController=null;setRefreshBusy(false);status.hidden=true;}}
     };
@@ -734,7 +734,7 @@
     }
     window.handleWallpaperClick=()=>{};
 
-    const labels={msg:'微信',memo:'备忘录',shop:'购物',tiktok:'抖音',search:'浏览器',calls:'通话记录',alarms:'闹钟',drafts:'草稿箱',music:'最近播放',photos:'照片',settings:'设置'};
+    const labels={msg:'微信',memo:'备忘录',shop:'购物',tiktok:'抖音',search:'浏览器',calls:'通话记录',alarms:'闹钟',drafts:'草稿箱',music:'最近播放',photos:'照片',settings:'设置',reminders:'提醒事项',passes:'票夹'};
     const appPaths={msg:'<ellipse cx="11" cy="10" rx="8" ry="6"/><path d="m6 14-2 5 7-4"/><circle cx="8" cy="9" r=".7"/><circle cx="13" cy="9" r=".7"/>',memo:'<path d="M4 3h16v19H4zM4 7h16M7 11h10M7 15h10M7 19h8"/>',shop:'<path d="M3 5h3l2 11h12l2-8H7M10 4v4m6-4v4"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>',tiktok:'<path d="M14 3v13a4 4 0 1 1-4-4m4-9c1 5 5 6 7 6"/>',search:'<circle cx="12" cy="12" r="10"/><path d="m16 7-2 8-7 2 3-8zM12 2v2m0 16v2M2 12h2m16 0h2"/>',calls:'<path d="m4 3 5 4-2 4c1 3 3 5 6 6l4-2 4 5c-3 6-10 1-14-3S0 6 4 3Z"/>',alarms:'<circle cx="12" cy="13" r="9"/><path d="M12 7v7l4 2M3 2l4 2m10 0 4-2M7 21l-2 2m12-2 2 2"/>',drafts:'<rect x="2" y="4" width="20" height="16" rx="1"/><path d="m2 5 10 8L22 5M2 20l7-8m6 0 7 8"/>',music:'<path d="M9 18V5l12-2v13M9 8l12-2"/><ellipse cx="5" cy="19" rx="4" ry="3"/><ellipse cx="17" cy="17" rx="4" ry="3"/>',photos:'<path d="m2 5 5 2 5-5 5 5 5-2-2 8 2 7-8-1-7 3-1-8z"/><circle cx="12" cy="12" r="4"/>',settings:'<path d="m9 2 6 0 1 4 4 1 2 6-4 2-1 5-6 2-2-4-5-1-2-6 4-2Z"/><circle cx="12" cy="12" r="4"/>'};
     function cpNode(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;if(value!=null)node.textContent=value;return node;}
     function cpButton(label,fn,cls){const b=cpNode('button',cls,label);b.type='button';b.onclick=fn;return b;}
@@ -746,36 +746,37 @@
     function retroToast(text){const n=document.getElementById('cpRetroToast');n.textContent=text;n.hidden=false;clearTimeout(retroToastTimer);retroToastTimer=setTimeout(()=>n.hidden=true,3600);}
     function setRefreshBusy(busy){document.querySelectorAll('#phone-system-overlay [data-cp-refresh],#headerRefreshBtn,#phone-system-overlay .cp-alarm-switch').forEach(b=>b.disabled=busy);document.getElementById('refreshIcon')?.classList.toggle('fa-spin',busy);}
     function buildHome(){
-        const makeIcon=(key,label)=>{const button=cpButton('',()=>openPhoneApp(key),'cp-app-shortcut');button.setAttribute('aria-label',label||labels[key]);const art=cpNode('span','cp-retro-icon cp-icon-'+key);art.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+appPaths[key]+'</svg>';button.append(art,cpNode('span','cp-app-caption',label||labels[key]));return button;};
-        for(const key of ['msg','memo','shop','tiktok','search','calls','alarms','drafts','music'])document.getElementById('cpHomeApps').append(makeIcon(key));
+        const makeIcon=(key,label)=>{const button=cpButton('',()=>openPhoneApp(key),'cp-app-shortcut');button.setAttribute('aria-label',label||labels[key]);const art=cpNode('span','cp-retro-icon cp-icon-'+key);art.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(appPaths[key]||appPaths.memo)+'</svg>';button.append(art,cpNode('span','cp-app-caption',label||labels[key]));return button;};
+        for(const key of ['msg','memo','shop','tiktok','search','alarms','music','reminders','passes'])document.getElementById('cpHomeApps').append(makeIcon(key));
         for(const [key,label]of [['calls','电话'],['drafts','邮件'],['photos','照片'],['settings','设置']])document.getElementById('cpHomeDock').append(makeIcon(key,label));
     }
     function updateHomeState(){
         const hint=document.getElementById('cpHomeHint');hint.replaceChildren();
-        if(!archive.modules.some(key=>g_phoneData?.[key]?.length)){hint.append(cpNode('span','','还没有整理过这部手机。'));const refresh=cpButton('整理手机记录',()=>refreshPhoneData());refresh.dataset.cpRefresh='';refresh.disabled=isGenerating;hint.append(refresh);}
+        if(!archive.modules.some(key=>g_phoneData?.[key]?.length))hint.textContent='在设置中整理这部手机的记录。';
         const old= document.querySelector('#cpHomeApps .cp-record-badge');old?.remove();
-        const count=g_phoneData?.drafts?.length||0;if(count){const host=document.querySelector('#cpHomeApps .cp-icon-drafts');host.append(cpNode('span','cp-record-badge',count));}
+        const count=g_phoneData?.drafts?.filter(r=>!r.sent).length||0;if(count){const host=document.querySelector('#phone-system-overlay .cp-icon-drafts');host?.append(cpNode('span','cp-record-badge',count));}
     }
     function updateLockNotice(){
         const notice=document.getElementById('cpLockNotice'),record=g_phoneData?.messages?.[0];notice.hidden=!record;
         if(record){const history=Array.isArray(record.chatHistory)?record.chatHistory:[];const last=history[history.length-1];document.getElementById('cpLockNoticeText').textContent=archive.text(record.name)+'：'+archive.text(last?.text||record.incoming||record.msg||'查看最近对话').slice(0,64);}
     }
-    function showHome(){currentPhoneTab='home';document.getElementById('appMainContainer').hidden=true;document.getElementById('cpHomeScreen').hidden=false;const view=document.getElementById('cpDetailView');view.classList.remove('active');isDetailOpen=false;detailPageToken++;document.getElementById('cpDetailContent').replaceChildren();}
+    function showHome(){suite?.stop();document.getElementById('cpDetailBottom').replaceChildren();currentPhoneTab='home';document.getElementById('appMainContainer').hidden=true;document.getElementById('cpHomeScreen').hidden=false;const view=document.getElementById('cpDetailView');view.classList.remove('active');isDetailOpen=false;detailPageToken++;document.getElementById('cpDetailContent').replaceChildren();}
     function openPhoneApp(key){
         if(!labels[key])return;
-        currentPhoneTab=key;detailPageToken++;isDetailOpen=false;document.getElementById('cpDetailView').classList.remove('active');document.getElementById('cpDetailContent').replaceChildren();
+        suite?.stop();document.getElementById('cpDetailBottom').replaceChildren();currentPhoneTab=key;detailPageToken++;isDetailOpen=false;document.getElementById('cpDetailView').classList.remove('active');document.getElementById('cpDetailContent').replaceChildren();
         document.getElementById('cpHomeScreen').hidden=true;document.getElementById('appMainContainer').hidden=false;
         document.getElementById('appMainContainer').dataset.app=key;document.getElementById('cpHeaderTitle').textContent=labels[key];
         root.querySelectorAll('.cp-page-view').forEach(n=>n.classList.toggle('active',n.id==='view-'+key));
-        const legacy=['msg','memo','shop','tiktok','search'];document.getElementById('cpTabBar').hidden=!legacy.includes(key);
+        const legacy=[];document.getElementById('cpTabBar').hidden=false;
         root.querySelectorAll('.cp-tab-item').forEach((n,i)=>n.classList.toggle('active',legacy[i]===key));
         document.getElementById('cpContentArea').scrollTop=0;
-        if(key==='photos')renderPhonePhotos();
+        if(suite)suite.open(key);else if(key==='photos')renderPhonePhotos();
     }
     window.cpOpenPhoneApp=openPhoneApp;
     window.cpLockPhone=function(){showHome();isLocked=true;noticeApp=null;document.getElementById('phoneLockScreen').style.transform='translate3d(0,0,0)';resetUnlockSlider();updateLockScreenTime();updateLockNotice();};
     window.cpUnlockNotice=function(){noticeApp='msg';triggerUnlockProcess();};
-    function emptyRecords(parent,label){const box=cpNode('div','cp-retro-empty');box.append(cpNode('p','',label));const b=cpButton('整理手机记录',()=>refreshPhoneData());b.dataset.cpRefresh='';b.disabled=isGenerating;box.append(b);parent.append(box);}
+    function emptyRecords(parent,label){parent.append(cpNode('div','cp-retro-empty',label));}
+
     function detail(title,node,kind='record'){const view=document.getElementById('cpDetailView');detailPageToken++;isDetailOpen=true;view.dataset.kind=kind;document.getElementById('cpDetailTitle').textContent=title;document.getElementById('cpDetailContent').replaceChildren(node);view.style.background='';view.classList.add('active');}
     function recordPaper(title,text,meta){const paper=cpNode('article','cp-record-paper');if(meta)paper.append(cpNode('p','cp-record-meta',meta));paper.append(cpNode('h2','',title),cpNode('p','cp-record-body',text));return paper;}
     function simpleRecord(parent,title,subtitle,fn,extraClass=''){const row=cpButton('',fn,'cp-archive-row '+extraClass);const copy=cpNode('span','cp-archive-copy');copy.append(cpNode('strong','',title),cpNode('small','',subtitle));row.append(copy,cpNode('span','cp-archive-chevron','›'));parent.append(row);return row;}
@@ -847,6 +848,13 @@
         appendRows(start,records.length);if(start){const more=cpButton('显示更早的消息',()=>{const previous=start;start=Math.max(0,start-100);appendRows(start,previous,true);if(!start)more.remove();},'cp-history-more');fragment.append(more);}if(!records.length)wrap.append(cpNode('p','cp-retro-empty','还没有聊天记录'));fragment.append(wrap);container.replaceChildren(fragment);
     }
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('phone-system-overlay').classList.contains('active'))updateLockScreenTime();});
+    function savePhone(mutator){
+        const id=currentCheckCharId,token=session;
+        const work=async()=>{if(token!==session)throw Error('已切换手机');if(isGenerating)throw Error('正在整理记录，请稍候');const char=chatList.find(c=>c.id===id);if(!char)throw Error('联系人不存在');const data=structuredClone(archive.normalize(char.checkPhoneData||g_phoneData));await mutator(data);await db.chats.put({...char,checkPhoneData:data});char.checkPhoneData=data;window.cp_data_cache[id]=data;if(token===session){g_phoneData=data;updateHomeState();}return data;};
+        const task=saveSerial.then(work,work);saveSerial=task.catch(()=>{});return task;
+    }
+    suite=window.PhoneSuite?.create({root,context:()=>({char:chatList.find(c=>c.id===currentCheckCharId),data:g_phoneData||archive.normalize({}),session,currentPhoneTab,busy:isGenerating}),save:savePhone,toast:retroToast,navigate:openPhoneApp,detail,close:()=>closeDetailView(),legacyDetail:(type,i)=>openDetail(type,i),escape:archive.escape,plain,safeImage,avatar:avatarData});
+    appPaths.reminders='<rect x="3" y="2" width="18" height="20" rx="2"/><path d="M9 7h9M9 12h9M9 17h9M5 7h1m-1 5h1m-1 5h1"/>';appPaths.passes='<path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4ZM8 5v14m4-10h6m-6 5h6"/>';
     buildHome();
 
     console.log("✅ 查手机 · iOS 6 已加载");

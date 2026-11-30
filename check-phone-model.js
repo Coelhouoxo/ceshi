@@ -1,9 +1,10 @@
 /* Character-phone records: compatible schema, plain-text rendering and grounded prompts. */
 (function(root){
  'use strict';
- const modules=['messages','memos','shopping','tiktok','search','calls','alarms','drafts','recentlyPlayed'];
+ const modules=['messages','memos','shopping','tiktok','search','calls','alarms','drafts','recentlyPlayed','album','reminders','passes'];
  const text=value=>value==null?'':String(value);
- function normalize(input){const data=input&&typeof input==='object'&&!Array.isArray(input)?input:{};return Object.fromEntries(modules.map(key=>[key,Array.isArray(data[key])?data[key].filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[]]));}
+ function normalize(input){const data=input&&typeof input==='object'&&!Array.isArray(input)?input:{};const result=Object.fromEntries(modules.map(key=>[key,Array.isArray(data[key])?data[key].filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[]]));result.phoneThreads=data.phoneThreads&&typeof data.phoneThreads==='object'&&!Array.isArray(data.phoneThreads)?data.phoneThreads:{};result.appState=data.appState&&typeof data.appState==='object'&&!Array.isArray(data.appState)?data.appState:{};return result;}
+
  function escape(value){return text(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function html(value){if(typeof value==='string')return escape(value);if(Array.isArray(value))return value.map(html);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,html(v)]));return value;}
  function parse(content,previous){
@@ -12,7 +13,9 @@
   const data=JSON.parse(raw.slice(start,end+1));
   if(!data||Array.isArray(data)||!modules.some(k=>Array.isArray(data[k])))throw Error('手机记录格式不完整，原内容已保留');
   for(const key of modules)if(key in data&&!Array.isArray(data[key]))throw Error('手机记录格式不正确，原内容已保留');
-  return normalize({...normalize(previous),...data});
+  const before=normalize(previous),next=normalize({...before,...data,phoneThreads:before.phoneThreads,appState:before.appState});
+  for(const key of modules){const keep=before[key].filter(r=>r.local||key==='album'&&(r.src||r.videoUrl));for(const item of keep){const same=next[key].findIndex(r=>item.id&&r.id===item.id||key==='album'&&r.title===item.title||key==='messages'&&r.name===item.name);if(same<0)next[key].push(item);else next[key][same]=item;}}
+  return next;
  }
  function prompt({name,persona,world,online,offline,recent,time,previous,music}){
   return `你在续写一个角色的私人手机档案。界面是复古 iOS 6，但内容所处年代、职业、关系和语言只遵循角色世界观，不强行设成2012年。这里只生成故事里的记录，不声称读取任何现实设备。
@@ -47,8 +50,13 @@ alarms：2—4条{time,label,days,enabled}。time为24小时HH:mm，days是“�
 drafts：1—3条{recipient,subject,text,updatedAt}。是真正没发出的消息、邮件或半段话。可以是没整理好的工作回复、删了又写的开头、想问却没问的一句，不都写重大告白或套路悬念。text允许留白式未完成句，但要有具体语境，不输出“此处省略”。
 recentlyPlayed：3—5条{title,artist,playedAt,progress,note}。用真实存在或世界观内有依据的曲名，不捏造艺人作品归属；不确定可用器乐/白噪音标题与“未知演奏者”。优先适当使用现有曲库。progress为0—100的整数；有听完也有听一半的，note为极短场景，如“晚班回去的路上”，不整段歌词，不要求用户实际有这些经历。
 
-【输出结构，所有9个键都要有；条目内容根据人设重写，示例值不可照搬】
-{"messages":[{"name":"联系人","time":"HH:mm","chatHistory":[{"sender":"other","text":"短消息"},{"sender":"self","text":"简短回复"}]}],"memos":[{"title":"标题","date":"日期时间","text":"正文"}],"shopping":[{"title":"物品","price":"金额"}],"tiktok":[{"creator":"博主","desc":"文案","script":"画面描述","comments":[{"name":"网友","text":"评论"}]}],"search":[{"text":"搜索词或帖子标题","time":"时间","forumBody":"正文","forumReplies":[{"name":"网友","text":"评论"}]}],"calls":[{"name":"联系人","time":"日期时间","type":"incoming","duration":"03:12","note":"事项"}],"alarms":[{"time":"07:30","label":"具体安排","days":"工作日","enabled":true}],"drafts":[{"recipient":"收件人","subject":"主题","text":"没发出的文字","updatedAt":"日期时间"}],"recentlyPlayed":[{"title":"曲名","artist":"歌手","playedAt":"日期时间","progress":65,"note":"场景"}]}`;
+【角色私有相册与新增玩法】
+album：6—10条属于手机主人自己的照片或视频记录，不复制与用户的聊天图片。内容涵盖随手拍的工作台、路上、吃过的饭、朋友合照、收藏的风景等，符合角色身份与记忆。每条{id,kind:"photo或video",title,date,location,album,scene,duration,frames}；scene为具体可用于生图的画面描述，保留镜头视角、光线、环境和小细节，不凭空断言用户在场。视频附3—5个短分镜frames，duration如"00:12"。不编造图片/视频URL。
+reminders：3—5条{title,due,list,done}，done布尔值，生活/工作的小事，可有已完成和拖延，不全部恋爱。
+passes：2—4条{title,kind,date,place,seat,code,note,used}，角色故事里的电影票、车票、取件单、预约凭证等，used布尔值；地点票种符合世界观和经济能力，细节平常而具体，不强行每张票都与用户相关。
+微信chatHistory中的每条可以有type:"text/voice/image/transfer/call"；默认文字，语音text是转写并附duration秒数，image的text是画面描述；用少量自然的媒体记录，不每个联系人强行凑齐各种类型。
+【输出结构，所有12个模块键都要有；条目内容根据人设重写，示例值不可照搬】
+{"messages":[{"name":"联系人","time":"HH:mm","chatHistory":[{"sender":"other","text":"短消息"},{"sender":"self","text":"简短回复"}]}],"memos":[{"title":"标题","date":"日期时间","text":"正文"}],"shopping":[{"title":"物品","price":"金额"}],"tiktok":[{"creator":"博主","desc":"文案","script":"画面描述","comments":[{"name":"网友","text":"评论"}]}],"search":[{"text":"搜索词或帖子标题","time":"时间","forumBody":"正文","forumReplies":[{"name":"网友","text":"评论"}]}],"calls":[{"name":"联系人","time":"日期时间","type":"incoming","duration":"03:12","note":"事项"}],"alarms":[{"time":"07:30","label":"具体安排","days":"工作日","enabled":true}],"drafts":[{"recipient":"收件人","subject":"主题","text":"没发出的文字","updatedAt":"日期时间"}],"album":[{"kind":"photo","title":"照片标题","scene":"画面描述","date":"日期","album":"相机胶卷"}],"reminders":[{"title":"小事","due":"日期","list":"生活","done":false}],"passes":[{"title":"电影票","date":"日期","place":"影院","seat":"座位","code":"凭证号","used":false}],"recentlyPlayed":[{"title":"曲名","artist":"歌手","playedAt":"日期时间","progress":65,"note":"场景"}]}`;
  }
  const api={modules,normalize,escape,html,parse,prompt,text};if(root)root.PhoneArchive=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:null);
