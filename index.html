@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="conversation.css?v=22">
     <link rel="stylesheet" href="forum_app.css">
     <link rel="stylesheet" href="check_phone.css">
-    <link rel="stylesheet" href="check-phone-retro.css?v=4">
+    <link rel="stylesheet" href="check-phone-retro.css?v=5">
     <link rel="stylesheet" href="gallery_app.css">
     <link rel="stylesheet" href="home.css?v=17">
     <link rel="stylesheet" href="api-settings.css?v=4">
@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="diary.css?v=2">
     <link rel="stylesheet" href="moments.css?v=2">
     <link rel="stylesheet" href="chat-details.css?v=2">
+<link rel="stylesheet" href="mcp/ios.css?v=1">
 </head>
 <body>
     <div class="phone-frame" id="phoneFrame">
@@ -128,8 +129,8 @@
                             <button type="button" class="miu-app-name" data-home-launch-label onclick="openDesktopSettings('beautify')"><span data-home-text="shortcut-美化">个性设置</span></button>
                         </div>
                         <div class="miu-app" data-home-item="feather" style="--column:1">
-                            <button type="button" class="miu-tile" data-home-pick-image aria-label="更换(｡•́‿•̀｡)图标"><img id="miuIcon-feather" alt="" draggable="false" data-home-image></button>
-                            <span class="miu-app-name" data-home-text="app-name-1">(｡•́‿•̀｡)</span>
+                            <button type="button" class="miu-tile" data-home-edit-icon onclick="KissMCP.open()" aria-label="MCP"><img id="miuIcon-feather" alt="" draggable="false" data-home-image></button>
+                            <button type="button" class="miu-app-name" data-home-launch-label onclick="KissMCP.open()"><span data-home-text="app-name-1">MCP</span></button>
                         </div>
                         <div class="miu-app" data-home-item="star" style="--column:3">
                             <button type="button" class="miu-tile" data-home-pick-image aria-label="更换(づ˘⌣˘)づ图标"><img id="miuIcon-star" alt="" draggable="false" data-home-image></button>
@@ -472,6 +473,7 @@
     </div>
 
     <div class="tools-grid" id="toolsMainMenu">
+    <button type="button" class="tool-item" data-chat-tool="mcp" id="mcp-chat-menu-btn"><span class="tool-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 2-7 12h6l-1 8 9-13h-7z"/></svg></span><span class="tool-name">强制调用</span></button>
     <!-- 第1个：表情 -->
     <div class="tool-item" data-chat-tool="emoji" onclick="openStickerView()">
         <div class="tool-icon-box"><i class="far fa-laugh-squint"></i></div>
@@ -921,7 +923,7 @@
                     <label class="ios-api-field"><span>日记</span><select id="iosRoute-diary"><option value="main">主 API</option></select></label>
                     <label class="ios-api-field"><span>论坛</span><select id="iosRoute-forum"><option value="main">主 API</option></select></label>
                     <label class="ios-api-field"><span>查手机</span><select id="iosRoute-check_phone"><option value="main">主 API</option></select></label>
-                    <label class="ios-api-field"><span>拉黑</span><select id="iosRoute-quiz"><option value="main">主 API</option></select></label></div>
+                    <label class="ios-api-field"><span>MCP 工具决策</span><select id="iosRoute-mcp"><option value="main">主 API</option></select></label><label class="ios-api-field"><span>拉黑</span><select id="iosRoute-quiz"><option value="main">主 API</option></select></label></div>
                     </section>
 <section data-api-section="voice" hidden>
                     <div class="ios-api-group">
@@ -1114,7 +1116,7 @@
                 </div>
                 <div hidden>
 <input id="secApiEndpoint"><input id="secApiKey" type="password"><select id="secApiModel"></select><input id="secApiTemp" value="1"><span id="secTempDisplay"></span><input id="secApiMaxTokens" value="2048">
-<span id="secUseChat"></span><span id="secUseSummary"></span><span id="secUseDiary"></span><span id="secUseForum"></span><span id="secUseCheckPhone"></span><span id="secUseQuiz"></span>
+<span id="secUseChat"></span><span id="secUseSummary"></span><span id="secUseDiary"></span><span id="secUseForum"></span><span id="secUseCheckPhone"></span><span id="secUseQuiz"></span><span id="secUseMcp"></span>
 <span id="naiToggle"></span><input id="naiProxy"><input id="minimaxModel"><input id="minimaxTemp" value="0.9"><span id="minimaxTempDisplay"></span>
 <span id="autoActivityToggle"></span><div id="autoFreqPanel"><span id="autoFreqDisplay"></span><input id="autoFreqSlider" value="1"><span id="autoCharArrow"></span><div id="autoCharListBody"></div></div>
 </div>
@@ -1406,10 +1408,10 @@
     <script defer src="chat-options.js?v=1"></script>
     <script defer src="chat-reactions.js?v=2"></script>
     <script defer src="chat-replies.js?v=2"></script>
-    <script defer src="kiss-bridge.js?v=16"></script>
+    <script defer src="kiss-bridge.js?v=mcp1-16"></script>
     <script src="moment-policy.js?v=1"></script>
-    <script data-cfasync="false" src="script.js?v=21"></script>
-    <script data-cfasync="false" src="api-settings.js?v=4" defer></script>
+    <script data-cfasync="false" src="script.js?v=mcp1-21"></script>
+    <script data-cfasync="false" src="api-settings.js?v=mcp1-4" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="home-layout.js?v=2" defer></script>
     <script src="home-tone.js?v=1" defer></script>
@@ -2529,10 +2531,19 @@
 </div>
 
 <div id="check-phone-root"></div>
-<script src="check-phone-model.js?v=3"></script>
+<script src="check-phone-model.js?v=4"></script>
 <script src="check-phone-records.js?v=1"></script>
 <script src="check-phone-icons.js?v=1"></script>
 <script src="check-phone-apps.js?v=3"></script>
-<script src="check_phone.js?v=5"></script>
+<script src="check_phone.js?v=6"></script>
+<script src="mcp/client.js?v=1"></script>
+<script src="mcp/model.js?v=1"></script>
+<script src="mcp/icons.js?v=1"></script>
+<script src="mcp/bridge.js?v=1"></script>
+<script src="mcp/runtime.js?v=1"></script>
+<script src="mcp/requests.js?v=1"></script>
+<script src="mcp/view-base.js?v=1"></script>
+<script src="mcp/view.js?v=1"></script>
+<script src="mcp/app.js?v=1"></script>
 </body>
 </html>

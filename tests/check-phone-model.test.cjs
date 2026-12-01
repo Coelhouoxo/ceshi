@@ -18,7 +18,7 @@ for(const scope of A.modules){
  const scoped=A.parse(JSON.stringify(response),baseline,scope);
  for(const k of A.modules)assert.deepEqual(scoped[k],k===scope?response[k]:baseline[k]);
  assert.deepEqual(scoped.phoneThreads,baseline.phoneThreads);assert.deepEqual(scoped.appState,baseline.appState);
- assert(A.prompt({name:'角色',scope}).includes('只输出一个顶层键 "'+scope+'"'));
+ assert(A.prompt({name:'角色',scope}).includes('只输出这些顶层键："'+scope+'"'));
 }
 for(const value of [null,[],[null],[1],{},'bad'])assert.throws(()=>A.parse(JSON.stringify({memos:value}),baseline,'memos'));
 assert.throws(()=>A.parse('{"calls":[]}',baseline,'memos'));
@@ -27,3 +27,8 @@ assert.deepEqual(A.parse('{"memos":[{"title":"新的"}],"calls":null}',baseline,
 const preserved=A.parse('{"memos":[{"title":"新备忘"}]}',{memos:[{id:'local',title:'自己写的',local:true}]},'memos');
 assert(preserved.memos.some(r=>r.id==='local'));
 console.log('Passed: every scoped module isolated, invalid target rejected, extra modules ignored, local records retained.');
+
+const multi=A.parse('{"memos":[{"title":"新日记"}],"calls":[{"name":"新通话"}],"shopping":[{"title":"不应修改"}]}',baseline,['memos','calls']);
+assert.equal(multi.memos[0].title,'新日记');assert.equal(multi.calls[0].name,'新通话');assert.deepEqual(multi.shopping,baseline.shopping);
+assert.throws(()=>A.parse('{"memos":[{}]}',baseline,['memos','calls']));assert.throws(()=>A.parse('{}',baseline,[]));
+assert.deepEqual(A.scopes(['memos','memos','calls']),['memos','calls']);

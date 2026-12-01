@@ -651,10 +651,10 @@
         unlockTimer=setTimeout(()=>{if(token!==session)return;document.getElementById('phoneLockScreen').style.transform='translate3d(0,-100%,0)';if(noticeApp){openPhoneApp(noticeApp);noticeApp=null;}},120);
     }
     window.refreshPhoneData=async function(scope){
-        if(scope&&!archive.modules.includes(scope)){retroToast('请选择有效的手机功能');return;}
+        try{if(scope!=null)scope=archive.scopes(scope);}catch(e){retroToast(e.message);return;}
         if(!currentCheckCharId||isGenerating)return;
         const id=currentCheckCharId,token=session,controller=new AbortController();refreshController=controller;isGenerating=true;
-        const status=document.getElementById('cpRefreshStatus');status.replaceChildren();const copy=document.createElement('span');copy.textContent=scope?'正在重新生成'+archive.moduleLabels[scope]+'…':'正在整理新的手机记录…';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取消';cancel.onclick=()=>controller.abort();status.append(copy,cancel);status.hidden=false;
+        const status=document.getElementById('cpRefreshStatus');status.replaceChildren();const copy=document.createElement('span');copy.textContent=scope?'正在重新生成'+scope.map(k=>archive.moduleLabels[k]).join('、')+'…':'正在整理新的手机记录…';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取消';cancel.onclick=()=>controller.abort();status.append(copy,cancel);status.hidden=false;
         setRefreshBusy(true);const timeout=setTimeout(()=>controller.abort('timeout'),180000);
         try{
             const data=await realGeneratePhoneContent(id,controller.signal,scope);
@@ -663,7 +663,7 @@
             const saved={...char,checkPhoneData:data};await db.chats.put(saved);
             char.checkPhoneData=data;window.cp_data_cache[id]=data;
             if(token!==session)return;
-            renderAllTabs(data);updateLockNotice();if(scope)closeDetailView();retroToast(scope?archive.moduleLabels[scope]+'已更新，其他功能保持不变':'手机记录已更新');
+            renderAllTabs(data);updateLockNotice();if(scope)closeDetailView();retroToast(scope?scope.map(k=>archive.moduleLabels[k]).join('、')+'已更新，其他功能保持不变':'手机记录已更新');
         }catch(e){if(token!==session)return;if(controller.signal.aborted)retroToast(controller.signal.reason==='timeout'?'整理超时，旧记录已保留':'已取消，旧记录已保留');else retroToast('刷新失败：'+e.message);}
         finally{clearTimeout(timeout);if(token===session){isGenerating=false;refreshController=null;setRefreshBusy(false);status.hidden=true;}}
     };
@@ -745,7 +745,7 @@
     function avatarData(letter){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#c5ccd3"/><stop offset="1" stop-color="#788595"/></linearGradient></defs><rect width="80" height="80" rx="8" fill="url(#g)"/><text x="40" y="53" font-size="36" text-anchor="middle" fill="white">'+archive.escape(letter||'友')+'</text></svg>');}
     let retroToastTimer;
     function retroToast(text){const n=document.getElementById('cpRetroToast');n.textContent=text;n.hidden=false;clearTimeout(retroToastTimer);retroToastTimer=setTimeout(()=>n.hidden=true,3600);}
-    function setRefreshBusy(busy){document.querySelectorAll('#phone-system-overlay [data-cp-refresh],#headerRefreshBtn,#phone-system-overlay .cp-alarm-switch').forEach(b=>b.disabled=busy);document.getElementById('refreshIcon')?.classList.toggle('fa-spin',busy);}
+    function setRefreshBusy(busy){document.querySelectorAll('#phone-system-overlay [data-cp-refresh],#headerRefreshBtn,#phone-system-overlay .cp-alarm-switch').forEach(b=>b.disabled=busy||b.hasAttribute('data-cp-requires-selection')&&!document.querySelector('.cp-regenerate-choices input:checked'));document.getElementById('refreshIcon')?.classList.toggle('fa-spin',busy);}
     function buildHome(){
         const makeIcon=(key,label)=>{const button=cpButton('',()=>openPhoneApp(key),'cp-app-shortcut');button.setAttribute('aria-label',label||labels[key]);const art=cpNode('span','cp-retro-icon cp-icon-'+key);art.innerHTML=PhoneIcons.app(key);button.append(art,cpNode('span','cp-app-caption',label||labels[key]));return button;};
         for(const key of ['msg','memo','shop','tiktok','search','alarms','music','reminders','passes'])document.getElementById('cpHomeApps').append(makeIcon(key));
@@ -789,10 +789,10 @@
         catch{retroToast('保存失败，闹钟未修改');}
     }
     function chooseRegeneration(){
-        const page=cpNode('section','cp-edit-sheet');page.append(cpNode('h3','','单独重新生成'),cpNode('p','cp-regenerate-help','只更新选中的功能。手动添加或编辑的记录、已保存的媒体和对话补充会保留。'));
-        const label=cpNode('label','cp-edit-field');label.append(cpNode('span','','选择功能'));const select=cpNode('select');select.setAttribute('aria-label','选择重新生成的功能');
-        for(const key of archive.modules){const option=cpNode('option','',archive.moduleLabels[key]);option.value=key;select.append(option);}label.append(select);page.append(label);
-        const actions=cpNode('div','cp-sheet-actions');actions.append(cpButton('取消',()=>closeDetailView()));const generate=cpButton('重新生成',()=>refreshPhoneData(select.value));generate.dataset.cpRefresh='';generate.disabled=isGenerating;actions.append(generate);page.append(actions);
+        const page=cpNode('section','cp-edit-sheet');page.append(cpNode('h3','','单独重新生成'),cpNode('p','cp-regenerate-help','可多选，只更新选中的功能。手动添加或编辑的记录、已保存的媒体和对话补充会保留。'));
+        const choices=cpNode('div','cp-regenerate-choices');const counter=cpNode('p','cp-regenerate-help','已选择 0 项');
+        for(const key of archive.modules){const label=cpNode('label','cp-regenerate-choice'),input=cpNode('input');input.type='checkbox';input.value=key;input.setAttribute('aria-label',archive.moduleLabels[key]);label.append(cpNode('span','',archive.moduleLabels[key]),input);choices.append(label);}page.append(choices,counter);
+        const actions=cpNode('div','cp-sheet-actions');actions.append(cpButton('取消',()=>closeDetailView()));const generate=cpButton('重新生成',()=>{const selected=[...choices.querySelectorAll('input:checked')].map(n=>n.value);if(selected.length)refreshPhoneData(selected);});generate.dataset.cpRefresh='';generate.dataset.cpRequiresSelection='';generate.disabled=true;choices.onchange=()=>{const count=choices.querySelectorAll('input:checked').length;counter.textContent='已选择 '+count+' 项';generate.disabled=isGenerating||!count;};actions.append(generate);page.append(actions);
         document.getElementById('cpDetailBottom').replaceChildren();detail('单独重新生成',page,'edit');
     }
     function renderExtras(){
@@ -823,7 +823,7 @@
         simpleRecord(settings,'更换壁纸','用于锁屏和手机桌面',()=>document.getElementById('cp-wallpaper-input').click());
         simpleRecord(settings,'恢复默认壁纸','复古水滴壁纸',async()=>{const c=chatList.find(c=>c.id===currentCheckCharId),token=session;if(!c)return;try{await db.chats.put({...c,checkPhoneWallpaper:''});c.checkPhoneWallpaper='';delete window.cp_wallpapers_cache[c.id];if(token===session){document.getElementById('phoneLockScreen').style.backgroundImage='';document.getElementById('phoneScreenBg').style.backgroundImage='';retroToast('已恢复默认壁纸');}}catch{retroToast('壁纸保存失败');}});
         const refresh=simpleRecord(settings,'整理手机记录','结合当前人设与最近聊天更新',()=>refreshPhoneData());refresh.dataset.cpRefresh='';refresh.disabled=isGenerating;
-        const single=simpleRecord(settings,'单独重新生成','选择一个功能，其他内容保持不变',()=>chooseRegeneration());single.dataset.cpRefresh='';single.disabled=isGenerating;
+        const single=simpleRecord(settings,'单独重新生成','可多选功能，其他内容保持不变',()=>chooseRegeneration());single.dataset.cpRefresh='';single.disabled=isGenerating;
         simpleRecord(settings,'锁定手机','回到滑动解锁画面',()=>cpLockPhone());
         simpleRecord(settings,'离开这部手机',char?.name||'',()=>exitPhoneSystem());
     }

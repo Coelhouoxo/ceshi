@@ -5,7 +5,7 @@ const MiuApi = (() => {
     const scroll = apiPage.querySelector('.ios-api-scroll');
     const sections = [...apiPage.querySelectorAll('[data-api-section]')];
     const searchRows = [...apiPage.querySelectorAll('[data-api-section="home"] [data-api-search]')];
-    const features = ['chat', 'summary', 'diary', 'forum', 'check_phone', 'quiz'];
+    const features = ['chat', 'summary', 'diary', 'forum', 'check_phone', 'quiz', 'mcp'];
     const titles = {
         home: 'API 设置', main: '主 API', secondary: '副 API', presets: '配置方案',
         routing: '副 API 适用功能', voice: '语音消息', voiceBooks: '语音世界书', voiceRoles: '角色声线',
@@ -72,7 +72,7 @@ const MiuApi = (() => {
 
     const legacySwitches = {
         chat: 'secUseChat', summary: 'secUseSummary', diary: 'secUseDiary',
-        forum: 'secUseForum', check_phone: 'secUseCheckPhone', quiz: 'secUseQuiz'
+        forum: 'secUseForum', check_phone: 'secUseCheckPhone', quiz: 'secUseQuiz', mcp: 'secUseMcp'
     };
 
     function getAuxRoute(feature) {

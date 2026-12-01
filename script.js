@@ -1770,6 +1770,7 @@ function renderMessages(chat, container = document.getElementById('roomMessages'
     msgsToRender.forEach((msg, relativeIndex) => {
         const realIndex = startIndex + relativeIndex;
         if (!msg || typeof msg !== 'object' || msg.isHidden) return;
+        if(msg.type==='mcp-activity'||msg.type==='mcp-request'){const api=msg.type==='mcp-request'?window.KissMCPRequests:window.KissMCPRuntime;if(api){container.append(api.renderCard(msg));lastSenderType=null;}return;}
         const text = typeof msg.text === 'string' ? msg.text : String(msg.contentDescription || '');
         if (text.includes('[邀请语音通话]')) return;
         // 在外层获取一次当前的虚拟日期，用来判断“今天”是哪天
@@ -4143,7 +4144,12 @@ function extractWorldBookContext(chat, checkText = "", includeSpeechBooks = fals
 // =========================================
 // ★★★ [优化版] 聊天生成函数 (去油腻/自然化) ★★★
 // =========================================
-async function generateAiReply(chat, isRegenerate = false) {
+async function generateAiReply(chat,isRegenerate=false){
+    if(!chat)return;const bridge=window.MiuMCPBridge;if(!bridge)return generateAiReplyCore(chat,isRegenerate);
+    const generation=bridge.begin(chat);if(!generation){bridge.notify('这个角色正在回复，请稍候');return;}
+    try{return await generateAiReplyCore(chat,isRegenerate);}finally{bridge.end(chat,generation);}
+}
+async function generateAiReplyCore(chat, isRegenerate = false) {
     if (!chat) return;
 
     // 使用中央路由分流
@@ -4475,7 +4481,7 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
 
     // 6. 消息构建与清洗
     const limit = chat.memContextLimit || 50;
-    const validMsgs = chat.messages.filter(m => !m.isLoading);
+    const validMsgs = chat.messages.filter(m => !m.isLoading&&!m.isContextDisabled);
     // ★★★ 识图功能核心修改区 ★★★
     const contextMsgs = validMsgs.slice(-limit).map(m => {
         let contentToSend = m.contentDescription || m.text;
@@ -4543,6 +4549,7 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
 
     // ★★★ 修复点：这里补上了丢失的 try {  ★★★
     try {
+        await window.MiuMCPBridge?.prepare(chat,messagesPayload);
 
         // ==========================================
         // ★★★ 流式/非流式 核心请求代码 (开始) ★★★
@@ -4554,7 +4561,7 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
             const isStream = globalData.apiStreamEnabled === true;
 
             const response = await fetch(`${endpoint}/chat/completions`, {
-                method: 'POST',
+                method: 'POST',signal:window.MiuMCPBridge?.signal(chat.id),
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
                 body: JSON.stringify({ 
                     model: model, 

@@ -435,3 +435,5 @@
 
 #phone-system-overlay .cp-edit-field select{width:100%;min-height:40px;border:0;background:#fff;color:#263d59;font:inherit;padding:7px 0;outline-offset:3px}
 #phone-system-overlay .cp-regenerate-help{font-size:13px;line-height:1.7;color:#65778e;margin:8px 0 17px}
+
+#phone-system-overlay .cp-regenerate-choices{border:1px solid #a8b5c6;border-radius:8px;overflow:hidden;background:white}#phone-system-overlay .cp-regenerate-choice{display:flex;align-items:center;justify-content:space-between;min-height:43px;padding:8px 12px;border-bottom:1px solid #d9e0e9;color:#324d6c}#phone-system-overlay .cp-regenerate-choice:last-child{border:0}#phone-system-overlay .cp-regenerate-choice input{width:21px;height:21px;accent-color:#55789d}
