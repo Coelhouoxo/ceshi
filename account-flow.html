@@ -130,6 +130,25 @@ body { padding: 0; display: block; background: #fff; }
 #intro > .button { flex-shrink: 0; margin: 0; }
 .screen { min-height: 0; }
 input { font-size: 16px; }
+.topbar .back { border: 1px solid #e8e8ea; border-radius: 22px; background: #f6f6f8; height: 42px; min-width: 64px; font-weight: 500; }
+.topbar .steps { display: none; }
+#wallet { gap: 0; }
+#wallet .heading { margin-bottom: 24px; }
+#wallet .buy-button { margin-top: 16px; }
+#wallet .redeem { margin-top: 30px; }
+.wallet-service-note { margin: 12px 0 0; color: #85858b; font-size: 12px; line-height: 1.6; }
+.ledger-section { margin-top: 36px; padding-top: 26px; border-top: 1px solid #ececef; }
+.ledger-section header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.ledger-section h2 { font-size: 19px; font-weight: 600; }
+.ledger-section header span { color: #85858b; font-size: 12px; }
+#ledger { background: #f6f6f8; border-radius: 18px; padding: 8px 18px; }
+#ledger > .status { padding: 24px 0; text-align: center; line-height: 1.8; }
+.ledger-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 0; border-bottom: 1px solid #e6e6ea; }
+.ledger-row:last-child { border: 0; }
+.ledger-row strong,.ledger-row small { display: block; }
+.ledger-row strong { font-size: 14px; font-weight: 500; }
+.ledger-row small { margin-top: 6px; font-size: 12px; color: #85858b; }
+.ledger-row b { white-space: nowrap; font-size: 17px; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -191,29 +210,24 @@ input { font-size: 16px; }
           </div>
           <p class="status" id="redeem-status" role="status"></p>
         </form>
-        <button type="button" class="button skip-button" id="skip-purchase">不需要购买</button>
-        <p class="status">账户服务尚未接入，余额以服务器返回为准。</p><h2>收支明细</h2><div id="ledger"><p class="status">暂无账单。充值、对话及其他扣费明细将在这里显示。</p></div>
-        <div class="wallet-footer">
-          <p class="status" id="preview-end" role="status"></p>
-          <button type="button" class="button primary" id="chat-open" disabled>开始聊天</button>
-        </div>
+
+        <p class="wallet-service-note">余额与账单由账户服务同步</p><section class="ledger-section"><header><h2>收支明细</h2><span>充值与消耗</span></header><div id="ledger"><p class="status">暂无账单。充值、对话及其他扣费明细将在这里显示。</p></div></section>
       </section>
     </main>
     <footer class="preview"></footer>
   </div>
 
 <script>
-const $=id=>document.getElementById(id);let view='intro',login=false;
+const $=id=>document.getElementById(id);let view='intro',login=false,fromPhone=false;
+const closePhone=()=>parent.postMessage({type:'jm-close'},location.origin);
 function go(page){for(const p of ['intro','account','wallet'])$(p).hidden=p!==page;view=page;$('app').dataset.view=page;}
 function status(text){$('redeem-status').textContent=text;}
-$('back').innerHTML='返回';$('back').onclick=()=>view==='account'?go('intro'):go('account');
+$('back').innerHTML='返回';$('back').onclick=()=>{if(fromPhone||view==='wallet')closePhone();else go('intro');};
 $('intro-next').onclick=()=>go('account');
 const custom=document.createElement('button');custom.className='button';custom.textContent='使用自己的 API';$('intro').append(custom);custom.onclick=()=>parent.postMessage({type:'jm-custom-api'},location.origin);
-$('skip-purchase').textContent='返回小手机';$('skip-purchase').onclick=()=>parent.postMessage({type:'jm-close'},location.origin);
-$('chat-open').disabled=false;$('chat-open').textContent='进入小手机';$('chat-open').onclick=$('skip-purchase').onclick;
 $('account-switch').onclick=()=>{login=!login;$('account-title').textContent=login?'登录账号':'创建账号';$('account-next').textContent=login?'登录并继续':'注册并继续';$('account-switch').textContent=login?'新用户？注册':'已有账号？登录';};
 $('account-form').onsubmit=async e=>{e.preventDefault();const api=parent.MiuAccountService;if(!api?.authenticate){status('账号服务尚未接入');let p=$('account-status');if(!p){p=document.createElement('p');p.id='account-status';p.className='status';$('account').append(p);}p.textContent='账号服务尚未接入，请先使用自己的 API。';return;}try{await api.authenticate({username:$('username').value,password:$('password').value,mode:login?'login':'register'});$('password').value='';await refresh();go('wallet');}catch(e){alert(e.message);}};
-async function refresh(){const api=parent.MiuAccountService;if(!api?.wallet)return;const data=await api.wallet();$('balance').textContent=Number(data.balance||0).toFixed(2);$('ledger').replaceChildren();for(const row of data.transactions||[]){const p=document.createElement('p');p.textContent=[row.title,row.time,row.amount].join(' · ');$('ledger').append(p);}}
+async function refresh(){const api=parent.MiuAccountService;if(!api?.wallet)return;const data=await api.wallet();$('balance').textContent=Number(data.balance||0).toFixed(2);$('ledger').replaceChildren();if(!data.transactions?.length){const empty=document.createElement('p');empty.className='status';empty.textContent='暂无收支记录';$('ledger').append(empty);}for(const row of data.transactions||[]){const item=document.createElement('article');item.className='ledger-row';const copy=document.createElement('div'),title=document.createElement('strong'),time=document.createElement('small'),amount=document.createElement('b');title.textContent=row.title||'账户变动';time.textContent=row.time||'';amount.textContent=row.amount??'';copy.append(title,time);item.append(copy,amount);$('ledger').append(item);}}
 $('redeem-form').onsubmit=async e=>{e.preventDefault();if(!$('code').value.trim())return status('请输入兑换码');if(!parent.MiuAccountService?.redeem)return status('兑换服务尚未接入');try{await parent.MiuAccountService.redeem($('code').value.trim());$('code').value='';await refresh();status('兑换成功');}catch(e){status(e.message);}};
-window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='jm-insets'){document.documentElement.style.setProperty('--account-top',e.data.top+'px');document.documentElement.style.setProperty('--account-bottom',e.data.bottom+'px');}if(e.data?.type==='jm-wallet'){go('wallet');refresh().catch(e=>status(e.message));}});
+window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='jm-insets'){document.documentElement.style.setProperty('--account-top',e.data.top+'px');document.documentElement.style.setProperty('--account-bottom',e.data.bottom+'px');}if(e.data?.type==='jm-wallet'){fromPhone=true;go('wallet');refresh().catch(e=>status(e.message));}});
 </script></body></html>
