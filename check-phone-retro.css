@@ -355,3 +355,80 @@
 /* Keep action labels on one line when the user's global button font is larger. */
 #phone-system-overlay .cp-thread-compose{grid-template-columns:54px minmax(0,1fr) 48px 48px}
 #phone-system-overlay .cp-thread-compose button{white-space:nowrap;padding-inline:2px;line-height:1.1}
+
+/* One material follows an application through its list, detail and editor. */
+#phone-system-overlay .app-main-container{--cp-bar-top:#535b68;--cp-bar-mid:#272e39;--cp-bar-bottom:#0e131b;--cp-bar-edge:#738196;--cp-bar-ink:#b8c3d1;--cp-bar-active:#b2dfff;--cp-bar-shadow:#000;--cp-bar-glint:#ffffff30}
+#phone-system-overlay .app-main-container[data-app=memo]{--cp-bar-top:#e1ce9f;--cp-bar-mid:#c3aa79;--cp-bar-bottom:#a58a58;--cp-bar-edge:#927747;--cp-bar-ink:#74592e;--cp-bar-active:#473715;--cp-bar-shadow:#f4e5bf;--cp-bar-glint:#fff4ce}
+#phone-system-overlay .app-main-container[data-app=search],#phone-system-overlay .app-main-container[data-app=drafts]{--cp-bar-top:#cfdbeb;--cp-bar-mid:#9bb0cc;--cp-bar-bottom:#7896bc;--cp-bar-edge:#617c9f;--cp-bar-ink:#45658d;--cp-bar-active:#1e426f;--cp-bar-shadow:#e1ecfa;--cp-bar-glint:#ffffffa0}
+#phone-system-overlay .app-main-container:is([data-app=shop],[data-app=calls],[data-app=alarms],[data-app=music]){--cp-bar-top:#f0f2f3;--cp-bar-mid:#cbd1d9;--cp-bar-bottom:#acb7c5;--cp-bar-edge:#8d9cac;--cp-bar-ink:#61718a;--cp-bar-active:#344f77;--cp-bar-shadow:#fff;--cp-bar-glint:#fff}
+#phone-system-overlay .app-main-container[data-app=reminders]{--cp-bar-top:#9a7859;--cp-bar-mid:#735239;--cp-bar-bottom:#4b3426;--cp-bar-edge:#342619;--cp-bar-ink:#d9c6a7;--cp-bar-active:#fff3d5;--cp-bar-shadow:#261b13;--cp-bar-glint:#d3b18470}
+#phone-system-overlay .app-main-container:is([data-app=tiktok],[data-app=photos],[data-app=passes]){--cp-bar-top:#5d636c;--cp-bar-mid:#303640;--cp-bar-bottom:#171c24;--cp-bar-edge:#788290;--cp-bar-ink:#b9c1ca;--cp-bar-active:#f4f5ee;--cp-bar-shadow:#000;--cp-bar-glint:#ffffff24}
+#phone-system-overlay :is(#cpTabBar,#cpDetailBottom:not(:has(.cp-thread-compose))){background:linear-gradient(var(--cp-bar-top),var(--cp-bar-mid) 49%,var(--cp-bar-bottom) 51%);border-top:1px solid var(--cp-bar-edge);box-shadow:inset 0 1px var(--cp-bar-glint);height:calc(53px + env(safe-area-inset-bottom,0px));min-height:calc(53px + env(safe-area-inset-bottom,0px));padding:3px 5px calc(3px + env(safe-area-inset-bottom,0px));gap:4px}
+#phone-system-overlay :is(#cpTabBar,#cpDetailBottom) .cp-tool-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--cp-bar-ink);text-shadow:0 1px var(--cp-bar-shadow);padding:2px 3px;white-space:nowrap;min-height:43px;overflow:hidden;line-height:1}
+#phone-system-overlay :is(#cpTabBar,#cpDetailBottom) .cp-tool-action.selected{color:var(--cp-bar-active);background:linear-gradient(#ffffff1a,#ffffff03);box-shadow:inset 0 1px #ffffff0a}
+#phone-system-overlay .cp-tool-icon{display:block;width:22px;height:22px;flex:none;filter:drop-shadow(0 1px 0 var(--cp-bar-shadow));line-height:0}
+#phone-system-overlay .cp-tool-icon svg{display:block;width:100%;height:100%}
+#phone-system-overlay .cp-tool-caption{font-size:10px;line-height:13px;font-weight:600;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#phone-system-overlay .cp-detail-view[data-app=memo]>.cp-app-header{background:repeating-linear-gradient(45deg,#ffffff04 0 1px,transparent 1px 3px),linear-gradient(#8b674f,#5b3826 50%,#3c241b)!important;border-bottom:2px dashed #b99169!important}
+#phone-system-overlay .cp-detail-view[data-app=memo]>.cp-app-header .cp-icon-btn{background:linear-gradient(#99775c,#5b3927);border-color:#41291e;box-shadow:inset 0 1px #c5a687}
+#phone-system-overlay .cp-detail-view[data-app=drafts]>.cp-app-header{background:linear-gradient(#b4c2d3,#8298b4 49%,#6f87a6 50%,#526c8d)!important;border-bottom:1px solid #354963!important}
+#phone-system-overlay .cp-detail-view[data-app=drafts]>.cp-app-header .cp-icon-btn{background:linear-gradient(#92a7c1,#516d91 50%,#3f5c82 51%,#526f94);border-color:#3d5069;box-shadow:inset 0 1px #c6d0de}
+#phone-system-overlay .cp-detail-view[data-kind=memo] .cp-detail-content{padding:13px 16px 25px 28px;background:linear-gradient(90deg,transparent 0 20px,#c3907666 20px 21px,transparent 21px),repeating-linear-gradient(#fff4bd 0 30px,#c8bf9b 30px 31px)}
+#phone-system-overlay .cp-note-paper{border:0;padding:0;min-height:100%;overflow-wrap:anywhere}
+#phone-system-overlay .cp-note-paper time{font-size:11px;line-height:18px;text-align:right;color:#9b8050;padding:3px 0 0}
+#phone-system-overlay .cp-note-paper h2{font-size:22px;line-height:31px;margin:15px 0 15px;font-weight:650;color:#534023;overflow-wrap:anywhere}
+#phone-system-overlay .cp-note-body{font-size:16px;line-height:31px;overflow-wrap:anywhere}
+#phone-system-overlay .cp-detail-view[data-kind=drafts] .cp-detail-content{background:#f8fafc;padding:16px}
+#phone-system-overlay .cp-mail-paper{color:#283a51;min-height:100%;padding:0 3px}
+#phone-system-overlay .cp-mail-paper>p:first-child{border-bottom:1px solid #c4cedb;color:#6d8097;padding:0 0 13px;overflow-wrap:anywhere}
+#phone-system-overlay .cp-mail-paper h2{font-size:22px;line-height:1.45;margin:16px 0 6px;color:#253a55;overflow-wrap:anywhere}
+#phone-system-overlay .cp-mail-paper time{color:#8a98aa;font-size:11px}
+#phone-system-overlay .cp-mail-body{padding-top:16px;border-top:1px solid #e1e6ed;margin-top:13px;color:#334356}
+#phone-system-overlay .cp-detail-view:is([data-kind=private-photo],[data-kind=tiktok])>.cp-app-header{background:linear-gradient(#6b727c,#404752 49%,#292f38 50%,#3c444f)!important;border-top-color:#9aa3af;border-bottom-color:#151a22!important}
+#phone-system-overlay .cp-detail-view:is([data-kind=private-photo],[data-kind=tiktok]) .cp-header-title{color:#f3f6fb;text-shadow:0 -1px #141b25}
+#phone-system-overlay .cp-detail-view:is([data-kind=private-photo],[data-kind=tiktok]) .cp-icon-btn{background:linear-gradient(#747e8c,#394452);border-color:#202a38;box-shadow:inset 0 1px #a4afbf}
+#phone-system-overlay .cp-detail-view[data-app=reminders]>.cp-app-header{background:linear-gradient(#987758,#705039 49%,#513924 50%,#6c4a30)!important;border-bottom:2px dashed #c4a477!important}
+#phone-system-overlay .cp-detail-view[data-app=reminders] .cp-icon-btn{background:linear-gradient(#ab8762,#674a33);border-color:#4b3421;box-shadow:inset 0 1px #c9a786}
+#phone-system-overlay .cp-detail-view[data-app=passes]>.cp-app-header{background:linear-gradient(#737c87,#46515e 49%,#303a46 50%,#475260)!important;border-bottom-color:#1c2631!important}
+#phone-system-overlay .cp-header-title{min-width:0;padding:0 3px}
+#phone-system-overlay .cp-detail-content{overflow-x:hidden;scroll-padding-bottom:18px}
+#phone-system-overlay .cp-detail-content :is(h2,h3,p,strong,small){overflow-wrap:anywhere}
+#phone-system-overlay .cp-app-toolbar .cp-tool-action{touch-action:manipulation}
+#phone-system-overlay .cp-retro-icon svg{width:42px;height:42px}
+#phone-system-overlay .cp-icon-settings{background:repeating-linear-gradient(0deg,#ffffff03 0 1px,#00000005 1px 2px),linear-gradient(#c3c8cc,#6d757e 49%,#4b535f 50%,#8f98a3)}
+#phone-system-overlay .cp-icon-settings svg{color:#e7ecef;filter:drop-shadow(0 1px 0 #222d3a) drop-shadow(0 -1px 0 #ffffff40)}
+#phone-system-overlay .cp-icon-photos svg{fill:none;stroke:none;filter:drop-shadow(0 1px 1px #42566a80)}
+#phone-system-overlay .cp-icon-search svg{color:#f0f7ff}
+#phone-system-overlay .cp-icon-alarms svg{padding:0;width:46px;height:46px;background:none;box-shadow:none}
+#phone-system-overlay .cp-icon-drafts svg{width:46px;height:46px}
+#phone-system-overlay .cp-settings-device{display:flex;align-items:center;gap:13px;margin:17px 12px 20px;padding:4px 5px;color:#3c5572;text-shadow:0 1px white}
+#phone-system-overlay .cp-settings-device-art{display:grid;place-items:center;flex:none;width:57px;height:57px;border:1px solid #718193;border-radius:11px;background:linear-gradient(#d7dce2,#7a899b);box-shadow:inset 0 1px white,0 2px 3px #0002;color:#eff4f9}
+#phone-system-overlay .cp-settings-device-art svg{width:46px;height:46px;filter:drop-shadow(0 1px #455367)}
+#phone-system-overlay .cp-settings-device strong{display:block;font-size:18px;line-height:1.4}
+#phone-system-overlay .cp-settings-device small{display:block;font-size:11px;color:#8090a4;margin-top:3px}
+#phone-system-overlay .cp-settings-caption{font-size:12px;color:#6e819b;margin:0 23px 6px;text-shadow:0 1px #fff}
+#phone-system-overlay .cp-settings-group{margin:0 12px 18px;border:1px solid #a5b0bf;border-radius:9px;overflow:hidden;box-shadow:inset 0 1px white,0 1px #ffffff70;background:white}
+#phone-system-overlay .cp-settings-group .cp-archive-row{min-height:51px;padding:10px 12px;gap:12px;border:0;border-bottom:1px solid #d2d9e3;background:linear-gradient(#fff,#f0f3f8);box-shadow:inset 0 1px #fff}
+#phone-system-overlay .cp-settings-group .cp-archive-row:last-child{border-bottom:0}
+#phone-system-overlay .cp-settings-group .cp-archive-copy strong{font-size:15px}
+#phone-system-overlay .cp-settings-group .cp-archive-copy small{font-size:11px;color:#8b98aa;margin-top:2px}
+#phone-system-overlay .cp-settings-footnote{text-align:center;font-size:11px;line-height:1.7;color:#7c8da3;text-shadow:0 1px white;padding:0 17px 20px}
+#phone-system-overlay .cp-settings-group:last-of-type .cp-archive-row:last-child strong{color:#a7443b}
+#phone-system-overlay .cp-edit-sheet{border-radius:8px;padding:13px;box-shadow:inset 0 1px #fff8,0 2px 4px #0001}
+#phone-system-overlay .cp-form-status:empty{display:none}
+@media(max-width:340px){#phone-system-overlay .cp-tool-caption{font-size:9px}#phone-system-overlay :is(#cpTabBar,#cpDetailBottom:not(:has(.cp-thread-compose))){gap:0;padding-inline:2px}#phone-system-overlay .cp-tool-action{padding-inline:1px}#phone-system-overlay .cp-thread-compose{grid-template-columns:48px minmax(0,1fr) 43px 43px}}
+#phone-system-overlay .app-main-container:is([data-app=photos],[data-app=tiktok],[data-app=passes])>.cp-app-header{background:linear-gradient(#737d89,#4e5867 49%,#343e4c 50%,#465261)!important;border-bottom-color:#202a37!important}
+#phone-system-overlay .app-main-container[data-app=reminders]>.cp-app-header{background:linear-gradient(#987758,#705039 49%,#513924 50%,#6c4a30)!important;border-bottom:2px dashed #c4a477!important}
+#phone-system-overlay .app-main-container[data-app=reminders]>.cp-app-header .cp-icon-btn{background:linear-gradient(#ab8762,#674a33);border-color:#4b3421;box-shadow:inset 0 1px #c9a786}
+#phone-system-overlay .app-main-container[data-app=music]>.cp-app-header{background:linear-gradient(#f7f8f9,#d9dfe5 49%,#b8c3ce 50%,#d1dae2)!important;border-top-color:#fff;border-bottom-color:#9ba9b7!important}
+#phone-system-overlay .app-main-container[data-app=music]>.cp-app-header .cp-header-title{color:#4d6076;text-shadow:0 1px #fff}
+#phone-system-overlay .cp-shopping-icon svg{width:30px;height:30px}
+#phone-system-overlay .cp-product-bag svg{width:94px;height:94px;margin:auto}
+#phone-system-overlay .cp-call-avatar svg{width:43px;height:43px}
+#phone-system-overlay .cp-music-star svg{width:22px;height:22px;display:block}
+#phone-system-overlay .cp-music-star[aria-pressed=true] svg{fill:#d0a24f}
+#phone-system-overlay .cp-latent-photo svg{width:36px;height:36px;display:block;margin:auto}
+#phone-system-overlay .cp-private-camera svg{width:74px;height:74px}
+
+/* Editors use their own inline controls and must not reserve an empty toolbar. */
+#phone-system-overlay #cpDetailBottom:empty{display:none!important}

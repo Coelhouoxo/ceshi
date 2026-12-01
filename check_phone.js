@@ -357,7 +357,7 @@
         const detailTitle = document.getElementById('cpDetailTitle');
         const char = chatList.find(c => c.id === currentCheckCharId);
 
-        suite?.closeDetail();document.getElementById('cpDetailBottom').replaceChildren();isDetailOpen = true;detailPageToken++;view.dataset.kind=type;
+        suite?.closeDetail();document.getElementById('cpDetailBottom').replaceChildren();isDetailOpen = true;detailPageToken++;view.dataset.kind=type;view.dataset.app=currentPhoneTab;
 
         if (type === 'me') {
             detailTitle.innerText = char?.userRemark||'我';
@@ -735,7 +735,7 @@
     window.handleWallpaperClick=()=>{};
 
     const labels={msg:'微信',memo:'备忘录',shop:'购物',tiktok:'抖音',search:'浏览器',calls:'通话记录',alarms:'闹钟',drafts:'草稿箱',music:'最近播放',photos:'照片',settings:'设置',reminders:'提醒事项',passes:'票夹'};
-    const appPaths={msg:'<ellipse cx="11" cy="10" rx="8" ry="6"/><path d="m6 14-2 5 7-4"/><circle cx="8" cy="9" r=".7"/><circle cx="13" cy="9" r=".7"/>',memo:'<path d="M4 3h16v19H4zM4 7h16M7 11h10M7 15h10M7 19h8"/>',shop:'<path d="M3 5h3l2 11h12l2-8H7M10 4v4m6-4v4"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>',tiktok:'<path d="M14 3v13a4 4 0 1 1-4-4m4-9c1 5 5 6 7 6"/>',search:'<circle cx="12" cy="12" r="10"/><path d="m16 7-2 8-7 2 3-8zM12 2v2m0 16v2M2 12h2m16 0h2"/>',calls:'<path d="m4 3 5 4-2 4c1 3 3 5 6 6l4-2 4 5c-3 6-10 1-14-3S0 6 4 3Z"/>',alarms:'<circle cx="12" cy="13" r="9"/><path d="M12 7v7l4 2M3 2l4 2m10 0 4-2M7 21l-2 2m12-2 2 2"/>',drafts:'<rect x="2" y="4" width="20" height="16" rx="1"/><path d="m2 5 10 8L22 5M2 20l7-8m6 0 7 8"/>',music:'<path d="M9 18V5l12-2v13M9 8l12-2"/><ellipse cx="5" cy="19" rx="4" ry="3"/><ellipse cx="17" cy="17" rx="4" ry="3"/>',photos:'<path d="m2 5 5 2 5-5 5 5 5-2-2 8 2 7-8-1-7 3-1-8z"/><circle cx="12" cy="12" r="4"/>',settings:'<path d="m9 2 6 0 1 4 4 1 2 6-4 2-1 5-6 2-2-4-5-1-2-6 4-2Z"/><circle cx="12" cy="12" r="4"/>'};
+
     function cpNode(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;if(value!=null)node.textContent=value;return node;}
     function cpButton(label,fn,cls){const b=cpNode('button',cls,label);b.type='button';b.onclick=fn;return b;}
     function plain(text){const doc=new DOMParser().parseFromString(archive.text(text),'text/html');return doc.body.textContent||'';}
@@ -746,7 +746,7 @@
     function retroToast(text){const n=document.getElementById('cpRetroToast');n.textContent=text;n.hidden=false;clearTimeout(retroToastTimer);retroToastTimer=setTimeout(()=>n.hidden=true,3600);}
     function setRefreshBusy(busy){document.querySelectorAll('#phone-system-overlay [data-cp-refresh],#headerRefreshBtn,#phone-system-overlay .cp-alarm-switch').forEach(b=>b.disabled=busy);document.getElementById('refreshIcon')?.classList.toggle('fa-spin',busy);}
     function buildHome(){
-        const makeIcon=(key,label)=>{const button=cpButton('',()=>openPhoneApp(key),'cp-app-shortcut');button.setAttribute('aria-label',label||labels[key]);const art=cpNode('span','cp-retro-icon cp-icon-'+key);art.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(appPaths[key]||appPaths.memo)+'</svg>';button.append(art,cpNode('span','cp-app-caption',label||labels[key]));return button;};
+        const makeIcon=(key,label)=>{const button=cpButton('',()=>openPhoneApp(key),'cp-app-shortcut');button.setAttribute('aria-label',label||labels[key]);const art=cpNode('span','cp-retro-icon cp-icon-'+key);art.innerHTML=PhoneIcons.app(key);button.append(art,cpNode('span','cp-app-caption',label||labels[key]));return button;};
         for(const key of ['msg','memo','shop','tiktok','search','alarms','music','reminders','passes'])document.getElementById('cpHomeApps').append(makeIcon(key));
         for(const [key,label]of [['calls','电话'],['drafts','邮件'],['photos','照片'],['settings','设置']])document.getElementById('cpHomeDock').append(makeIcon(key,label));
     }
@@ -777,7 +777,7 @@
     window.cpUnlockNotice=function(){noticeApp='msg';triggerUnlockProcess();};
     function emptyRecords(parent,label){parent.append(cpNode('div','cp-retro-empty',label));}
 
-    function detail(title,node,kind='record'){const view=document.getElementById('cpDetailView');detailPageToken++;isDetailOpen=true;view.dataset.kind=kind;document.getElementById('cpDetailTitle').textContent=title;document.getElementById('cpDetailContent').replaceChildren(node);view.style.background='';view.classList.add('active');}
+    function detail(title,node,kind='record'){const view=document.getElementById('cpDetailView');detailPageToken++;isDetailOpen=true;view.dataset.kind=kind;view.dataset.app=currentPhoneTab;document.getElementById('cpDetailTitle').textContent=title;document.getElementById('cpDetailContent').replaceChildren(node);view.style.background='';view.classList.add('active');}
     function recordPaper(title,text,meta){const paper=cpNode('article','cp-record-paper');if(meta)paper.append(cpNode('p','cp-record-meta',meta));paper.append(cpNode('h2','',title),cpNode('p','cp-record-body',text));return paper;}
     function simpleRecord(parent,title,subtitle,fn,extraClass=''){const row=cpButton('',fn,'cp-archive-row '+extraClass);const copy=cpNode('span','cp-archive-copy');copy.append(cpNode('strong','',title),cpNode('small','',subtitle));row.append(copy,cpNode('span','cp-archive-chevron','›'));parent.append(row);return row;}
     async function changeAlarm(index,enabled){
@@ -854,7 +854,7 @@
         const task=saveSerial.then(work,work);saveSerial=task.catch(()=>{});return task;
     }
     suite=window.PhoneSuite?.create({root,context:()=>({char:chatList.find(c=>c.id===currentCheckCharId),data:g_phoneData||archive.normalize({}),session,currentPhoneTab,busy:isGenerating}),save:savePhone,toast:retroToast,navigate:openPhoneApp,detail,close:()=>closeDetailView(),legacyDetail:(type,i)=>openDetail(type,i),escape:archive.escape,plain,safeImage,avatar:avatarData});
-    appPaths.reminders='<rect x="3" y="2" width="18" height="20" rx="2"/><path d="M9 7h9M9 12h9M9 17h9M5 7h1m-1 5h1m-1 5h1"/>';appPaths.passes='<path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4ZM8 5v14m4-10h6m-6 5h6"/>';
+
     buildHome();
 
     console.log("✅ 查手机 · iOS 6 已加载");
