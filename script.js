@@ -1770,7 +1770,7 @@ function renderMessages(chat, container = document.getElementById('roomMessages'
     msgsToRender.forEach((msg, relativeIndex) => {
         const realIndex = startIndex + relativeIndex;
         if (!msg || typeof msg !== 'object' || msg.isHidden) return;
-        if(msg.type==='mcp-activity'||msg.type==='mcp-request'){const api=msg.type==='mcp-request'?window.KissMCPRequests:window.KissMCPRuntime;if(api){container.append(api.renderCard(msg));lastSenderType=null;}return;}
+        if(msg.type==='mcp-activity'||msg.type==='mcp-request'){const api=msg.type==='mcp-request'?window.MiuMCPRequests:window.MiuMCPRuntime;if(api){container.append(api.renderCard(msg));lastSenderType=null;}return;}
         const text = typeof msg.text === 'string' ? msg.text : String(msg.contentDescription || '');
         if (text.includes('[邀请语音通话]')) return;
         // 在外层获取一次当前的虚拟日期，用来判断“今天”是哪天

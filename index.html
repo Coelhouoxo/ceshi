@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="diary.css?v=2">
     <link rel="stylesheet" href="moments.css?v=2">
     <link rel="stylesheet" href="chat-details.css?v=2">
-<link rel="stylesheet" href="mcp/ios.css?v=2">
+<link rel="stylesheet" href="mcp/ios.css?v=3">
 </head>
 <body>
     <div class="phone-frame" id="phoneFrame">
@@ -129,8 +129,8 @@
                             <button type="button" class="miu-app-name" data-home-launch-label onclick="openDesktopSettings('beautify')"><span data-home-text="shortcut-美化">个性设置</span></button>
                         </div>
                         <div class="miu-app" data-home-item="feather" style="--column:1">
-                            <button type="button" class="miu-tile" data-home-edit-icon onclick="KissMCP.open()" aria-label="MCP"><img id="miuIcon-feather" alt="" draggable="false" data-home-image></button>
-                            <button type="button" class="miu-app-name" data-home-launch-label onclick="KissMCP.open()"><span data-home-text="app-name-1">MCP</span></button>
+                            <button type="button" class="miu-tile" data-home-edit-icon onclick="MiuMCP.open()" aria-label="MCP"><img id="miuIcon-feather" alt="" draggable="false" data-home-image></button>
+                            <button type="button" class="miu-app-name" data-home-launch-label onclick="MiuMCP.open()"><span data-home-text="app-name-1">MCP</span></button>
                         </div>
                         <div class="miu-app" data-home-item="star" style="--column:3">
                             <button type="button" class="miu-tile" data-home-pick-image aria-label="更换(づ˘⌣˘)づ图标"><img id="miuIcon-star" alt="" draggable="false" data-home-image></button>
@@ -1408,9 +1408,9 @@
     <script defer src="chat-options.js?v=1"></script>
     <script defer src="chat-reactions.js?v=2"></script>
     <script defer src="chat-replies.js?v=2"></script>
-    <script defer src="kiss-bridge.js?v=mcp2-16"></script>
+    <script defer src="kiss-bridge.js?v=mcp3-16"></script>
     <script src="moment-policy.js?v=1"></script>
-    <script data-cfasync="false" src="script.js?v=mcp1-21"></script>
+    <script data-cfasync="false" src="script.js?v=mcp3-21"></script>
     <script data-cfasync="false" src="api-settings.js?v=mcp1-4" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="home-layout.js?v=2" defer></script>
@@ -2536,14 +2536,15 @@
 <script src="check-phone-icons.js?v=1"></script>
 <script src="check-phone-apps.js?v=3"></script>
 <script src="check_phone.js?v=6"></script>
-<script src="mcp/client.js?v=1"></script>
-<script src="mcp/model.js?v=1"></script>
-<script src="mcp/icons.js?v=1"></script>
-<script src="mcp/bridge.js?v=1"></script>
-<script src="mcp/runtime.js?v=1"></script>
-<script src="mcp/requests.js?v=2"></script>
-<script src="mcp/view-base.js?v=2"></script>
-<script src="mcp/view.js?v=2"></script>
-<script src="mcp/app.js?v=2"></script>
+<script src="mcp/package.js?v=1"></script>
+<script src="mcp/client.js?v=3"></script>
+<script src="mcp/model.js?v=3"></script>
+<script src="mcp/icons.js?v=3"></script>
+<script src="mcp/bridge.js?v=3"></script>
+<script src="mcp/runtime.js?v=3"></script>
+<script src="mcp/requests.js?v=3"></script>
+<script src="mcp/view-base.js?v=3"></script>
+<script src="mcp/view.js?v=3"></script>
+<script src="mcp/app.js?v=3"></script>
 </body>
 </html>

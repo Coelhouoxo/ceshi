@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const runtime=root.KissMCPRuntime;
+  const runtime=root.MiuMCPRuntime;
   const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const inFlight=new Map();
   let closeModal;
@@ -24,7 +24,7 @@
     const previous=document.activeElement,overlay=document.createElement('div');
     overlay.id='mcp-request-dialog';overlay.className='mc-modal';
     overlay.innerHTML=`<section class="mc-modal-sheet mc-picker-sheet" role="dialog" aria-modal="true" aria-label="${h(title)}"><header><span>${h(title)}</span><button type="button" aria-label="关闭">×</button></header><div class="mc-picker-body"></div></section>`;
-    document.body.append(overlay);window.KissMCPIcons?.(overlay);
+    document.body.append(overlay);window.MiuMCPIcons?.(overlay);
     const onKey=event=>{if(event.key==='Escape')close();if(event.key==='Tab'){const focusable=[...overlay.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href]')];const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};
     const close=()=>{document.removeEventListener('keydown',onKey);overlay.remove();if(closeModal===close)closeModal=null;previous?.focus?.();};
     closeModal=close;document.addEventListener('keydown',onKey);
@@ -207,5 +207,5 @@
   for(const chat of runtime.chars())for(const message of chat.history||[])if(message.type==='mcp-request'&&message.mcpRequest?.status==='running'){message.mcpRequest.status='failure';message.mcpRequest.error='页面重新载入，调用已中断，远端执行结果未确认；不会自动重试';}
   document.addEventListener('click',event=>{if(event.target.closest?.('#mcp-chat-menu-btn'))openPicker().catch(error=>toast(error.message));});
   document.addEventListener('keydown',event=>{if(event.target.id==='mcp-chat-menu-btn'&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openPicker().catch(error=>toast(error.message));}});
-  root.KissMCPRequests={openPicker,renderCard,prepare,hasCurrent:chat=>currentRequests(chat).length>0,currentRequests,sendCard,readArgs};
+  root.MiuMCPRequests={openPicker,renderCard,prepare,hasCurrent:chat=>currentRequests(chat).length>0,currentRequests,sendCard,readArgs};
 })(globalThis);

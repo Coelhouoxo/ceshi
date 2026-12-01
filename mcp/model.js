@@ -68,7 +68,7 @@
       else{
         const native=nativeCalls(json,kind);
         if(!native.length){if(!required)return {calls:[],mode};last=Error('模型没有选择工具，本次卡片未执行，已停止回复');continue;}
-        try{calls=native.map(c=>({name:c.name,args:root.KissMCPRuntime.decodeToolArguments(c.raw)}));}catch(e){last=e;if(mode!==modes.at(-1))continue;throw e;}
+        try{calls=native.map(c=>({name:c.name,args:root.MiuMCPRuntime.decodeToolArguments(c.raw)}));}catch(e){last=e;if(mode!==modes.at(-1))continue;throw e;}
       }
       // Validate the whole batch before invoking anything. Text plans only select; MCP executes.
       if(calls.length>6)throw Error('本轮工具调用超过六个，请缩小任务；尚未执行工具');
@@ -83,5 +83,5 @@
     if(kind==='gemini')payload.system_instruction.parts=[{text:system}];else if(kind==='anthropic')payload.system=system;else if(kind==='responses')payload.instructions=system;else payload.messages[0].content=system;
     const result=await send(endpoint.replace(':streamGenerateContent',':generateContent'),headers,payload,generation);const output=text(result,kind);if(!output)throw Error('模型没有返回文本');return output;
   }
-  root.KissMCPModel={protocol,endpoint,decide,complete,jsonCalls};
+  root.MiuMCPModel={protocol,endpoint,decide,complete,jsonCalls};
 })(globalThis);

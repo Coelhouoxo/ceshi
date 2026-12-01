@@ -61,7 +61,7 @@
     }
     async connect({signal} = {}) {
       this.ready = false; this.session = '';
-      const result = await this.rpc('initialize', {protocolVersion:'2025-06-18', capabilities:{}, clientInfo:{name:'kiss-mcp', version:'1.0.0'}},false,signal);
+      const result = await this.rpc('initialize', {protocolVersion:'2025-06-18', capabilities:{}, clientInfo:{name:'miu-phone-mcp', version:'1.0.0'}},false,signal);
       if (!['2025-06-18','2025-03-26','2025-11-25'].includes(result.protocolVersion)) throw Error('服务返回了暂不支持的协议版本');
       if (!result.capabilities?.tools) throw Error('这个 MCP 服务没有提供 tools 能力');
       this.version = result.protocolVersion; this.info = result.serverInfo;
