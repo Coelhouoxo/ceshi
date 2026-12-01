@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     referenceStyle.href = 'ios26-messages.css?v=5';
     root.append(referenceStyle);
     const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=3';root.append(interactions);
-    const mcpStyle=document.createElement('link');mcpStyle.rel='stylesheet';mcpStyle.href='mcp/ios.css?v=1';root.append(mcpStyle);
+    const mcpStyle=document.createElement('link');mcpStyle.rel='stylesheet';mcpStyle.href='mcp/ios.css?v=2';root.append(mcpStyle);
     const extra = document.createElement('style');
     extra.textContent = `
         .avatar-initial{display:grid;place-items:center;font-size:29px;color:white;background:linear-gradient(145deg,#b1cde6,#7d8bb7)}

@@ -36,8 +36,8 @@
   function authorize(chat,service){
     const settings=runtime.policy(chat);
     if(!settings.enabled)throw Error('该角色的 MCP 已关闭，请在桌面 MCP 的角色设置中启用');
-    if(settings.serviceIds!==null&&!settings.serviceIds.includes(service.id))throw Error('该角色没有获得这个项目的使用权限');
-    if(service.autoConnect===false)throw Error('这个项目已手动断开，请先在桌面 MCP 中连接');
+    if(settings.serviceIds!==null&&!settings.serviceIds.includes(service.id))throw Error('该角色没有获得这个连接的使用权限');
+    if(service.autoConnect===false)throw Error('这个连接已手动断开，请先在桌面 MCP 中连接');
   }
   async function openPicker(){
     const chat=currentChat();if(!chat){toast('MCP 卡片目前用于 单人聊天');return;}
@@ -45,13 +45,13 @@
     if(typeof aiGenerationControl!=='undefined'&&aiGenerationControl.isChatActive?.(chat.id,'private')){toast('这个角色正在回复，请先暂停生成');return;}
     const view=modal('强制调用');
     const services=runtime.configuredServices();
-    if(!services.length){view.body.innerHTML='<div class="mc-picker-empty">还没有配置 MCP 项目<p>先到桌面 MCP 添加连接，再回来选择。</p></div>';return;}
-    view.body.innerHTML=`<p>选择整个项目，让 AI 从中选工具；也可以指定一个工具直接执行。</p><input class="mc-picker-search" type="search" placeholder="搜索已配置项目" aria-label="搜索项目"><div class="mc-picker-list"></div>`;
+    if(!services.length){view.body.innerHTML='<div class="mc-picker-empty">还没有配置 MCP 连接<p>添加连接后，即可在这里选择。</p></div>';return;}
+    view.body.innerHTML=`<p>选择一个连接自动匹配工具，或指定工具并填写参数。</p><input class="mc-picker-search" type="search" placeholder="搜索连接" aria-label="搜索连接"><div class="mc-picker-list"></div>`;
     const list=view.body.querySelector('.mc-picker-list');
     services.forEach(service=>{
       let denied='';try{authorize(chat,service);}catch(error){denied=error.message;}
       const row=document.createElement('article');row.className='mc-picker-service';row.dataset.search=service.name.toLowerCase();
-      row.innerHTML=`<b>${h(service.name)}</b><small>${h(denied||'已在桌面配置')}</small><div class="mc-picker-actions"><button type="button" ${denied?'disabled':''}>发送项目</button><button type="button" ${denied?'disabled':''}>选择工具</button></div>`;
+      row.innerHTML=`<b>${h(service.name)}</b><small>${h(denied||'可用于本次对话')}</small><div class="mc-picker-actions"><button type="button" ${denied?'disabled':''}>使用此连接</button><button type="button" ${denied?'disabled':''}>选择工具</button></div>`;
       const buttons=row.querySelectorAll('button');
       buttons[0].onclick=()=>compose(chat,service,null,view);
       buttons[1].onclick=async()=>{
@@ -65,10 +65,10 @@
     view.body.querySelector('input').oninput=event=>list.querySelectorAll('article').forEach(row=>row.hidden=!row.dataset.search.includes(event.target.value.trim().toLowerCase()));
   }
   function toolPicker(chat,service,tools,view){
-    view.body.innerHTML=`<button type="button" class="mc-picker-back">‹ 项目列表</button><h3>${h(service.name)}</h3><input class="mc-picker-search" type="search" placeholder="搜索工具" aria-label="搜索工具"><div class="mc-picker-list"></div>`;
+    view.body.innerHTML=`<button type="button" class="mc-picker-back">‹ 连接列表</button><h3>${h(service.name)}</h3><input class="mc-picker-search" type="search" placeholder="搜索工具" aria-label="搜索工具"><div class="mc-picker-list"></div>`;
     view.body.querySelector('.mc-picker-back').onclick=()=>{view.close();openPicker();};
     const list=view.body.querySelector('.mc-picker-list');
-    if(!tools.length)list.innerHTML='<p>这个项目没有提供工具，暂时不能发送调用卡片。</p>';
+    if(!tools.length)list.innerHTML='<p>这个连接没有提供工具，暂时不能发送调用卡片。</p>';
     tools.forEach(tool=>{
       const button=document.createElement('button');button.type='button';button.className='mc-picker-tool';button.dataset.search=(tool.title+' '+tool.name+' '+(tool.description||'')).toLowerCase();
       button.innerHTML=`<b>${h(tool.title||tool.name)}</b><small>${h(tool.description||tool.name)}</small>`;
@@ -106,14 +106,14 @@
     const properties=Object.entries(tool?.inputSchema?.properties||{}),required=tool?.inputSchema?.required||[];
     const advanced=tool&&(tool.inputSchema?.oneOf||tool.inputSchema?.anyOf||required.some(key=>!properties.some(([name])=>name===key))||(!properties.length&&tool.inputSchema?.additionalProperties));
     const typed=document.getElementById('msgInput')?.value?.trim()||'';
-    view.body.innerHTML=`<button type="button" class="mc-picker-back">‹ 返回</button><h3>${h(tool?.title||tool?.name||service.name)}</h3><p>${h(tool?.description||'AI 只会从这个项目提供的工具中选择并执行。')}</p><form>${tool?(advanced?'<label class="mc-picker-field"><span>工具参数（JSON）</span><textarea data-all-args rows="5" required>{}</textarea></label>':properties.map(([key,schema],i)=>fieldHTML(key,schema,i,required.includes(key))).join('')):`<label class="mc-picker-field"><span>让这个项目做什么 *</span><textarea name="instruction" rows="3" required placeholder="例如：查询明天的天气，地点是上海">${h(typed)}</textarea></label>`}<p>发送后立即调用。${tool?'会直接执行这个工具，无需模型选择。':'需要聊天模型支持工具调用。'}成功后才生成回复；失败会留在卡片中。</p>${tool?.annotations?.readOnlyHint===false?'<p class="mc-picker-write">这个工具可能修改数据，请确认参数后发送。</p>':''}<button class="mc-picker-send" type="submit">发送并调用</button></form>`;
+    view.body.innerHTML=`<button type="button" class="mc-picker-back">‹ 返回</button><h3>${h(tool?.title||tool?.name||service.name)}</h3><p>${h(tool?.description||'AI 只会从这个连接提供的工具中选择并执行。')}</p><form>${tool?(advanced?'<label class="mc-picker-field"><span>工具参数（JSON）</span><textarea data-all-args rows="5" required>{}</textarea></label>':properties.map(([key,schema],i)=>fieldHTML(key,schema,i,required.includes(key))).join('')):`<label class="mc-picker-field"><span>让这个连接做什么 *</span><textarea name="instruction" rows="3" required placeholder="例如：查询明天的天气，地点是上海">${h(typed)}</textarea></label>`}<p>发送后立即调用。${tool?'会直接执行这个工具，无需模型选择。':'需要工具决策 API 配置。'}结果返回后继续对话，调用进度会留在聊天中。</p>${tool?.annotations?.readOnlyHint===false?'<p class="mc-picker-write">这个工具可能修改数据，请确认参数后发送。</p>':''}<button class="mc-picker-send" type="submit">开始调用</button></form>`;
     view.body.querySelector('.mc-picker-back').onclick=()=>{view.close();openPicker();};
     const form=view.body.querySelector('form');
     form.onsubmit=async event=>{
       event.preventDefault();const button=form.querySelector('[type=submit]');button.disabled=true;
       try{
         authorize(chat,service);
-        const instruction=tool?'':form.elements.instruction.value.trim();if(!tool&&!instruction)throw Error('请填写要执行的任务');
+        const instruction=tool?'':form.elements.instruction.value.trim();if(!tool&&!instruction)throw Error('请填写本次任务');
         const args=tool?readArgs(form,tool):null;
         await sendCard(chat,service,tool,args,instruction);view.close();
         if(typeof showPanel==='function')showPanel('none');
@@ -150,7 +150,7 @@
       retry.disabled=true;
       try{
         if(!root.confirm('重新调用会再次执行工具。若上次远端已经完成修改，可能重复操作。确认重新调用？'))return;
-        const service=runtime.configuredServices().find(s=>s.id===request.serviceId);if(!service||service.url!==request.serviceUrl)throw Error('项目配置已改变，请重新选择');
+        const service=runtime.configuredServices().find(s=>s.id===request.serviceId);if(!service||service.url!==request.serviceUrl)throw Error('连接配置已改变，请重新选择');
         await sendCard(chat,service,request.toolName?{name:request.toolName,title:request.title}:null,request.arguments,request.instruction);view.close();await startReply(chat);
       }catch(error){errorIn(view,error);}finally{retry.disabled=false;}
     };
@@ -165,18 +165,18 @@
       await persist(options.chat);
       options.generation.check();
       const service=runtime.configuredServices().find(s=>s.id===request.serviceId);
-      if(!service)throw Error('卡片对应的项目已被删除，请重新选择');
-      if(service.url!==request.serviceUrl)throw Error('项目地址已更改，请重新发送卡片');
+      if(!service)throw Error('卡片对应的连接已被删除，请重新选择');
+      if(service.url!==request.serviceUrl)throw Error('连接地址已更改，请重新发送卡片');
       authorize(options.chat,service);
       const state=await runtime.connect(service,options.generation.signal);options.generation.check();
       if(request.toolName){
-        const tool=state.tools.find(t=>t.name===request.toolName);if(!tool)throw Error('项目不再提供卡片选定的工具');
+        const tool=state.tools.find(t=>t.name===request.toolName);if(!tool)throw Error('连接不再提供卡片选定的工具');
         const args=request.arguments;if(!args||typeof args!=='object'||Array.isArray(args))throw Error('卡片的工具参数格式不正确');
         const result=await runtime.invoke({s:service,t:tool},args,{chat:options.chat,request,source:'聊天强制调用',signal:options.generation.signal});
         results.push({tool:tool.name,...result,executed:true});
         if(result.isError)throw Error(result.content?.find(c=>c.type==='text')?.text||'工具服务返回失败');
       }else{
-        if(!state.tools?.length)throw Error('这个项目没有提供可调用的工具');
+        if(!state.tools?.length)throw Error('这个连接没有提供可调用的工具');
         await runtime.plan({...options,tools:state.tools.map(t=>({s:service,t})),results,explicit:true,request});
       }
       options.generation.check();
@@ -200,7 +200,7 @@
       try{await options.generation.waitFor(pending);}finally{if(inFlight.get(message.id)===pending)inFlight.delete(message.id);}
       options.generation.check();
       if(request.status!=='success')throw Error(request.error||'MCP 尚未执行成功，已停止角色回复');
-      runtime.appendContext(options.body,options.provider,runtime.guard('用户发送了一张必须执行的 MCP 卡片。该卡片已经真实执行成功，本轮直接使用下列返回结果，不再重复执行。\n项目：'+request.serviceName+'\n用户任务：'+(request.instruction||request.toolName)+'\n真实记录：\n'+request.resultText));
+      runtime.appendContext(options.body,options.provider,runtime.guard('用户发送了一张必须执行的 MCP 卡片。该卡片已经真实执行成功，本轮直接使用下列返回结果，不再重复执行。\n连接：'+request.serviceName+'\n用户任务：'+(request.instruction||request.toolName)+'\n真实记录：\n'+request.resultText));
     }
   }
   // A reload never silently repeats side effects. The user can explicitly retry an interrupted card.
