@@ -3,7 +3,22 @@
 const root=document.createElement('section');root.id='cp-pages';root.hidden=true;document.body.append(root);
 const $=id=>document.getElementById(id),h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={reels:'M3 3h18v18H3Z M3 8h18 M7 3l3 5 M14 3l3 5 M10 11l6 4-6 4Z',tag:'M4 4h16v17H4Z M9 3h6 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M7 19a5 5 0 0 1 10 0',back:'M15 5l-7 7 7 7',menu:'M3 6h18 M3 12h18 M3 18h18',plus:'M12 3v18 M3 12h18',grid:'M3 3h18v18H3z M3 9h18 M9 3v18 M15 3v18 M3 15h18',heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8',comment:'M21 11a9 9 0 0 1-9 9H4l-3 2 2-6a9 9 0 1 1 18-5Z',send:'M22 2 9 15 M22 2l-7 20-6-7-7-6 20-7Z',save:'M5 3h14v19l-7-5-7 5Z',camera:'M3 6h4l2-3h6l2 3h4v15H3Z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',calendar:'M3 5h18v16H3Z M7 2v6 M17 2v6 M3 10h18',mail:'M3 5h18v14H3z M3 5l9 7 9-7',question:'M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 4 M12 18h.01 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',smile:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M8 14c2 3 6 3 8 0 M8 9h.01 M16 9h.01',home:'M3 10l9-8 9 8v11h-6v-7H9v7H3Z',search:'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',dots:'M5 12h.01 M12 12h.01 M19 12h.01',drop:'M12 3c-2 4-6 7-6 11a6 6 0 0 0 12 0c0-4-4-7-6-11Z',check:'M4 12l5 5L20 6',user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 22v-3a9 9 0 0 1 18 0v3'};
-const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]||paths.grid}"/></svg>`;
+// Optical corrections at a shared 24px grid: rounded housings, inset detail and balanced curves.
+Object.assign(paths,{
+ camera:'M7.1 3.3h9.8a3.8 3.8 0 0 1 3.8 3.8v9.8a3.8 3.8 0 0 1-3.8 3.8H7.1a3.8 3.8 0 0 1-3.8-3.8V7.1a3.8 3.8 0 0 1 3.8-3.8Z M16.2 12a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 0 1 8.4 0Z M17.7 6.4a.7.7 0 1 1-1.4 0 .7.7 0 0 1 1.4 0Z',
+ calendar:'M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v11a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V7A2.5 2.5 0 0 1 6 4.5Z M7.5 2.5v4 M16.5 2.5v4 M3.5 9h17 M7.4 12.5h.2 M12 12.5h.2 M16.5 12.5h.2 M7.4 16.5h.2 M12 16.5h.2 M16.5 16.5h.2',
+ mail:'M5.5 4.8h13A2.5 2.5 0 0 1 21 7.3v9.4a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.7V7.3a2.5 2.5 0 0 1 2.5-2.5Z M3.8 6.2l6.7 5.5a2.4 2.4 0 0 0 3 0l6.7-5.5 M3.8 17.8l5.5-5 M20.2 17.8l-5.5-5',
+ reels:'M6.4 3.2h11.2a3.2 3.2 0 0 1 3.2 3.2v11.2a3.2 3.2 0 0 1-3.2 3.2H6.4a3.2 3.2 0 0 1-3.2-3.2V6.4a3.2 3.2 0 0 1 3.2-3.2Z M3.2 8.2h17.6 M7.1 3.2l3.2 5 M14 3.2l3.2 5 M10 11.4v6.3l5.4-3.15L10 11.4Z',
+ tag:'M7.8 3.5h8.4l1.4 2H19a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2h1.4l1.4-2Z M15 11a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M6.8 19a5.3 5.3 0 0 1 10.4 0',
+ heart:'M12 20.5s-8.6-5.4-8.6-11.3a4.8 4.8 0 0 1 8.6-2.9 4.8 4.8 0 0 1 8.6 2.9c0 5.9-8.6 11.3-8.6 11.3Z',
+ comment:'M21 11.4a9 9 0 0 1-9 9 9.3 9.3 0 0 1-4-.9l-4.8 1.1 1.2-4.6A9 9 0 1 1 21 11.4Z',
+ save:'M6.6 3.3h10.8a1 1 0 0 1 1 1v16.4L12 16.5l-6.4 4.2V4.3a1 1 0 0 1 1-1Z',
+ home:'M3.5 10.4 12 3l8.5 7.4v9.3a.8.8 0 0 1-.8.8h-4.8v-6.2a1.2 1.2 0 0 0-1.2-1.2h-3.4a1.2 1.2 0 0 0-1.2 1.2v6.2H4.3a.8.8 0 0 1-.8-.8v-9.3Z',
+ plus:'M7 3.5h10A3.5 3.5 0 0 1 20.5 7v10a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 17V7A3.5 3.5 0 0 1 7 3.5Z M12 7.5v9 M7.5 12h9',
+ question:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M8.9 9.2a3.1 3.1 0 0 1 6.1.5c0 2.3-3 2.4-3 4.7 M12 17.7h.01',
+ smile:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M8.2 14.3a4.4 4.4 0 0 0 7.6 0 M8.4 9.2h.01 M15.6 9.2h.01'
+});
+const svg=k=>`<svg data-icon="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]||paths.grid}"/></svg>`;
 let route='list',args={},stack=[],busy=false,filter='all',month=new Date(),draftImages=[];const C=()=>chatList.find(c=>String(c.id)===String(currentCoupleChatId));
 function data(){const c=C();if(!c)return {};c.coupleData??={};const d=c.coupleData;for(const k of ['moments','album','letters','questions','moods','sharedWishes','anniversaries','futureLetters'])d[k]??=[];d.periodMap??={};d.startDate??=Date.now();return d;}
 const date=v=>v?new Date(v).toLocaleDateString('zh-CN'):'';const day=()=>getFormatDateStr(new Date());const me=()=>C()?.userRemark||'我';const av=who=>who==='me'?(C()?.userAvatar||$('meAvatarImg')?.src||''):C()?.avatar||'';
