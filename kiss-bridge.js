@@ -259,7 +259,12 @@ document.addEventListener('DOMContentLoaded', () => {
         row.dataset.index = content.dataset.index;
         const line = document.createElement('div');
         line.className = 'message-bubble-row';
-        if (content.classList.contains('conversation-text')) {
+        const coupleSource=content.querySelector('.couple-card');
+        if(coupleSource){
+            const card=document.createElement('button');card.type='button';card.className='cp-chat-invite';
+            const accepted=coupleSource.classList.contains('accepted'),rejected=coupleSource.classList.contains('rejected');
+            const title=document.createElement('strong'),detail=document.createElement('span');title.textContent=accepted?'情侣关系已建立':rejected?'情侣邀请未接受':'情侣空间邀请';detail.textContent=accepted?'查看我们的空间':rejected?'查看邀请详情':'查看邀请';card.append(title,detail);card.style.cssText='width:240px;padding:22px;text-align:left;border:1px solid #ddd;border-radius:18px;background:#fff;color:#111;cursor:pointer';title.style.cssText='display:block;font-size:16px;margin-bottom:12px';detail.style.cssText='display:block;font-size:13px;color:#737373';card.onclick=()=>window.MiuCouplePages?.openInvite(currentChatId);line.append(card);
+        } else if (content.classList.contains('conversation-text')) {
             const bubble = document.createElement('div');
             bubble.className = 'message-bubble';
             const copy = cleanClone(content);
