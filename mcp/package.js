@@ -15,5 +15,7 @@
   if(bundle.payload.connections.length>50)throw Error('配置包最多包含 50 个连接');
   return bundle.payload.connections.map(c=>{if(!c||c.transport?.type!=='streamable-http'||!environments.has(c.environment)||!['automatic','manual'].includes(c.reconnect))throw Error('配置包中的连接格式不正确');return {name:title(c.displayName),url:endpoint(c.transport.endpoint),platform:c.environment,autoConnect:c.reconnect==='automatic'};});
  }
- const api={encode,decode,application:APPLICATION,schema:SCHEMA,revision:REVISION};root.MiuMCPPackage=api;if(typeof module!=='undefined')module.exports=api;
+ function identity(connection){return endpoint(connection.url)+"\n"+(environments.has(connection.platform)?connection.platform:"remote");}
+ function unique(existing,incoming){const seen=new Set(existing.map(identity));return incoming.filter(c=>{const key=identity(c);if(seen.has(key))return false;seen.add(key);return true;});}
+ const api={encode,decode,identity,unique,application:APPLICATION,schema:SCHEMA,revision:REVISION};root.MiuMCPPackage=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

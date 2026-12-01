@@ -5,8 +5,7 @@
   let editing=false,sessionRecords={},toolService='all';
   try{const value=JSON.parse(localStorage.getItem(SESSION_KEY)||'{}');if(value&&typeof value==='object'&&!Array.isArray(value))sessionRecords=value;}catch{}
   function saveSessionRecords(){localStorage.setItem(SESSION_KEY,JSON.stringify(sessionRecords));}
-  let services = [], tab = 'services', selected = '', tool = null, busy = false, logs = [], transcript = [], history = [], aiAbort, notice = '';
-  let aiConfig = {url:'', model:'', key:''};
+  let services = [], tab = 'services', selected = '', tool = null, busy = false, transcript = [], history = [], aiAbort, notice = '';
   try {const stored = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(stored)) services = stored.filter(s => s && typeof s.id === 'string' && typeof s.url === 'string' && typeof s.name === 'string').map(s => ({id:s.id, url:s.url, name:s.name, platform:['remote','ios','android','termux'].includes(s.platform)?s.platform:'remote',autoConnect:s.autoConnect!==false}));} catch {}
   try{for(const [id,token] of Object.entries(JSON.parse(localStorage.getItem(TOKEN_KEY)||'{}')))if(typeof token==='string'&&services.some(s=>s.id===id))tokens.set(id,token);}catch{}
   const h = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -51,16 +50,14 @@
   });
   function save() {localStorage.setItem(KEY, JSON.stringify(services));}
   function status(s) {return sessions.get(s.id);}
-  function btn(action, label, data = '', primary = false) {return `<button class="mc-btn ${primary ? 'mc-primary' : ''}" data-action="${action}" ${data} ${busy ? 'disabled' : ''}>${label}</button>`;}
-  function serviceOptions() {return services.map(s => `<option value="${h(s.id)}" ${s.id === selected ? 'selected' : ''}>${h(s.name)}</option>`).join('');}
   function toolsList() {return services.flatMap(s => (status(s)?.tools || []).map(t => ({s, t})));}
   function paint() {window.MiuMCPIcons?.(screen);}
   function render() {
     editing=false;screen.dataset.page=tab;
     try {screen.dataset.theme = typeof db !== 'undefined' ? db.homeScreenMode || 'day' : 'day';} catch {}
     const states = Object.fromEntries(services.map(s => [s.id,{ready:!!status(s)?.client?.ready,tools:status(s)?.tools||[],connecting:!!status(s)?.connecting,error:status(s)?.error||'',paused:s.autoConnect===false}]));
-    body.innerHTML = MiuMCPView.page({tab,services,states,busy,transcript,logs:runtime.logs(),aiConfig,selected,characters:runtime.chars(),preferences:runtime.preferences,notice,toolService});
-    if(window.MiuMCPApi){const slot=body.querySelector('#mc-app-api-settings')||body.querySelector('#mc-app-api-chat');if(slot)window.MiuMCPApi.mount(slot,'mcp',{title:'MCP 副 API',kicker:'TOOLS / MODEL',description:'用于聊天中的工具判断、参数生成与 MCP 试聊。角色回复沿用聊天 API。'});}
+    body.innerHTML = MiuMCPView.page({tab,services,states,busy,transcript,logs:runtime.logs(),selected,characters:runtime.chars(),preferences:runtime.preferences,notice,toolService});
+    if(window.MiuMCPApi){const slot=body.querySelector('#mc-app-api-settings');if(slot)window.MiuMCPApi.mount(slot,'mcp',{title:'MCP 副 API',kicker:'TOOLS / MODEL',description:'用于聊天中的工具判断、参数生成与 MCP 试聊。角色回复沿用聊天 API。'});}
     screen.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===tab)));
     if(tab==='tools')wireToolFilters();
     if(tab==='logs') {
@@ -84,6 +81,7 @@
       try {
         const url = String(data.get('url')).trim(); new MCPClient(url);
         const next = {id:id || crypto.randomUUID(), name:String(data.get('name')).trim(), url, platform:String(data.get('platform')||'remote'),autoConnect:data.has('autoConnect')}; if (!next.name) throw Error('请填写名称');
+        if(MiuMCPPackage.unique(services.filter(connection=>connection.id!==id),[next]).length===0)throw Error('这个环境下已添加相同地址，请编辑已有连接');
         if (id) {await disconnectService(s,false); services = services.map(s => s.id === id ? next : s);} else services.push(next);
         tokens.set(next.id, String(data.get('token')).trim().replace(/^Bearer\s+/i,'')); saveTokens();save(); tab = 'services'; render();reconnectAll(true);
       } catch(e) {error(e);}
@@ -103,12 +101,11 @@
     return runtime.invoke(item,args,{source:tab==='chat'?'工具试聊':'手动工具',signal:aiAbort?.signal});
   }
   function readAiFields() {
-    if (body.querySelector('#mc-ai-url')) aiConfig = {url:body.querySelector('#mc-ai-url').value.trim(), model:body.querySelector('#mc-ai-model').value.trim(), key:body.querySelector('#mc-ai-key').value.trim(),protocol:body.querySelector('#mc-ai-protocol')?.value||'auto'};
     if (body.querySelector('#mc-chat-service')) selected = body.querySelector('#mc-chat-service').value;
   }
   async function send() {
     readAiFields();const input=body.querySelector('#mc-chat-text').value.trim();if(!input)return;
-    const turnConfig=window.MiuMCPApi?window.MiuMCPApi.requestConfig('mcp',window.MiuMCPApi.active('mcp')?undefined:(aiConfig.url?aiConfig:undefined)):aiConfig;
+    const turnConfig=window.MiuMCPApi.requestConfig('mcp');
     if(!turnConfig.url||!turnConfig.model)throw Error('请先选择 API 预设和模型');
     const s=services.find(s=>s.id===selected);if(!s)throw Error('请选择 MCP 服务');
     const state=await runtime.connect(s),config=MiuMCPModel.endpoint(turnConfig);
@@ -145,7 +142,6 @@
       else if (action === 'new' || action === 'edit') form(id);
       else if (action === 'cancel') render();
       else if(action==='copy-origin'){await copyText(location.origin);showToast('网页来源已复制');}
-      else if(action==='copy-code'){await copyText(document.getElementById(button.dataset.code).textContent);if(typeof showToast==='function')showToast('已复制命令');}
       else if(action==='disconnect'){await disconnectService(s);tab='services';render();}
       else if(action==='connect'){s.autoConnect=true;save();await disconnectService(s,false);const {tools}=await connectService(s);tab='services';selected=id;notice=s.name+' 已连接成功 · '+tools.length+' 个工具';if(typeof showToast==='function')showToast('MCP 连接成功');render();}
       else if(action==='remove'&&confirm('删除连接「'+s.name+'」？')){await disconnectService(s);tokens.delete(id);saveTokens();services=services.filter(s=>s.id!==id);save();render();}
@@ -160,17 +156,12 @@
       else if (action === 'export') download();
       else if (action === 'import') {
         const picker=document.createElement('input');picker.type='file';picker.accept='.miu-mcp.json,.json,application/vnd.miu.phone.mcp+json';
-        picker.onchange = async () => {try {const file = picker.files[0]; if (!file) return; if (file.size > 100000) throw Error('配置文件过大'); const obj=JSON.parse(await file.text());const additions=MiuMCPPackage.decode(obj).map(connection=>({...connection,id:crypto.randomUUID()})); services.push(...additions); save(); render();reconnectAll(true);} catch(e) {error(e);}}; picker.click();
+        picker.onchange = async () => {try {const file = picker.files[0]; if (!file) return; if (file.size > 100000) throw Error('配置文件过大'); const obj=JSON.parse(await file.text());const decoded=MiuMCPPackage.decode(obj),additions=MiuMCPPackage.unique(services,decoded).map(connection=>({...connection,id:crypto.randomUUID()})); services.push(...additions); save(); notice='已恢复 '+additions.length+' 个连接，跳过 '+(decoded.length-additions.length)+' 个重复连接';tab='services';render();reconnectAll(true);} catch(e) {error(e);}}; picker.click();
       } else if (action === 'tool') toolView(toolsList()[Number(button.dataset.index)]);
       else if (action === 'run') {
         const field=body.querySelector('#mc-args'),form=body.querySelector('#mc-tool-form');if(!form.reportValidity())return;const args=field?JSON.parse(field.value):MiuMCPRequests.readArgs(form,tool.t);busy=true;aiAbort=new AbortController();button.disabled=true;
         const result=await invoke(tool,args),output=document.createElement('section');output.className='mc-tool-result'+(result.isError?' is-error':'');const head=document.createElement('strong');head.textContent=result.isError?'调用失败':'✓ 调用成功';const summary=document.createElement('p');summary.textContent=(result.content||[]).filter(p=>p.type==='text').map(p=>p.text).join('\n').slice(0,600)||(result.isError?'工具返回失败':'工具已返回结果');const details=document.createElement('details'),label=document.createElement('summary'),raw=document.createElement('pre');label.textContent='查看原始结果';raw.className='mc-code';raw.textContent=JSON.stringify(result,null,2);details.append(label,raw);output.append(head,summary,details);body.querySelector('#mc-result').replaceChildren(output);
-      } else if (action === 'inherit') {
-        const config = typeof db !== 'undefined' ? db.apiSettings : null;
-        if (!config?.url || !config?.model) throw Error('小手机 API 设置还不完整'); 
-        aiConfig = {url:config.url,model:config.model,key:config.key || '',provider:config.provider,protocol:config.provider==='gemini'?'gemini':'auto'}; render(); body.querySelector('details').open = true;
       } else if (action === 'send') {busy = true; await send();}
-      else if (action === 'clear-chat') {transcript = []; history = []; render();}
     } catch(e) {busy = false; if (action === 'connect' || action === 'send') render(); error(e);}
     finally {if (busy) {busy = false; if (action === 'connect' || action === 'send') render();} if(action==='run'){aiAbort=undefined;button.disabled=false;}}
   });
