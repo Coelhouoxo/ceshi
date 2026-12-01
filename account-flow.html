@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>JM · B 版流程预览</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #171717;
+      --quiet: #696969;
+      --line: #e7e7e7;
+      --wash: #f6f6f6;
+      --paper: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      color: var(--ink);
+      background: #f3f3f3;
+      font-synthesis: none;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    h1, h2, p { margin: 0; }
+    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+    .app {
+      width: min(100%, 448px);
+      min-height: min(720px, calc(100svh - 48px));
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #e5e5e5;
+      border-radius: 30px;
+      background: var(--paper);
+      box-shadow: 0 18px 70px #0000000b;
+    }
+    .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 70px; padding: 0 25px; }
+    .topbar .wordmark { grid-column: 2; grid-row: 1; width: 33px; height: 20px; }
+    .icon-button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+    .icon-button:hover { background: var(--wash); }
+    .back { grid-column: 1; grid-row: 1; justify-self: start; margin-left: -9px; }
+    .steps { grid-column: 3; grid-row: 1; justify-self: end; display: flex; gap: 4px; }
+    .steps span { width: 11px; height: 2px; background: #e3e3e3; border-radius: 5px; }
+    .steps .complete { background: #999; }
+    .steps .current { width: 18px; background: var(--ink); }
+    .app[data-view="intro"] .topbar { visibility: hidden; }
+    .main { display: flex; flex: 1; }
+    .screen { display: flex; flex: 1; min-width: 0; flex-direction: column; padding: 22px 34px 35px; }
+    .screen.entering { animation: appear 250ms ease-out both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .intro { padding-top: 0; text-align: center; }
+    .intro-content { display: grid; flex: 1; place-content: center; justify-items: center; gap: 23px; padding: 30px 0 44px; }
+    .drawing { position: relative; display: grid; place-items: center; width: min(100%, 266px); aspect-ratio: 4 / 3; border: 0; padding: 20px; background: transparent; }
+    .drawing::before, .drawing::after { content: ''; position: absolute; width: 16px; height: 16px; border-color: #d9d9d9; border-style: solid; border-width: 0; }
+    .drawing::before { left: 7px; top: 7px; border-top-width: 1px; border-left-width: 1px; }
+    .drawing::after { right: 7px; bottom: 7px; border-bottom-width: 1px; border-right-width: 1px; }
+    .drawing svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .logo-stroke { fill: none; stroke: currentColor; stroke-width: 2.9; stroke-linecap: round; stroke-linejoin: round; }
+    .drawing.is-drawing .logo-stroke { stroke-dasharray: 1; animation: draw 870ms cubic-bezier(.42, 0, .22, 1) both; }
+    .drawing.is-drawing .logo-m { animation-duration: 1000ms; animation-delay: 340ms; }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    .intro h1 { font-size: 16px; font-weight: 530; letter-spacing: .055em; }
+    .heading { margin-bottom: 25px; }
+    .heading h1 { font-size: 24px; line-height: 1.25; font-weight: 620; letter-spacing: -.04em; }
+    .heading p { color: var(--quiet); font-size: 13px; line-height: 1.6; margin-top: 8px; }
+    .form-stack { display: grid; gap: 15px; }
+    label { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weight: 540; }
+    input { min-width: 0; width: 100%; min-height: 48px; padding: 10px 13px; color: var(--ink); background: var(--paper); border: 1px solid #dcdcdc; border-radius: 11px; font-size: 16px; }
+    input::placeholder { color: #767676; opacity: 1; }
+    .button {
+      display: inline-flex; justify-content: center; align-items: center; gap: 9px; min-height: 47px; width: 100%; padding: 10px 14px;
+      border: 1px solid #dedede; border-radius: 11px; background: var(--paper); color: var(--ink); text-align: center; font-size: 14px; font-weight: 570;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .button:hover { background: var(--wash); border-color: #c8c8c8; }
+    .primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .primary:hover { background: #363636; border-color: #363636; }
+    .text-button { min-height: 44px; border: 0; padding: 8px 4px; background: transparent; color: var(--quiet); font-size: 13px; }
+    .text-button:hover { color: var(--ink); }
+    .text-button span { color: var(--ink); font-weight: 600; }
+    .account-action { margin-top: 6px; }
+    .account-switch { align-self: center; margin-top: 8px; }
+    .balance-card { border: 1px solid var(--line); border-radius: 16px; background: var(--wash); padding: 16px 18px 18px; }
+    .balance-caption { display: flex; align-items: center; justify-content: space-between; color: var(--quiet); font-size: 13px; }
+    .balance-caption .icon { color: var(--ink); }
+    .balance-number { display: block; margin-top: 7px; font-size: 34px; letter-spacing: -.055em; font-weight: 520; font-variant-numeric: tabular-nums; }
+    .balance-number .currency { font-size: 22px; margin-right: 2px; }
+    .buy-button { margin-top: 11px; justify-content: space-between; }
+    .redeem { margin-top: 25px; }
+    .redeem label { margin-bottom: 8px; }
+    .code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .code-row .button { min-width: 58px; }
+    .status { font-size: 12px; color: var(--quiet); line-height: 1.5; margin-top: 4px; }
+    .status:empty { margin: 0; }
+    .status[data-error="true"] { color: var(--ink); font-weight: 590; }
+    .wallet-footer { display: grid; gap: 7px; margin-top: auto; padding-top: 25px; text-align: center; }
+    .preview { padding: 2px 16px 16px; color: var(--quiet); text-align: center; font-size: 11px; letter-spacing: .04em; }
+    .app { background: #fcfcfc; }
+    .back { background: #fff; border: 1px solid #e9e9e9; }
+    .button { border-radius: 25px; }
+    .button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .button:disabled { color: #666; background: #ededed; border-color: #ededed; cursor: default; }
+    .balance-card { min-height: 113px; padding: 16px 18px; border: 1px solid #232323; border-radius: 22px; background: linear-gradient(125deg, #161616, #303030); color: #fff; }
+    .balance-caption, .balance-caption .icon { color: #e1e1e1; }
+    .buy-button { justify-content: center; text-decoration: none; font-weight: 500; }
+    .skip-button { margin-top: 13px; font-weight: 500; }
+    .code-row input { border-radius: 25px; }
+    .demo-code { margin-top: 8px; font-size: 12px; color: var(--quiet); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 530px) {
+      :root { background: var(--paper); }
+      body { padding: 0; place-items: stretch; }
+      .app { width: 100%; min-height: 100svh; border: 0; border-radius: 0; box-shadow: none; }
+      .topbar { min-height: 65px; padding: 0 22px; }
+      .screen { padding-right: 25px; padding-left: 25px; padding-bottom: 28px; }
+      .preview { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="jm-mark" viewBox="0 0 204 112">
+      <path d="M19 21H76V67C76 83 65 93 49 93C32 93 21 84 20 71"/>
+      <path d="M102 93V21L142 65L182 21V93"/>
+    </symbol>
+    <symbol id="icon-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7m18 7h-5"/></symbol>
+  </svg>
+  <div class="app" id="app" data-view="intro">
+    <header class="topbar">
+      <button type="button" class="icon-button back" id="back" aria-label="返回上一页"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+      <svg class="wordmark" viewBox="0 0 204 112" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="JM"><use href="#jm-mark"/></svg>
+      <div class="steps" id="steps" role="img" aria-label="第 1 步，共 3 步"><span class="current"></span><span></span><span></span></div>
+    </header>
+
+    <main class="main">
+      <section class="screen intro" id="intro" aria-labelledby="intro-title">
+        <div class="intro-content">
+          <button type="button" class="drawing is-drawing" id="drawing" aria-label="重播 JM 开屏动画">
+            <svg viewBox="0 0 204 112" aria-hidden="true">
+              <path class="logo-stroke" pathLength="1" d="M19 21H76V67C76 83 65 93 49 93C32 93 21 84 20 71"/>
+              <path class="logo-stroke logo-m" pathLength="1" d="M102 93V21L142 65L182 21V93"/>
+            </svg>
+          </button>
+          <h1 id="intro-title">接入 API，开始聊天</h1>
+        </div>
+        <button type="button" class="button primary" id="intro-next">继续</button>
+      </section>
+
+      <section class="screen" id="account" aria-labelledby="account-title" hidden>
+        <div class="heading">
+          <h1 id="account-title" tabindex="-1">创建账号</h1>
+          <p>换设备时，登录同一个账号就能找回钱包。</p>
+        </div>
+        <form class="form-stack" id="account-form" autocomplete="off">
+          <label for="username">账号<input id="username" placeholder="输入账号"  required></label>
+          <label for="password">密码<input type="password" id="password" placeholder="输入密码"  required></label>
+          <button class="button primary account-action" id="account-next">注册并继续</button>
+        </form>
+        <button type="button" class="text-button account-switch" id="account-switch">已有账号？ <span>登录</span></button>
+      </section>
+
+      <section class="screen" id="wallet" aria-labelledby="wallet-title" hidden>
+        <div class="heading"><h1 id="wallet-title" tabindex="-1">钱包</h1></div>
+        <div class="balance-card">
+          <div class="balance-caption">当前余额 <svg class="icon" aria-hidden="true"><use href="#icon-wallet"/></svg></div>
+          <strong class="balance-number"><span class="currency">¥</span><span id="balance">0.00</span></strong>
+        </div>
+        <a class="button buy-button" href="https://wzyp.cn/shop/XO4WPPBY" target="_blank" rel="noopener noreferrer">去购买余额</a>
+        <form class="redeem" id="redeem-form" autocomplete="off">
+          <label for="code">兑换码</label>
+          <div class="code-row">
+            <input id="code" placeholder="粘贴兑换码" spellcheck="false" autocapitalize="characters" aria-describedby="redeem-status">
+            <button type="submit" class="button">兑换</button>
+          </div>
+          <p class="status" id="redeem-status" role="status"></p>
+        </form>
+        <button type="button" class="button skip-button" id="skip-purchase">不需要购买</button>
+        <p class="status">账户服务尚未接入，余额以服务器返回为准。</p><h2>收支明细</h2><div id="ledger"><p class="status">暂无账单。充值、对话及其他扣费明细将在这里显示。</p></div>
+        <div class="wallet-footer">
+          <p class="status" id="preview-end" role="status"></p>
+          <button type="button" class="button primary" id="chat-open" disabled>开始聊天</button>
+        </div>
+      </section>
+    </main>
+    <footer class="preview"></footer>
+  </div>
+
+<script>
+const $=id=>document.getElementById(id);let view='intro',login=false;
+function go(page){for(const p of ['intro','account','wallet'])$(p).hidden=p!==page;view=page;$('app').dataset.view=page;}
+function status(text){$('redeem-status').textContent=text;}
+$('back').innerHTML='返回';$('back').onclick=()=>view==='account'?go('intro'):go('account');
+$('intro-next').onclick=()=>go('account');
+const custom=document.createElement('button');custom.className='button';custom.textContent='使用自己的 API';$('intro').append(custom);custom.onclick=()=>parent.postMessage({type:'jm-custom-api'},location.origin);
+$('skip-purchase').textContent='返回小手机';$('skip-purchase').onclick=()=>parent.postMessage({type:'jm-close'},location.origin);
+$('chat-open').disabled=false;$('chat-open').textContent='进入小手机';$('chat-open').onclick=$('skip-purchase').onclick;
+$('account-switch').onclick=()=>{login=!login;$('account-title').textContent=login?'登录账号':'创建账号';$('account-next').textContent=login?'登录并继续':'注册并继续';$('account-switch').textContent=login?'新用户？注册':'已有账号？登录';};
+$('account-form').onsubmit=async e=>{e.preventDefault();const api=parent.MiuAccountService;if(!api?.authenticate){status('账号服务尚未接入');let p=$('account-status');if(!p){p=document.createElement('p');p.id='account-status';p.className='status';$('account').append(p);}p.textContent='账号服务尚未接入，请先使用自己的 API。';return;}try{await api.authenticate({username:$('username').value,password:$('password').value,mode:login?'login':'register'});$('password').value='';await refresh();go('wallet');}catch(e){alert(e.message);}};
+async function refresh(){const api=parent.MiuAccountService;if(!api?.wallet)return;const data=await api.wallet();$('balance').textContent=Number(data.balance||0).toFixed(2);$('ledger').replaceChildren();for(const row of data.transactions||[]){const p=document.createElement('p');p.textContent=[row.title,row.time,row.amount].join(' · ');$('ledger').append(p);}}
+$('redeem-form').onsubmit=async e=>{e.preventDefault();if(!$('code').value.trim())return status('请输入兑换码');if(!parent.MiuAccountService?.redeem)return status('兑换服务尚未接入');try{await parent.MiuAccountService.redeem($('code').value.trim());$('code').value='';await refresh();status('兑换成功');}catch(e){status(e.message);}};
+window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='jm-wallet'){go('wallet');refresh().catch(e=>status(e.message));}});
+</script></body></html>

@@ -518,3 +518,19 @@ body.has-wallpaper .miu-home {
 
 /* Page-two widget stays intact when app rows move above or below it. */
 .miu-widget-island{display:grid;gap:var(--miu-gap);min-width:0}
+
+/* Keep CJK glyphs within the label line box in iOS Safari. */
+.miu-home .miu-app-name {
+    display: block;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 22px;
+    line-height: 1.5;
+    padding: 2px 2px 3px;
+    -webkit-appearance: none;
+    appearance: none;
+    flex-shrink: 0;
+}
+.miu-home .miu-app-name > span { display: block; line-height: inherit; }
+.miu-app-grid { grid-template-rows: repeat(2, calc(var(--miu-app-size) + 30px)); }
+.miu-app-grid > .miu-app { height: calc(var(--miu-app-size) + 30px); }
