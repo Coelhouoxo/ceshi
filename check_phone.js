@@ -555,7 +555,7 @@
     };
 
     // --- 3. 生成内容 (API) - 修复版：加入世界书读取 ---
-    async function realGeneratePhoneContent(charId,signal) {
+    async function realGeneratePhoneContent(charId,signal,scope) {
         const char = chatList.find(c => c.id === charId);
         if (!char) throw new Error("角色不存在");
 
@@ -601,7 +601,7 @@
         const previousSummary=JSON.stringify(Object.fromEntries(archive.modules.map(key=>[key,previous[key].slice(0,3).map(item=>({name:item.name,title:item.title||item.text||item.label||item.subject,time:item.time||item.date}))]))).slice(0,4500);
         const time=typeof getVirtualTimePrompt==='function'?getVirtualTimePrompt(char):new Date().toLocaleString('zh-CN');
         const music=typeof musicPlaylist!=='undefined'?musicPlaylist.filter(t=>!t.isKeepAlive).slice(0,30).map(t=>t.name+' / '+(t.artist||'')).join('、'):'';
-        const systemPrompt=archive.prompt({name:char.name,persona,world:wbContext,online:onlineMemText,offline:offlineMemText,recent:recentChat,time,previous:previousSummary,music});
+        const systemPrompt=archive.prompt({name:char.name,persona,world:wbContext,online:onlineMemText,offline:offlineMemText,recent:recentChat,time,previous:previousSummary,music,scope});
 
         const response = await fetch(`${endpoint}/chat/completions`, {
             method: 'POST',signal,
@@ -639,7 +639,7 @@
             throw new Error("生成失败：内容被AI模型拦截或为空，请修改提示词后重试。");
         }
 
-        return archive.parse(data.choices[0]?.message?.content,char.checkPhoneData);
+        return archive.parse(data.choices[0]?.message?.content,char.checkPhoneData,scope);
     }
 
     // --- 6. 交互：滑动解锁 (修改版：仅解锁，不刷新) ---
@@ -650,19 +650,20 @@
         document.querySelector('.slider-text').style.opacity=0;
         unlockTimer=setTimeout(()=>{if(token!==session)return;document.getElementById('phoneLockScreen').style.transform='translate3d(0,-100%,0)';if(noticeApp){openPhoneApp(noticeApp);noticeApp=null;}},120);
     }
-    window.refreshPhoneData=async function(){
+    window.refreshPhoneData=async function(scope){
+        if(scope&&!archive.modules.includes(scope)){retroToast('请选择有效的手机功能');return;}
         if(!currentCheckCharId||isGenerating)return;
         const id=currentCheckCharId,token=session,controller=new AbortController();refreshController=controller;isGenerating=true;
-        const status=document.getElementById('cpRefreshStatus');status.replaceChildren();const copy=document.createElement('span');copy.textContent='正在整理新的手机记录…';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取消';cancel.onclick=()=>controller.abort();status.append(copy,cancel);status.hidden=false;
+        const status=document.getElementById('cpRefreshStatus');status.replaceChildren();const copy=document.createElement('span');copy.textContent=scope?'正在重新生成'+archive.moduleLabels[scope]+'…':'正在整理新的手机记录…';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取消';cancel.onclick=()=>controller.abort();status.append(copy,cancel);status.hidden=false;
         setRefreshBusy(true);const timeout=setTimeout(()=>controller.abort('timeout'),180000);
         try{
-            const data=await realGeneratePhoneContent(id,controller.signal);
+            const data=await realGeneratePhoneContent(id,controller.signal,scope);
             if(token!==session||controller.signal.aborted)return;
             const char=chatList.find(c=>c.id===id);if(!char)return;
             const saved={...char,checkPhoneData:data};await db.chats.put(saved);
             char.checkPhoneData=data;window.cp_data_cache[id]=data;
             if(token!==session)return;
-            renderAllTabs(data);updateLockNotice();retroToast('手机记录已更新');
+            renderAllTabs(data);updateLockNotice();if(scope)closeDetailView();retroToast(scope?archive.moduleLabels[scope]+'已更新，其他功能保持不变':'手机记录已更新');
         }catch(e){if(token!==session)return;if(controller.signal.aborted)retroToast(controller.signal.reason==='timeout'?'整理超时，旧记录已保留':'已取消，旧记录已保留');else retroToast('刷新失败：'+e.message);}
         finally{clearTimeout(timeout);if(token===session){isGenerating=false;refreshController=null;setRefreshBusy(false);status.hidden=true;}}
     };
@@ -787,6 +788,13 @@
         try{await db.chats.put({...char,checkPhoneData:data});char.checkPhoneData=data;window.cp_data_cache[char.id]=data;if(token===session){g_phoneData=data;renderExtras();}}
         catch{retroToast('保存失败，闹钟未修改');}
     }
+    function chooseRegeneration(){
+        const page=cpNode('section','cp-edit-sheet');page.append(cpNode('h3','','单独重新生成'),cpNode('p','cp-regenerate-help','只更新选中的功能。手动添加或编辑的记录、已保存的媒体和对话补充会保留。'));
+        const label=cpNode('label','cp-edit-field');label.append(cpNode('span','','选择功能'));const select=cpNode('select');select.setAttribute('aria-label','选择重新生成的功能');
+        for(const key of archive.modules){const option=cpNode('option','',archive.moduleLabels[key]);option.value=key;select.append(option);}label.append(select);page.append(label);
+        const actions=cpNode('div','cp-sheet-actions');actions.append(cpButton('取消',()=>closeDetailView()));const generate=cpButton('重新生成',()=>refreshPhoneData(select.value));generate.dataset.cpRefresh='';generate.disabled=isGenerating;actions.append(generate);page.append(actions);
+        document.getElementById('cpDetailBottom').replaceChildren();detail('单独重新生成',page,'edit');
+    }
     function renderExtras(){
         const data=g_phoneData||archive.normalize({});
         const calls=document.getElementById('cpCallsList');calls.replaceChildren();
@@ -815,6 +823,7 @@
         simpleRecord(settings,'更换壁纸','用于锁屏和手机桌面',()=>document.getElementById('cp-wallpaper-input').click());
         simpleRecord(settings,'恢复默认壁纸','复古水滴壁纸',async()=>{const c=chatList.find(c=>c.id===currentCheckCharId),token=session;if(!c)return;try{await db.chats.put({...c,checkPhoneWallpaper:''});c.checkPhoneWallpaper='';delete window.cp_wallpapers_cache[c.id];if(token===session){document.getElementById('phoneLockScreen').style.backgroundImage='';document.getElementById('phoneScreenBg').style.backgroundImage='';retroToast('已恢复默认壁纸');}}catch{retroToast('壁纸保存失败');}});
         const refresh=simpleRecord(settings,'整理手机记录','结合当前人设与最近聊天更新',()=>refreshPhoneData());refresh.dataset.cpRefresh='';refresh.disabled=isGenerating;
+        const single=simpleRecord(settings,'单独重新生成','选择一个功能，其他内容保持不变',()=>chooseRegeneration());single.dataset.cpRefresh='';single.disabled=isGenerating;
         simpleRecord(settings,'锁定手机','回到滑动解锁画面',()=>cpLockPhone());
         simpleRecord(settings,'离开这部手机',char?.name||'',()=>exitPhoneSystem());
     }

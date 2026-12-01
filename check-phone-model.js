@@ -2,23 +2,27 @@
 (function(root){
  'use strict';
  const modules=['messages','memos','shopping','tiktok','search','calls','alarms','drafts','recentlyPlayed','album','reminders','passes'];
+ const moduleLabels={messages:'微信消息',memos:'备忘录',shopping:'购物',tiktok:'抖音',search:'浏览器',calls:'通话记录',alarms:'闹钟',drafts:'邮件草稿',recentlyPlayed:'最近播放',album:'私人相册',reminders:'提醒事项',passes:'票夹'};
  const text=value=>value==null?'':String(value);
  function normalize(input){const data=input&&typeof input==='object'&&!Array.isArray(input)?input:{};const result=Object.fromEntries(modules.map(key=>[key,Array.isArray(data[key])?data[key].filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[]]));result.phoneThreads=data.phoneThreads&&typeof data.phoneThreads==='object'&&!Array.isArray(data.phoneThreads)?data.phoneThreads:{};result.appState=data.appState&&typeof data.appState==='object'&&!Array.isArray(data.appState)?data.appState:{};return result;}
 
  function escape(value){return text(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function html(value){if(typeof value==='string')return escape(value);if(Array.isArray(value))return value.map(html);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,html(v)]));return value;}
- function parse(content,previous){
+ function parse(content,previous,scope){
+  if(scope&&!modules.includes(scope))throw Error('未知的手机功能');
   const raw=text(content).trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
   const start=raw.indexOf('{'),end=raw.lastIndexOf('}');if(start<0||end<start)throw Error('没有收到完整的手机记录，请重试');
-  const data=JSON.parse(raw.slice(start,end+1));
+  let data=JSON.parse(raw.slice(start,end+1));
+  if(scope){if(!data||!Array.isArray(data[scope])||!data[scope].length||data[scope].some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw Error('没有收到所选功能的有效记录，原内容已保留');data={[scope]:data[scope]};}
   if(!data||Array.isArray(data)||!modules.some(k=>Array.isArray(data[k])))throw Error('手机记录格式不完整，原内容已保留');
   for(const key of modules)if(key in data&&!Array.isArray(data[key]))throw Error('手机记录格式不正确，原内容已保留');
   const before=normalize(previous),next=normalize({...before,...data,phoneThreads:before.phoneThreads,appState:before.appState});
   for(const key of modules){const keep=before[key].filter(r=>r.local||key==='album'&&(r.src||r.videoUrl));for(const item of keep){const same=next[key].findIndex(r=>item.id&&r.id===item.id||key==='album'&&r.title===item.title||key==='messages'&&r.name===item.name);if(same<0)next[key].push(item);else next[key][same]=item;}}
   return next;
  }
- function prompt({name,persona,world,online,offline,recent,time,previous,music}){
-  return `你在续写一个角色的私人手机档案。界面是复古 iOS 6，但内容所处年代、职业、关系和语言只遵循角色世界观，不强行设成2012年。这里只生成故事里的记录，不声称读取任何现实设备。
+ function prompt({name,persona,world,online,offline,recent,time,previous,music,scope}){
+  if(scope&&!modules.includes(scope))throw Error('未知的手机功能');
+  const full=`你在续写一个角色的私人手机档案。界面是复古 iOS 6，但内容所处年代、职业、关系和语言只遵循角色世界观，不强行设成2012年。这里只生成故事里的记录，不声称读取任何现实设备。
 【角色】${name}\n${persona}
 【世界观】${world||'遵循角色现有设定'}
 【角色当前时间】${time}
@@ -57,6 +61,8 @@ passes：2—4条{title,kind,date,place,seat,code,note,used}，角色故事里�
 微信chatHistory中的每条可以有type:"text/voice/image/transfer/call"；默认文字，语音text是转写并附duration秒数，image的text是画面描述；用少量自然的媒体记录，不每个联系人强行凑齐各种类型。
 【输出结构，所有12个模块键都要有；条目内容根据人设重写，示例值不可照搬】
 {"messages":[{"name":"联系人","time":"HH:mm","chatHistory":[{"sender":"other","text":"短消息"},{"sender":"self","text":"简短回复"}]}],"memos":[{"title":"标题","date":"日期时间","text":"正文"}],"shopping":[{"title":"物品","price":"金额"}],"tiktok":[{"creator":"博主","desc":"文案","script":"画面描述","comments":[{"name":"网友","text":"评论"}]}],"search":[{"text":"搜索词或帖子标题","time":"时间","forumBody":"正文","forumReplies":[{"name":"网友","text":"评论"}]}],"calls":[{"name":"联系人","time":"日期时间","type":"incoming","duration":"03:12","note":"事项"}],"alarms":[{"time":"07:30","label":"具体安排","days":"工作日","enabled":true}],"drafts":[{"recipient":"收件人","subject":"主题","text":"没发出的文字","updatedAt":"日期时间"}],"album":[{"kind":"photo","title":"照片标题","scene":"画面描述","date":"日期","album":"相机胶卷"}],"reminders":[{"title":"小事","due":"日期","list":"生活","done":false}],"passes":[{"title":"电影票","date":"日期","place":"影院","seat":"座位","code":"凭证号","used":false}],"recentlyPlayed":[{"title":"曲名","artist":"歌手","playedAt":"日期时间","progress":65,"note":"场景"}]}`;
+  if(!scope)return full;
+  return full.slice(0,full.indexOf('【输出结构'))+`\n\n【本次仅单独重新生成：${moduleLabels[scope]}】\n只输出一个顶层键 "${scope}"，值为该功能新生成的非空记录数组，严格沿用上文该功能字段与数量要求。不要生成其他功能，不要输出所有12个键。其他功能记录仅用于保持人物关系和时间连续；本次不会修改它们。保留角色生活基调，产生新的合理细节，不照抄旧条目。输出格式：{"${scope}":[对应记录对象]}。`;
  }
- const api={modules,normalize,escape,html,parse,prompt,text};if(root)root.PhoneArchive=api;if(typeof module!=='undefined')module.exports=api;
+ const api={modules,moduleLabels,normalize,escape,html,parse,prompt,text};if(root)root.PhoneArchive=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:null);
