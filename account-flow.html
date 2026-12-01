@@ -121,7 +121,16 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
-  </style>
+  /* Insets are supplied by the outer viewport: iframe env() can be zero on iOS. */
+body { padding: 0; display: block; background: #fff; }
+.app { width: 100%; min-height: 100svh; border: 0; border-radius: 0; box-shadow: none; padding: var(--account-top, 32px) max(0px, env(safe-area-inset-right)) var(--account-bottom, 24px) max(0px, env(safe-area-inset-left)); }
+.topbar { flex-shrink: 0; }
+.back { width: auto; min-width: 60px; padding: 0 10px; font-size: 16px; }
+#intro { gap: 16px; }
+#intro > .button { flex-shrink: 0; margin: 0; }
+.screen { min-height: 0; }
+input { font-size: 16px; }
+</style>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -206,5 +215,5 @@ $('account-switch').onclick=()=>{login=!login;$('account-title').textContent=log
 $('account-form').onsubmit=async e=>{e.preventDefault();const api=parent.MiuAccountService;if(!api?.authenticate){status('账号服务尚未接入');let p=$('account-status');if(!p){p=document.createElement('p');p.id='account-status';p.className='status';$('account').append(p);}p.textContent='账号服务尚未接入，请先使用自己的 API。';return;}try{await api.authenticate({username:$('username').value,password:$('password').value,mode:login?'login':'register'});$('password').value='';await refresh();go('wallet');}catch(e){alert(e.message);}};
 async function refresh(){const api=parent.MiuAccountService;if(!api?.wallet)return;const data=await api.wallet();$('balance').textContent=Number(data.balance||0).toFixed(2);$('ledger').replaceChildren();for(const row of data.transactions||[]){const p=document.createElement('p');p.textContent=[row.title,row.time,row.amount].join(' · ');$('ledger').append(p);}}
 $('redeem-form').onsubmit=async e=>{e.preventDefault();if(!$('code').value.trim())return status('请输入兑换码');if(!parent.MiuAccountService?.redeem)return status('兑换服务尚未接入');try{await parent.MiuAccountService.redeem($('code').value.trim());$('code').value='';await refresh();status('兑换成功');}catch(e){status(e.message);}};
-window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='jm-wallet'){go('wallet');refresh().catch(e=>status(e.message));}});
+window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='jm-insets'){document.documentElement.style.setProperty('--account-top',e.data.top+'px');document.documentElement.style.setProperty('--account-bottom',e.data.bottom+'px');}if(e.data?.type==='jm-wallet'){go('wallet');refresh().catch(e=>status(e.message));}});
 </script></body></html>
