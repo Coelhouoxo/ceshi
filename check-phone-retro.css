@@ -437,3 +437,4 @@
 #phone-system-overlay .cp-regenerate-help{font-size:13px;line-height:1.7;color:#65778e;margin:8px 0 17px}
 
 #phone-system-overlay .cp-regenerate-choices{border:1px solid #a8b5c6;border-radius:8px;overflow:hidden;background:white}#phone-system-overlay .cp-regenerate-choice{display:flex;align-items:center;justify-content:space-between;min-height:43px;padding:8px 12px;border-bottom:1px solid #d9e0e9;color:#324d6c}#phone-system-overlay .cp-regenerate-choice:last-child{border:0}#phone-system-overlay .cp-regenerate-choice input{width:21px;height:21px;accent-color:#55789d}
+#phone-system-overlay .cp-carrier-home{appearance:none;border:0;background:none;color:inherit;font:inherit;font-weight:700;line-height:1;padding:0;min-height:24px;text-shadow:inherit;cursor:pointer;touch-action:manipulation}#phone-system-overlay .cp-carrier-home:focus-visible{outline:1px solid white;outline-offset:3px}
