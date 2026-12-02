@@ -11,7 +11,7 @@
     <div id="cp-selector-overlay"><div class="cp-blue-glass"><div class="cp-blue-header">选择要检查的设备</div><div class="couple-scroll-area" id="phone-char-list"></div><button type="button" class="cp-selector-cancel" onclick="closeCheckPhoneSelector()">取消</button></div></div>
     <div id="phone-system-overlay" onclick="handleOverlayClick(event)"><div class="phone-bezel" onclick="event.stopPropagation()">
       <div class="phone-screen-layer" id="phoneScreenBg"></div>
-      <div class="cp-status-bar"><button type="button" class="cp-carrier-home" onclick="cpReturnPhoneHome()" aria-label="中国移动，返回手机主屏">▂▄▆ 中国移动 ◉</button><time id="cpStatusTime">09:41</time><span>100% ▰</span></div>
+      <div class="cp-status-bar"><button type="button" class="cp-carrier-home" onclick="cpReturnPhoneHome()" aria-label="中国移动，返回小手机桌面">▂▄▆ 中国移动 ◉</button><time id="cpStatusTime">09:41</time><span>100% ▰</span></div>
       <section id="cpHomeScreen" class="cp-springboard" aria-label="角色手机桌面">
         <header class="cp-home-header"><span id="cpDeviceName">手机</span></header>
         <div id="cpHomeApps" class="cp-home-apps"></div>
@@ -761,7 +761,7 @@
         const notice=document.getElementById('cpLockNotice'),record=g_phoneData?.messages?.[0];notice.hidden=!record;
         if(record){const history=Array.isArray(record.chatHistory)?record.chatHistory:[];const last=history[history.length-1];document.getElementById('cpLockNoticeText').textContent=archive.text(record.name)+'：'+archive.text(last?.text||record.incoming||record.msg||'查看最近对话').slice(0,64);}
     }
-    window.cpReturnPhoneHome=function(){if(isLocked)return;showHome();};
+    window.cpReturnPhoneHome=function(){exitPhoneSystem();closeCheckPhoneSelector();if(typeof closeApp==='function')closeApp();};
     function showHome(){suite?.stop();document.getElementById('cpDetailBottom').replaceChildren();currentPhoneTab='home';document.getElementById('appMainContainer').hidden=true;document.getElementById('cpHomeScreen').hidden=false;const view=document.getElementById('cpDetailView');view.classList.remove('active');isDetailOpen=false;detailPageToken++;document.getElementById('cpDetailContent').replaceChildren();}
     function openPhoneApp(key){
         if(!labels[key])return;
