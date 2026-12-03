@@ -26,7 +26,7 @@ const posts=['main','reflection','mutter'].map(key=>{
  return p;
 });
 const overlay=new El(),panel=new El(),close=new El(),avatar=new El();avatar.nextElementSibling=new El();
-const single=['.hv-panel','.hv-close','.hv-scroll','[data-hv-follow]','[data-hv-options]','[data-hv-menu]','[data-hv-reposts]','[data-hv-reposts-empty]','[data-hv-message]','[data-hv-copy-profile]','[data-hv-copy-label]','.hv-toast','[data-hv-reply-preview]','.hv-tabs','.hv-profile','[data-hv-history-view]','[data-hv-history-list]','[data-hv-history-detail]','[data-hv-history]'];
+const single=['.hv-panel','.hv-close','.hv-scroll','[data-hv-follow]','[data-hv-options]','[data-hv-menu]','[data-hv-reposts]','[data-hv-reposts-empty]','[data-hv-message]','[data-hv-copy-profile]','[data-hv-copy-label]','.hv-toast','[data-hv-reply-preview]','.hv-tabs','.hv-profile','[data-hv-history-view]','[data-hv-history-list]','[data-hv-history-detail]','[data-hv-history]','.hv-history-heading','[data-hv-history-count]','.hv-profile > .hv-portrait'];
 single.forEach(s=>{overlay.map[s]=new El();});overlay.map['.hv-panel']=panel;overlay.map['.hv-close']=close;overlay.map['[data-hv-post="reflection"]']=posts[1];
 const names=[new El(),new El()],handles=[new El()];
 overlay.querySelectorAll=s=>({'[data-hv-tab]':tabs,'[role="tabpanel"]':views,'[data-hv-post]':posts,'[data-hv-name]':names,'[data-hv-handle]':handles,'.hv-portrait img':[avatar]}[s]||[]);
@@ -47,8 +47,8 @@ window.closeHeartVoice();assert.equal(open,false);assert.equal(document.activeEl
 window.openHeartVoice();assert.equal(views[0].hidden,false);assert.equal(posts[0].map['[data-hv-action="like"]'].attrs['aria-pressed'],'true');
 window.closeHeartVoice();window.HeartVoiceStore.record(chat,{...chat.currentHeartVoice,mbti:'ENTJ',content:'新生成的另一段心声'});window.openHeartVoice();assert.equal(posts[0].map['[data-hv-action="like"]'].attrs['aria-pressed'],'false');assert.equal(overlay.map['[data-hv-follow]'].attrs['aria-pressed'],'true');
 assert.equal(ids.hvTags.textContent,'INFP');
-overlay.map['[data-hv-history]'].onclick();assert.equal(overlay.map['.hv-profile'].hidden,true);assert.equal(overlay.map['[data-hv-history-list]'].children.length,2);
-overlay.map['[data-hv-history-list]'].children[0].onclick();assert.equal(overlay.map['[data-hv-history-detail]'].hidden,false);assert.ok(overlay.map['[data-hv-history-detail]'].children.some(el=>el.textContent==='新生成的另一段心声'));
+overlay.map['[data-hv-history]'].onclick();assert.equal(overlay.map['.hv-profile'].hidden,true);assert.equal(overlay.map['[data-hv-history-list]'].children.filter(el=>el.className==='hv-history-entry').length,2);
+overlay.map['[data-hv-history-list]'].children.find(el=>el.className==='hv-history-entry').onclick();assert.equal(overlay.map['[data-hv-history-detail]'].hidden,false);const descendants=el=>[el,...el.children.flatMap(descendants)];assert.ok(descendants(overlay.map['[data-hv-history-detail]']).some(el=>el.textContent==='新生成的另一段心声'));
 close.onclick();assert.equal(overlay.map['[data-hv-history-detail]'].hidden,true);close.onclick();assert.equal(overlay.map['.hv-profile'].hidden,false);assert.equal(chat.currentHeartVoice.content,'新生成的另一段心声');
 const source=readFileSync('heart-voice.js','utf8');assert.ok(!source.includes('document.body.classList'));assert.ok(!source.includes('originalOpen()'));
 const bridge=readFileSync('kiss-bridge.js','utf8');assert.match(bridge,/\.contact-avatar,\.contact \.name\{pointer-events:auto\}/);

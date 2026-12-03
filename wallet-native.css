@@ -1,9 +1,1225 @@
-#native-wallet[hidden],#miu-payment[hidden]{display:none!important}
-#native-wallet{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;background:#f4f5f7;color:#20232c;padding-top:env(safe-area-inset-top);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC',sans-serif;isolation:isolate;background-size:cover;background-position:center}
-#native-wallet *,#miu-payment *{box-sizing:border-box}#native-wallet :is(h1,h2,h3,p){margin:0}#native-wallet button,#miu-payment button{font:inherit;color:inherit;appearance:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#native-wallet button{background:none;padding:0}#native-wallet button:disabled,#miu-payment button:disabled{opacity:.45;cursor:default}#native-wallet button:focus-visible,#miu-payment button:focus-visible{outline:2px solid #7264bc;outline-offset:3px}#native-wallet svg,#miu-payment svg{display:block;width:22px;height:22px;flex:none}#native-wallet>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;min-height:68px;flex:none}#native-wallet header h1{font-size:17px;font-weight:650}#native-wallet .nw-icon-button{display:grid;place-items:center;width:40px;height:40px;border:1px solid #e2e3e8;border-radius:50%;background:#ffffff91}.nw-wordmark{font-weight:750;font-size:20px;letter-spacing:-1px}.nw-wordmark span{font-weight:400;font-size:15px;letter-spacing:-.5px;margin-left:1px}#native-wallet main{width:100%;max-width:620px;align-self:center;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px 20px 30px;scrollbar-width:none}#native-wallet main::-webkit-scrollbar{display:none}.nw-total{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 24px}.nw-total>div>span{display:block;font-size:10px;letter-spacing:2px;color:#9a9aa9;margin-bottom:19px}.nw-total p{font-size:14px;color:#777986}.nw-total strong{display:block;font-size:clamp(30px,8vw,42px);letter-spacing:-1.6px;font-weight:650;line-height:1.5;font-variant-numeric:tabular-nums}.nw-total-mark{width:52px;height:52px;display:grid;place-items:center;border:1px solid #dddde7;border-radius:20px;background:linear-gradient(145deg,#fff,#e6e2f0);color:#888098}.nw-total-mark svg{width:27px!important;height:27px!important}.nw-section{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0 14px}#native-wallet h2{font-size:17px;font-weight:650}.nw-section h2 small{font-weight:400;font-size:12px;display:inline-block;margin-left:4px;color:#8a8d99}.nw-section>button{display:flex;align-items:center;gap:4px;font-size:12px!important;color:#777887!important;min-height:36px}.nw-section>button svg{width:15px!important;height:15px!important}.nw-cards{display:flex;overflow:auto;scroll-snap-type:x mandatory;gap:14px;scrollbar-width:none;margin:0 -20px;padding:0 20px 12px}.nw-cards>button{flex:0 0 93%;max-width:420px;scroll-snap-align:center;text-align:left}.nw-bank{position:relative;aspect-ratio:1.68;min-height:170px;border-radius:22px;padding:22px;color:#fff;background:repeating-linear-gradient(130deg,#ffffff03 0 1px,transparent 1px 4px),linear-gradient(125deg,#22242b,#41434f 60%,#24252b);overflow:hidden;box-shadow:0 8px 18px #23213219;isolation:isolate}.nw-bank[data-tone=silver]{color:#373941;background:repeating-linear-gradient(0deg,#fff2 0 1px,transparent 1px 3px),linear-gradient(120deg,#b7bec8,#eef0f4 48%,#bfc3d0)}.nw-bank[data-tone=lavender]{color:#3e354b;background:linear-gradient(120deg,#c0b4d5,#ece4f5 55%,#d6c4e2)}.nw-bank[data-tone=blue]{background:linear-gradient(130deg,#152c4a,#426483 60%,#1d3b5f)}.nw-bank[data-tone=rose]{color:#66434e;background:linear-gradient(125deg,#dcb5bf,#f6e0e3 55%,#d5a9ba)}.nw-bank[data-tone=green]{background:linear-gradient(125deg,#1e3c37,#63887b 60%,#2c5248)}.nw-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:1}.nw-card-top strong{font-size:15px;font-weight:550;letter-spacing:1.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nw-card-top>span{font-size:8px;letter-spacing:2px;opacity:.6}.nw-card-orbit{position:absolute;right:-45px;top:-47px;width:220px;height:280px;border:1px solid #ffffff30;border-radius:48%;transform:rotate(35deg);box-shadow:0 0 0 20px #ffffff04,0 0 0 42px #ffffff04,0 0 0 65px #ffffff04;z-index:-1}.nw-chip{position:absolute;right:24px;top:77px;width:29px;height:23px;border:1px solid #b5ad8d;border-radius:5px;background:linear-gradient(125deg,#bbb499,#efe7c9,#c3b999);opacity:.9}.nw-chip:before{content:'';position:absolute;inset:0 9px;border-inline:1px solid #8c866c80}.nw-chip:after{content:'';position:absolute;inset:10px 0 auto;border-top:1px solid #8c866c80}.nw-card-funds{margin-top:25px}.nw-card-funds small{display:block;font-size:8px;letter-spacing:1.7px;opacity:.6;margin-bottom:2px}.nw-card-funds>b{font-size:27px;font-weight:500;letter-spacing:-.7px}.nw-bank footer{display:flex;justify-content:space-between;align-items:center;margin-top:15px}.nw-bank footer>span{font-size:12px;letter-spacing:2.5px;opacity:.8}.nw-bank footer>b{font-size:24px;letter-spacing:-1.3px;line-height:1;font-weight:700}.nw-bank footer>b>span{font-size:15px;font-weight:400;letter-spacing:-.8px;margin-left:2px}.nw-quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px -2px 24px}.nw-quick-actions>button{display:flex;align-items:center;flex-direction:column;gap:9px;font-size:12px!important;color:#666978!important}.nw-quick-actions>button>span{display:grid;place-items:center;width:48px;height:48px;border:1px solid #e4e5eb;border-radius:17px;background:#fff}.nw-quick-actions svg{width:21px!important;height:21px!important}.nw-monthly{display:grid;grid-template-columns:1fr 1fr 70px;align-items:center;gap:12px;padding:18px;background:#fff;border:1px solid #e8e9ef;border-radius:19px;margin-bottom:25px}.nw-monthly>div>span{font-size:11px;color:#91909e}.nw-monthly strong{display:block;font-size:16px;letter-spacing:-.3px;margin-top:5px;font-weight:600}.income{color:#518475!important}.nw-chart{height:45px;display:flex;align-items:flex-end;gap:3px}.nw-chart i{flex:1;border-radius:2px;background:#e5e1ee}.nw-chart i.current{background:#b9aacd}.nw-list{background:#fff;border:1px solid #e8e9ef;border-radius:18px;padding:0 14px;overflow:hidden}.nw-transaction{display:flex!important;align-items:center;gap:11px;min-height:81px;width:100%;padding:15px 0!important;text-align:left;border-bottom:1px solid #f0f0f4!important}.nw-transaction:last-child{border-bottom:0!important}.nw-transaction>i{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:#f3f1f7;color:#84758e;flex:none;font-style:normal}.nw-transaction>i.income{background:#edf5f0}.nw-transaction>span{min-width:0;flex:1}.nw-transaction strong{display:block;font-size:13px;font-weight:550;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}.nw-transaction small{display:block;font-size:10px;margin-top:5px;color:#a1a0ab}.nw-transaction>b{font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.nw-row-chevron{width:12px!important;height:12px!important;color:#b1aeb9}.nw-gift-banner{display:flex;align-items:center;gap:12px;margin-top:18px;padding:17px;border:1px solid #e4dfec;background:linear-gradient(110deg,#efebf5,#faf9fc);border-radius:18px;color:#8d7e9b}.nw-gift-banner>div{flex:1}.nw-gift-banner b{font-size:13px;color:#62546e;font-weight:550}.nw-gift-banner p{font-size:11px;color:#94889f;margin-top:4px!important}.nw-gift-banner .nw-icon-button{width:28px!important;height:28px!important;background:transparent!important;border:0!important}#native-wallet .nw-footnote{text-align:center;font-size:10px;color:#a2a0ac;letter-spacing:.7px;padding:26px 10px 6px;line-height:1.8}#native-wallet>nav{display:flex;align-items:center;justify-content:space-around;gap:12px;flex:none;border-top:1px solid #e6e7ee;background:#ffffffed;padding:10px 12px max(12px,env(safe-area-inset-bottom))}#native-wallet>nav button{display:grid;justify-items:center;gap:4px;min-width:65px;min-height:44px;color:#a3a1ae;font-size:10px}#native-wallet>nav button[aria-current=page]{color:#696078}#native-wallet>nav button[aria-current=page] svg{fill:#a89bb61c}.nw-group{background:#fff;padding:0 17px;border:1px solid #e6e7ed;border-radius:18px;margin:20px 0}.nw-group>p{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:17px 0;border-bottom:1px solid #f0f0f4}.nw-group>p:last-child{border-bottom:0}.nw-group span{font-size:13px;color:#9993a2;flex:none}.nw-group b{font-size:13px;font-weight:500;text-align:right}.nw-group .nw-wrap{font-size:10px;overflow-wrap:anywhere}.nw-group label{display:flex!important;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;color:#9993a2}.nw-group input{width:70%;font-size:14px!important}.nw-card-caption{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;color:#96909d;margin-top:16px}.nw-card-caption svg{width:13px!important;height:13px!important}.nw-card-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}.nw-card-actions>button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff!important;border:1px solid #dedce5!important;border-radius:12px;font-size:12px!important;padding:12px!important;white-space:nowrap}.nw-card-actions svg{width:16px!important;height:16px!important}.nw-inline-button{color:#8d769d!important;font-size:12px!important}.nw-primary,#native-wallet form>button{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:12px 20px!important;background:#2d2935!important;color:#fff!important;border-radius:14px;font-size:14px!important;font-weight:550!important}.nw-danger{display:block!important;width:100%;padding:22px!important;color:#b7838b!important;font-size:12px!important}#native-wallet form{display:grid;gap:22px;background:#fff;border:1px solid #e7e6ed;border-radius:18px;padding:22px;margin-top:22px}#native-wallet label{display:grid;gap:9px;font-size:12px;color:#797381}#native-wallet input,#native-wallet select{appearance:none;width:100%;border:1px solid #e5e1eb;border-radius:11px;padding:13px 12px;font:inherit;font-size:16px;min-width:0;background:#fcfbfe;color:#41394c}#native-wallet select{padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,#8c8497 50%),linear-gradient(135deg,#8c8497 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}.nw-intro{padding:25px 3px 12px}.nw-intro>span{font-size:10px;letter-spacing:2px;color:#a194aa}.nw-intro h2{font-size:22px!important;line-height:1.6;margin-top:12px!important}.nw-intro p{font-size:12px;color:#9a91a2;margin-top:10px!important;line-height:1.9}.nw-settings-hero{text-align:center;padding:25px 10px}.nw-settings-hero>svg{width:44px!important;height:44px!important;margin:0 auto 20px;padding:10px;background:#ebe7f1;color:#877794;border-radius:15px}.nw-settings-hero p{font-size:12px;color:#9a91a2;line-height:1.8;margin-top:10px!important}.nw-setting{display:flex!important;align-items:center;gap:13px;min-height:64px;padding:15px 0!important;border-bottom:1px solid #eeedf2!important;text-align:left;width:100%}.nw-setting:last-child{border-bottom:0!important}.nw-setting>i{font-style:normal;color:#9784a2}.nw-setting>span{flex:1;font-size:13px}.nw-setting>span b{font-weight:550}.nw-setting small{display:block;font-size:11px;color:#aaa1b0;margin-top:3px}.nw-setting>svg{width:14px!important;height:14px!important;color:#b7b0be}.nw-setting>b{font-size:13px;font-weight:500}.nw-receipt{text-align:center;padding:27px 0 16px}.nw-receipt>i{width:62px;height:62px;display:grid;place-items:center;background:#eae5f0;color:#8e7c9e;border-radius:22px;margin:0 auto 20px}.nw-receipt h2{font-size:16px!important;margin:10px 0 14px!important}.nw-receipt>strong{display:block;font-size:36px;font-weight:600;letter-spacing:-1px}.nw-receipt>p{display:flex;align-items:center;justify-content:center;gap:4px;color:#8f9c91;font-size:12px;margin-top:8px!important}.nw-receipt>p svg{width:13px!important;height:13px!important}.nw-search{display:flex;align-items:center;gap:9px;padding:0 12px;background:#fff;border:1px solid #e5e2eb;border-radius:14px}.nw-search svg{color:#a29aa9;width:18px!important;height:18px!important}.nw-search input{border:0!important;background:transparent!important;padding-left:0!important;font-size:14px!important;outline:0}.nw-filters{display:flex;gap:8px;margin:17px 0}.nw-filters button{border:1px solid #e3deeb!important;border-radius:22px;padding:7px 17px!important;font-size:12px!important;color:#96889f!important}.nw-filters [aria-pressed=true]{background:#82728f!important;border-color:#82728f!important;color:#fff!important}.nw-empty{text-align:center;padding:34px 15px;color:#b0a5b7;font-size:12px;line-height:1.9}.nw-empty svg{margin:0 auto 15px;width:28px!important;height:28px!important}.nw-empty strong{font-size:14px;display:block;color:#91829c;font-weight:500}.nw-empty p{margin-top:5px!important}.nw-status{color:#b06b7a;font-size:13px;padding:14px 3px}html.miu-pay-open,html.miu-pay-open body{overflow:hidden}
+#native-wallet[hidden],
+#miu-payment[hidden] {
+  display: none !important;
+}
+#native-wallet {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  flex-direction: column;
+  background: #f4f5f7;
+  color: #20232c;
+  padding-top: env(safe-area-inset-top);
+  font:
+    16px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    "PingFang SC",
+    sans-serif;
+  isolation: isolate;
+  background-size: cover;
+  background-position: center;
+}
+#native-wallet *,
+#miu-payment * {
+  box-sizing: border-box;
+}
+#native-wallet :is(h1, h2, h3, p) {
+  margin: 0;
+}
+#native-wallet button,
+#miu-payment button {
+  font: inherit;
+  color: inherit;
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#native-wallet button {
+  background: none;
+  padding: 0;
+}
+#native-wallet button:disabled,
+#miu-payment button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#native-wallet button:focus-visible,
+#miu-payment button:focus-visible {
+  outline: 2px solid #7264bc;
+  outline-offset: 3px;
+}
+#native-wallet svg,
+#miu-payment svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+#native-wallet > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  min-height: 68px;
+  flex: none;
+}
+#native-wallet header h1 {
+  font-size: 17px;
+  font-weight: 650;
+}
+#native-wallet .nw-icon-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #e2e3e8;
+  border-radius: 50%;
+  background: #ffffff91;
+}
+.nw-wordmark {
+  font-weight: 750;
+  font-size: 20px;
+  letter-spacing: -1px;
+}
+.nw-wordmark span {
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: -0.5px;
+  margin-left: 1px;
+}
+#native-wallet main {
+  width: 100%;
+  max-width: 620px;
+  align-self: center;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px 20px 30px;
+  scrollbar-width: none;
+}
+#native-wallet main::-webkit-scrollbar {
+  display: none;
+}
+.nw-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 2px 24px;
+}
+.nw-total > div > span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9a9aa9;
+  margin-bottom: 19px;
+}
+.nw-total p {
+  font-size: 14px;
+  color: #777986;
+}
+.nw-total strong {
+  display: block;
+  font-size: clamp(30px, 8vw, 42px);
+  letter-spacing: -1.6px;
+  font-weight: 650;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.nw-total-mark {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dddde7;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fff, #e6e2f0);
+  color: #888098;
+}
+.nw-total-mark svg {
+  width: 27px !important;
+  height: 27px !important;
+}
+.nw-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 9px 0 14px;
+}
+#native-wallet h2 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.nw-section h2 small {
+  font-weight: 400;
+  font-size: 12px;
+  display: inline-block;
+  margin-left: 4px;
+  color: #8a8d99;
+}
+.nw-section > button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px !important;
+  color: #777887 !important;
+  min-height: 36px;
+}
+.nw-section > button svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+.nw-cards {
+  display: flex;
+  overflow: auto;
+  scroll-snap-type: x mandatory;
+  gap: 14px;
+  scrollbar-width: none;
+  margin: 0 -20px;
+  padding: 0 20px 12px;
+}
+.nw-cards > button {
+  flex: 0 0 93%;
+  max-width: 420px;
+  scroll-snap-align: center;
+  text-align: left;
+}
+.nw-bank {
+  position: relative;
+  aspect-ratio: 1.68;
+  min-height: 170px;
+  border-radius: 22px;
+  padding: 22px;
+  color: #fff;
+  background:
+    repeating-linear-gradient(130deg, #ffffff03 0 1px, transparent 1px 4px),
+    linear-gradient(125deg, #22242b, #41434f 60%, #24252b);
+  overflow: hidden;
+  box-shadow: 0 8px 18px #23213219;
+  isolation: isolate;
+}
+.nw-bank[data-tone="silver"] {
+  color: #373941;
+  background:
+    repeating-linear-gradient(0deg, #fff2 0 1px, transparent 1px 3px),
+    linear-gradient(120deg, #b7bec8, #eef0f4 48%, #bfc3d0);
+}
+.nw-bank[data-tone="lavender"] {
+  color: #3e354b;
+  background: linear-gradient(120deg, #c0b4d5, #ece4f5 55%, #d6c4e2);
+}
+.nw-bank[data-tone="blue"] {
+  background: linear-gradient(130deg, #152c4a, #426483 60%, #1d3b5f);
+}
+.nw-bank[data-tone="rose"] {
+  color: #66434e;
+  background: linear-gradient(125deg, #dcb5bf, #f6e0e3 55%, #d5a9ba);
+}
+.nw-bank[data-tone="green"] {
+  background: linear-gradient(125deg, #1e3c37, #63887b 60%, #2c5248);
+}
+.nw-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+.nw-card-top strong {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: 1.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nw-card-top > span {
+  font-size: 8px;
+  letter-spacing: 2px;
+  opacity: 0.6;
+}
+.nw-card-orbit {
+  position: absolute;
+  right: -45px;
+  top: -47px;
+  width: 220px;
+  height: 280px;
+  border: 1px solid #ffffff30;
+  border-radius: 48%;
+  transform: rotate(35deg);
+  box-shadow:
+    0 0 0 20px #ffffff04,
+    0 0 0 42px #ffffff04,
+    0 0 0 65px #ffffff04;
+  z-index: -1;
+}
+.nw-chip {
+  position: absolute;
+  right: 24px;
+  top: 77px;
+  width: 29px;
+  height: 23px;
+  border: 1px solid #b5ad8d;
+  border-radius: 5px;
+  background: linear-gradient(125deg, #bbb499, #efe7c9, #c3b999);
+  opacity: 0.9;
+}
+.nw-chip:before {
+  content: "";
+  position: absolute;
+  inset: 0 9px;
+  border-inline: 1px solid #8c866c80;
+}
+.nw-chip:after {
+  content: "";
+  position: absolute;
+  inset: 10px 0 auto;
+  border-top: 1px solid #8c866c80;
+}
+.nw-card-funds {
+  margin-top: 25px;
+}
+.nw-card-funds small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 1.7px;
+  opacity: 0.6;
+  margin-bottom: 2px;
+}
+.nw-card-funds > b {
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: -0.7px;
+}
+.nw-bank footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+}
+.nw-bank footer > span {
+  font-size: 12px;
+  letter-spacing: 2.5px;
+  opacity: 0.8;
+}
+.nw-bank footer > b {
+  font-size: 24px;
+  letter-spacing: -1.3px;
+  line-height: 1;
+  font-weight: 700;
+}
+.nw-bank footer > b > span {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: -0.8px;
+  margin-left: 2px;
+}
+.nw-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 18px -2px 24px;
+}
+.nw-quick-actions > button {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12px !important;
+  color: #666978 !important;
+}
+.nw-quick-actions > button > span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #e4e5eb;
+  border-radius: 17px;
+  background: #fff;
+}
+.nw-quick-actions svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+.nw-monthly {
+  display: grid;
+  grid-template-columns: 1fr 1fr 70px;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e8e9ef;
+  border-radius: 19px;
+  margin-bottom: 25px;
+}
+.nw-monthly > div > span {
+  font-size: 11px;
+  color: #91909e;
+}
+.nw-monthly strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  margin-top: 5px;
+  font-weight: 600;
+}
+.income {
+  color: #518475 !important;
+}
+.nw-chart {
+  height: 45px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+.nw-chart i {
+  flex: 1;
+  border-radius: 2px;
+  background: #e5e1ee;
+}
+.nw-chart i.current {
+  background: #b9aacd;
+}
+.nw-list {
+  background: #fff;
+  border: 1px solid #e8e9ef;
+  border-radius: 18px;
+  padding: 0 14px;
+  overflow: hidden;
+}
+.nw-transaction {
+  display: flex !important;
+  align-items: center;
+  gap: 11px;
+  min-height: 81px;
+  width: 100%;
+  padding: 15px 0 !important;
+  text-align: left;
+  border-bottom: 1px solid #f0f0f4 !important;
+}
+.nw-transaction:last-child {
+  border-bottom: 0 !important;
+}
+.nw-transaction > i {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
+  background: #f3f1f7;
+  color: #84758e;
+  flex: none;
+  font-style: normal;
+}
+.nw-transaction > i.income {
+  background: #edf5f0;
+}
+.nw-transaction > span {
+  min-width: 0;
+  flex: 1;
+}
+.nw-transaction strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.nw-transaction small {
+  display: block;
+  font-size: 10px;
+  margin-top: 5px;
+  color: #a1a0ab;
+}
+.nw-transaction > b {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.nw-row-chevron {
+  width: 12px !important;
+  height: 12px !important;
+  color: #b1aeb9;
+}
+.nw-gift-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 17px;
+  border: 1px solid #e4dfec;
+  background: linear-gradient(110deg, #efebf5, #faf9fc);
+  border-radius: 18px;
+  color: #8d7e9b;
+}
+.nw-gift-banner > div {
+  flex: 1;
+}
+.nw-gift-banner b {
+  font-size: 13px;
+  color: #62546e;
+  font-weight: 550;
+}
+.nw-gift-banner p {
+  font-size: 11px;
+  color: #94889f;
+  margin-top: 4px !important;
+}
+.nw-gift-banner .nw-icon-button {
+  width: 28px !important;
+  height: 28px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+#native-wallet .nw-footnote {
+  text-align: center;
+  font-size: 10px;
+  color: #a2a0ac;
+  letter-spacing: 0.7px;
+  padding: 26px 10px 6px;
+  line-height: 1.8;
+}
+#native-wallet > nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+  flex: none;
+  border-top: 1px solid #e6e7ee;
+  background: #ffffffed;
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+}
+#native-wallet > nav button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 65px;
+  min-height: 44px;
+  color: #a3a1ae;
+  font-size: 10px;
+}
+#native-wallet > nav button[aria-current="page"] {
+  color: #696078;
+}
+#native-wallet > nav button[aria-current="page"] svg {
+  fill: #a89bb61c;
+}
+.nw-group {
+  background: #fff;
+  padding: 0 17px;
+  border: 1px solid #e6e7ed;
+  border-radius: 18px;
+  margin: 20px 0;
+}
+.nw-group > p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 17px 0;
+  border-bottom: 1px solid #f0f0f4;
+}
+.nw-group > p:last-child {
+  border-bottom: 0;
+}
+.nw-group span {
+  font-size: 13px;
+  color: #9993a2;
+  flex: none;
+}
+.nw-group b {
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+}
+.nw-group .nw-wrap {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.nw-group label {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  color: #9993a2;
+}
+.nw-group input {
+  width: 70%;
+  font-size: 14px !important;
+}
+.nw-card-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #96909d;
+  margin-top: 16px;
+}
+.nw-card-caption svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+.nw-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+.nw-card-actions > button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #fff !important;
+  border: 1px solid #dedce5 !important;
+  border-radius: 12px;
+  font-size: 12px !important;
+  padding: 12px !important;
+  white-space: nowrap;
+}
+.nw-card-actions svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+.nw-inline-button {
+  color: #8d769d !important;
+  font-size: 12px !important;
+}
+.nw-primary,
+#native-wallet form > button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 20px !important;
+  background: #2d2935 !important;
+  color: #fff !important;
+  border-radius: 14px;
+  font-size: 14px !important;
+  font-weight: 550 !important;
+}
+.nw-danger {
+  display: block !important;
+  width: 100%;
+  padding: 22px !important;
+  color: #b7838b !important;
+  font-size: 12px !important;
+}
+#native-wallet form {
+  display: grid;
+  gap: 22px;
+  background: #fff;
+  border: 1px solid #e7e6ed;
+  border-radius: 18px;
+  padding: 22px;
+  margin-top: 22px;
+}
+#native-wallet label {
+  display: grid;
+  gap: 9px;
+  font-size: 12px;
+  color: #797381;
+}
+#native-wallet input,
+#native-wallet select {
+  appearance: none;
+  width: 100%;
+  border: 1px solid #e5e1eb;
+  border-radius: 11px;
+  padding: 13px 12px;
+  font: inherit;
+  font-size: 16px;
+  min-width: 0;
+  background: #fcfbfe;
+  color: #41394c;
+}
+#native-wallet select {
+  padding-right: 28px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #8c8497 50%),
+    linear-gradient(135deg, #8c8497 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.nw-intro {
+  padding: 25px 3px 12px;
+}
+.nw-intro > span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #a194aa;
+}
+.nw-intro h2 {
+  font-size: 22px !important;
+  line-height: 1.6;
+  margin-top: 12px !important;
+}
+.nw-intro p {
+  font-size: 12px;
+  color: #9a91a2;
+  margin-top: 10px !important;
+  line-height: 1.9;
+}
+.nw-settings-hero {
+  text-align: center;
+  padding: 25px 10px;
+}
+.nw-settings-hero > svg {
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0 auto 20px;
+  padding: 10px;
+  background: #ebe7f1;
+  color: #877794;
+  border-radius: 15px;
+}
+.nw-settings-hero p {
+  font-size: 12px;
+  color: #9a91a2;
+  line-height: 1.8;
+  margin-top: 10px !important;
+}
+.nw-setting {
+  display: flex !important;
+  align-items: center;
+  gap: 13px;
+  min-height: 64px;
+  padding: 15px 0 !important;
+  border-bottom: 1px solid #eeedf2 !important;
+  text-align: left;
+  width: 100%;
+}
+.nw-setting:last-child {
+  border-bottom: 0 !important;
+}
+.nw-setting > i {
+  font-style: normal;
+  color: #9784a2;
+}
+.nw-setting > span {
+  flex: 1;
+  font-size: 13px;
+}
+.nw-setting > span b {
+  font-weight: 550;
+}
+.nw-setting small {
+  display: block;
+  font-size: 11px;
+  color: #aaa1b0;
+  margin-top: 3px;
+}
+.nw-setting > svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: #b7b0be;
+}
+.nw-setting > b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.nw-receipt {
+  text-align: center;
+  padding: 27px 0 16px;
+}
+.nw-receipt > i {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  background: #eae5f0;
+  color: #8e7c9e;
+  border-radius: 22px;
+  margin: 0 auto 20px;
+}
+.nw-receipt h2 {
+  font-size: 16px !important;
+  margin: 10px 0 14px !important;
+}
+.nw-receipt > strong {
+  display: block;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+.nw-receipt > p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #8f9c91;
+  font-size: 12px;
+  margin-top: 8px !important;
+}
+.nw-receipt > p svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+.nw-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #e5e2eb;
+  border-radius: 14px;
+}
+.nw-search svg {
+  color: #a29aa9;
+  width: 18px !important;
+  height: 18px !important;
+}
+.nw-search input {
+  border: 0 !important;
+  background: transparent !important;
+  padding-left: 0 !important;
+  font-size: 14px !important;
+  outline: 0;
+}
+.nw-filters {
+  display: flex;
+  gap: 8px;
+  margin: 17px 0;
+}
+.nw-filters button {
+  border: 1px solid #e3deeb !important;
+  border-radius: 22px;
+  padding: 7px 17px !important;
+  font-size: 12px !important;
+  color: #96889f !important;
+}
+.nw-filters [aria-pressed="true"] {
+  background: #82728f !important;
+  border-color: #82728f !important;
+  color: #fff !important;
+}
+.nw-empty {
+  text-align: center;
+  padding: 34px 15px;
+  color: #b0a5b7;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.nw-empty svg {
+  margin: 0 auto 15px;
+  width: 28px !important;
+  height: 28px !important;
+}
+.nw-empty strong {
+  font-size: 14px;
+  display: block;
+  color: #91829c;
+  font-weight: 500;
+}
+.nw-empty p {
+  margin-top: 5px !important;
+}
+.nw-status {
+  color: #b06b7a;
+  font-size: 13px;
+  padding: 14px 3px;
+}
+html.miu-pay-open,
+html.miu-pay-open body {
+  overflow: hidden;
+}
 /* Shared secure payment sheet. */
-#miu-payment{position:fixed;inset:0;display:grid;align-items:end;justify-items:center;z-index:25000;color:#292330;font:14px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}.mp-scrim{position:absolute;inset:0;background:#1c162b66;backdrop-filter:blur(5px)}.mp-sheet{position:relative;max-height:92dvh;width:100%;max-width:460px;overflow:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;background:#fff;padding:10px 24px max(24px,env(safe-area-inset-bottom));box-shadow:0 -10px 50px #24182a22}.mp-grabber{width:34px;height:4px;margin:auto;border-radius:4px;background:#ddd8e1}.mp-sheet header{display:flex;align-items:center;justify-content:space-between;padding:15px 0 0}.mp-sheet header>span{display:flex;align-items:center;gap:6px;font-size:12px;color:#a091ac}.mp-sheet header>span svg{width:14px!important;height:14px!important}.mp-sheet header button{width:32px;height:32px;display:grid;place-items:center;background:#f4f1f6;border-radius:50%}.mp-sheet header button svg{width:17px!important;height:17px!important}.mp-amount{text-align:center;padding:16px 0 24px}.mp-amount p{font-size:14px;margin:0 0 7px;color:#8e8297}.mp-amount strong{display:block;font-size:34px;font-weight:600;letter-spacing:-1px}.mp-amount>small{display:block;font-size:10px;color:#afa5b6;margin-top:8px}.mp-card-choice{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #f0edf3;cursor:pointer}.mp-card-choice input{position:absolute;opacity:0;pointer-events:none}.mp-card-choice>span:not(.mp-mini-card){flex:1}.mp-card-choice b{display:block;font-size:13px;font-weight:550}.mp-card-choice small{display:block;color:#9a8ea4;font-size:11px;margin-top:4px}.mp-card-choice>i{width:18px;height:18px;border:1px solid #d7cedf;border-radius:50%;flex:none}.mp-card-choice:has(:checked)>i{border:5px solid #887098}.mp-card-choice:has(:focus-visible){outline:2px solid #887098;outline-offset:3px}.mp-card-choice.mp-insufficient{opacity:.45;cursor:default}.mp-mini-card{display:grid;place-items:center;width:43px;height:30px;background:linear-gradient(130deg,#343039,#686170);border-radius:6px;color:#eee}.mp-mini-card svg{width:22px!important;height:22px!important;opacity:.8}.mp-mini-card[data-tone=lavender]{background:linear-gradient(130deg,#bbabd0,#e3d6ed);color:#715c82}.mp-mini-card[data-tone=silver]{background:linear-gradient(130deg,#bbc0ca,#f3f4f7);color:#686b72}.mp-mini-card[data-tone=rose]{background:linear-gradient(130deg,#d6a0b1,#f3dce4);color:#956576}.mp-mini-card[data-tone=blue]{background:linear-gradient(130deg,#1b395f,#6684ab)}.mp-mini-card[data-tone=green]{background:linear-gradient(130deg,#294e41,#88ac9b)}.mp-pin-area{display:grid;gap:14px;margin-top:24px}.mp-pin-area label{display:grid;gap:8px;color:#92839d;font-size:12px}.mp-pin-area input{appearance:none;width:100%;padding:13px;border:1px solid #ded6e5;border-radius:12px;background:#fcfafe;font:16px/1.5 inherit;font-size:18px;letter-spacing:7px;outline-color:#9d88af;color:#5c466a}.mp-pin-area input::placeholder{font-size:13px;letter-spacing:2px;color:#c4b7cd}.mp-submit{display:block;width:100%;min-height:50px;padding:12px 15px;border-radius:14px;background:#302538;color:#fff!important;font-size:14px;font-weight:600}.mp-error{color:#b2667d;font-size:12px;min-height:20px;margin:11px 0}.mp-hint{text-align:center;font-size:11px;color:#ae93bb;line-height:1.8;margin-top:12px}
-@media(min-width:700px){#native-wallet>header,#native-wallet>nav{padding-inline:max(20px,calc((100vw - 580px)/2))}#native-wallet>header h1{white-space:nowrap}.mp-sheet{border-radius:25px;align-self:center;margin:20px 0;max-height:88dvh}}
-@media(max-width:350px){#native-wallet main{padding-inline:14px}.nw-bank{padding:18px}.nw-card-funds>b{font-size:23px}.nw-monthly{padding:14px;grid-template-columns:1fr 1fr}.nw-chart{display:none}.nw-transaction{gap:8px}.nw-row-chevron{display:none!important}.nw-transaction>i{width:30px;height:30px}.nw-transaction>b{font-size:12px}}
+#miu-payment {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  z-index: 25000;
+  color: #292330;
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    sans-serif;
+}
+.mp-scrim {
+  position: absolute;
+  inset: 0;
+  background: #1c162b66;
+  backdrop-filter: blur(5px);
+}
+.mp-sheet {
+  position: relative;
+  max-height: 92dvh;
+  width: 100%;
+  max-width: 460px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 28px 28px 0 0;
+  background: #fff;
+  padding: 10px 24px max(24px, env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 50px #24182a22;
+}
+.mp-grabber {
+  width: 34px;
+  height: 4px;
+  margin: auto;
+  border-radius: 4px;
+  background: #ddd8e1;
+}
+.mp-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0 0;
+}
+.mp-sheet header > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #a091ac;
+}
+.mp-sheet header > span svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+.mp-sheet header button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: #f4f1f6;
+  border-radius: 50%;
+}
+.mp-sheet header button svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+.mp-amount {
+  text-align: center;
+  padding: 16px 0 24px;
+}
+.mp-amount p {
+  font-size: 14px;
+  margin: 0 0 7px;
+  color: #8e8297;
+}
+.mp-amount strong {
+  display: block;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+.mp-amount > small {
+  display: block;
+  font-size: 10px;
+  color: #afa5b6;
+  margin-top: 8px;
+}
+.mp-card-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f0edf3;
+  cursor: pointer;
+}
+.mp-card-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.mp-card-choice > span:not(.mp-mini-card) {
+  flex: 1;
+}
+.mp-card-choice b {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+}
+.mp-card-choice small {
+  display: block;
+  color: #9a8ea4;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.mp-card-choice > i {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #d7cedf;
+  border-radius: 50%;
+  flex: none;
+}
+.mp-card-choice:has(:checked) > i {
+  border: 5px solid #887098;
+}
+.mp-card-choice:has(:focus-visible) {
+  outline: 2px solid #887098;
+  outline-offset: 3px;
+}
+.mp-card-choice.mp-insufficient {
+  opacity: 0.45;
+  cursor: default;
+}
+.mp-mini-card {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 30px;
+  background: linear-gradient(130deg, #343039, #686170);
+  border-radius: 6px;
+  color: #eee;
+}
+.mp-mini-card svg {
+  width: 22px !important;
+  height: 22px !important;
+  opacity: 0.8;
+}
+.mp-mini-card[data-tone="lavender"] {
+  background: linear-gradient(130deg, #bbabd0, #e3d6ed);
+  color: #715c82;
+}
+.mp-mini-card[data-tone="silver"] {
+  background: linear-gradient(130deg, #bbc0ca, #f3f4f7);
+  color: #686b72;
+}
+.mp-mini-card[data-tone="rose"] {
+  background: linear-gradient(130deg, #d6a0b1, #f3dce4);
+  color: #956576;
+}
+.mp-mini-card[data-tone="blue"] {
+  background: linear-gradient(130deg, #1b395f, #6684ab);
+}
+.mp-mini-card[data-tone="green"] {
+  background: linear-gradient(130deg, #294e41, #88ac9b);
+}
+.mp-pin-area {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+.mp-pin-area label {
+  display: grid;
+  gap: 8px;
+  color: #92839d;
+  font-size: 12px;
+}
+.mp-pin-area input {
+  appearance: none;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ded6e5;
+  border-radius: 12px;
+  background: #fcfafe;
+  font: 16px/1.5 inherit;
+  font-size: 18px;
+  letter-spacing: 7px;
+  outline-color: #9d88af;
+  color: #5c466a;
+}
+.mp-pin-area input::placeholder {
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #c4b7cd;
+}
+.mp-submit {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: #302538;
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mp-error {
+  color: #b2667d;
+  font-size: 12px;
+  min-height: 20px;
+  margin: 11px 0;
+}
+.mp-hint {
+  text-align: center;
+  font-size: 11px;
+  color: #ae93bb;
+  line-height: 1.8;
+  margin-top: 12px;
+}
+@media (min-width: 700px) {
+  #native-wallet > header,
+  #native-wallet > nav {
+    padding-inline: max(20px, calc((100vw - 580px) / 2));
+  }
+  #native-wallet > header h1 {
+    white-space: nowrap;
+  }
+  .mp-sheet {
+    border-radius: 25px;
+    align-self: center;
+    margin: 20px 0;
+    max-height: 88dvh;
+  }
+}
+@media (max-width: 350px) {
+  #native-wallet main {
+    padding-inline: 14px;
+  }
+  .nw-bank {
+    padding: 18px;
+  }
+  .nw-card-funds > b {
+    font-size: 23px;
+  }
+  .nw-monthly {
+    padding: 14px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .nw-chart {
+    display: none;
+  }
+  .nw-transaction {
+    gap: 8px;
+  }
+  .nw-row-chevron {
+    display: none !important;
+  }
+  .nw-transaction > i {
+    width: 30px;
+    height: 30px;
+  }
+  .nw-transaction > b {
+    font-size: 12px;
+  }
+}
 
-#native-wallet .nw-group label{white-space:nowrap}#native-wallet .nw-group label input{width:calc(100% - 52px)}
+#native-wallet .nw-group label {
+  white-space: nowrap;
+}
+#native-wallet .nw-group label input {
+  width: calc(100% - 52px);
+}
+
+/* Native card / statement / settings hierarchy. */
+#native-wallet {background-color:#f2f2f7;color:#15171b}
+#native-wallet [hidden] {display:none!important}
+#native-wallet>header {padding:12px 20px;min-height:64px}
+#native-wallet .nw-root-header h1 {font-size:30px;font-weight:720;letter-spacing:-1px;flex:1;text-align:left}
+#native-wallet .nw-icon-button {border:0;background:#e6e7ec;width:34px;height:34px}
+#native-wallet .nw-icon-button svg {width:18px;height:18px}
+.nw-header-space {width:34px;flex:none}
+#native-wallet main {padding-top:4px;padding-bottom:28px}
+.nw-total {display:block;padding:15px 1px 25px}
+.nw-total>p {font-size:14px;color:#777b85;margin-bottom:5px!important}
+.nw-total>strong {font-size:43px;line-height:1.35;letter-spacing:-1.7px;font-weight:650}
+.nw-account-count {font-size:12px;color:#9599a1;margin-top:8px}
+.nw-section {margin:10px 0 13px}
+#native-wallet .nw-section h2 {font-size:19px;letter-spacing:-.4px}
+#native-wallet .nw-add-card {width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#16181c;color:#fff}
+#native-wallet .nw-add-card svg {width:18px;height:18px}
+.nw-cards {padding-bottom:8px;margin-bottom:18px;gap:12px}
+.nw-cards>button {flex-basis:94%}
+.nw-bank {aspect-ratio:1.65;border-radius:18px;padding:22px;box-shadow:0 7px 16px #0e142618}
+.nw-card-top strong {font-size:16px;letter-spacing:.8px}
+.nw-card-top>span {font-size:10px;letter-spacing:.2px}
+.nw-card-funds {margin-top:23px}
+.nw-card-funds small {font-size:11px;letter-spacing:.5px;opacity:.65}
+.nw-card-funds>b {font-size:30px;font-weight:520;letter-spacing:-.7px}
+.nw-bank footer {margin-top:19px}
+.nw-bank footer>span {font-size:13px}
+.nw-bank footer>b {font-size:22px;opacity:.95}
+.nw-card-orbit {opacity:.45}
+.nw-card-meta {display:flex;align-items:center;justify-content:space-between;padding:12px 3px 4px;gap:10px}
+.nw-card-meta>b {font-size:13px;font-weight:500;color:#4f535c}
+.nw-card-meta>small {font-size:11px;color:#90949d}
+.nw-monthly {grid-template-columns:1fr 1fr;gap:0;border:0;padding:19px 20px;border-radius:15px;margin:5px 0 26px}
+.nw-monthly>div+div {border-left:1px solid #e7e9ee;padding-left:20px}
+.nw-monthly>div>span {font-size:12px;color:#8c919b}
+.nw-monthly strong {font-size:20px;letter-spacing:-.5px;margin-top:7px}
+#native-wallet .nw-list {border:0;border-radius:15px;padding:0 16px}
+.nw-transaction {min-height:77px;gap:11px;padding:16px 0!important}
+.nw-transaction>i {width:38px;height:38px;background:#f0f1f4;color:#737d8c;border-radius:12px}
+.nw-transaction strong {font-size:14px;line-height:1.5}
+.nw-transaction small {font-size:11px;color:#9a9fa7}
+.nw-transaction>b {font-size:15px;font-weight:550}
+.nw-row-chevron {width:10px!important;height:10px!important;color:#b9bdc5}
+#native-wallet>nav {background:#fafafce8;border-color:#e2e4e9;gap:0;padding-top:9px}
+#native-wallet>nav button {font-size:11px;color:#9b9fa8;gap:4px;min-width:80px}
+#native-wallet>nav button[aria-current=page] {color:#15171b}
+#native-wallet>nav button[aria-current=page] svg {fill:#24282e0c}
+#native-wallet .nw-primary,#native-wallet form>button {background:#181b21!important;border-radius:12px;min-height:49px;font-size:15px!important}
+#native-wallet form {padding:20px;border:0;border-radius:15px;gap:21px;margin-top:17px}
+#native-wallet input,#native-wallet select {background:#f7f8fa;border-color:#e5e7eb;border-radius:9px;color:#20252c}
+#native-wallet label {font-size:14px;color:#737a85}
+#native-wallet .nw-settings-label {font-size:12px;font-weight:500;color:#8e949f;padding:19px 16px 10px;letter-spacing:.3px}
+.nw-setting {min-height:62px;gap:13px}
+.nw-setting>i {color:#65718a;display:grid;place-items:center;width:28px}
+.nw-setting>i svg {width:21px;height:21px}
+.nw-setting>span {font-size:14px;color:#323741}
+.nw-setting>svg {color:#b6bbc5}
+.nw-group {border:0;border-radius:15px;margin:21px 0}
+.nw-group>p {padding:17px 0;gap:16px}
+.nw-group span {font-size:13px;color:#8e949f}
+.nw-group b {font-size:14px;font-weight:450}
+.nw-group .nw-wrap {font:11px/1.7 ui-monospace,SFMono-Regular,monospace}
+.nw-inline-button {color:#316bd6!important;font-size:13px!important}
+.nw-card-actions>button {border:0!important;border-radius:12px;background:#fff!important;font-size:14px!important;padding:14px!important;color:#3c4659}
+.nw-danger {font-size:13px!important;color:#ba6270!important;padding:24px!important}
+.nw-help {font-size:13px;line-height:1.8;color:#8a919c;padding:16px 4px 0}
+.nw-settings-hero {padding:25px 8px 14px}
+.nw-settings-hero>svg {background:#e7ebf1;color:#64758e;width:58px!important;height:58px!important;border-radius:19px;padding:15px}
+.nw-settings-hero p {font-size:13px;color:#8d949f;line-height:1.8}
+.nw-footnote {letter-spacing:0!important;font-size:12px!important}
+.nw-receipt>i {background:#e8ecf2;color:#687a93;border-radius:20px}
+.nw-receipt>strong {font-size:39px;font-weight:600}
+.nw-receipt h2 {font-size:17px!important;font-weight:550!important}
+.nw-receipt>p {font-size:12px;color:#698a78}
+.nw-search {border:0;border-radius:11px;background:#e6e8ed;padding-inline:12px}
+#native-wallet .nw-search input {background:transparent!important;font-size:15px!important}
+.nw-filters {gap:7px;margin:17px 0}
+.nw-filters button {border:0!important;background:#e8eaf0!important;color:#7c8492!important;border-radius:8px;padding:8px 19px!important;font-size:13px!important}
+.nw-filters [aria-pressed=true] {background:#fff!important;color:#20252c!important;box-shadow:0 1px 5px #18202e12}
+#native-wallet[data-page=activity] #nw-results {background:transparent;padding:0;overflow:visible}
+.nw-day-group {margin-top:19px}
+#native-wallet .nw-day-group h2 {font-size:12px;font-weight:500;color:#8b94a1;padding:0 4px 10px}
+.nw-day-group>div {background:#fff;border-radius:15px;padding:0 15px}
+.nw-theme-picker {border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:15px 10px;min-width:0}
+.nw-theme-picker legend {font-size:14px;color:#737a85;margin-bottom:13px;padding:0}
+#native-wallet .nw-theme-picker label {position:relative;display:grid;justify-items:center;gap:7px;cursor:pointer}
+.nw-theme-picker input {position:absolute;opacity:0;width:1px!important;height:1px;padding:0!important}
+.nw-theme-picker label>span {display:block;width:100%;height:43px;border:3px solid #fff;outline:1px solid #eee;border-radius:9px;background:linear-gradient(120deg,#22242b,#4d4f5a)}
+.nw-theme-picker [data-tone=silver] {background:linear-gradient(120deg,#bbc1cb,#f1f3f7)}
+.nw-theme-picker [data-tone=lavender] {background:linear-gradient(120deg,#b8a9cf,#e8def4)}
+.nw-theme-picker [data-tone=blue] {background:linear-gradient(120deg,#1c3352,#7394b5)}
+.nw-theme-picker [data-tone=rose] {background:linear-gradient(120deg,#d5a5b5,#f3dde4)}
+.nw-theme-picker [data-tone=green] {background:linear-gradient(120deg,#254f42,#8db09e)}
+.nw-theme-picker small {font-size:11px;color:#818a98}
+.nw-theme-picker :checked+span {outline:2px solid #376ed0}
+.nw-theme-picker :focus-visible+span {outline:2px solid #376ed0;outline-offset:2px}
+.nw-status:empty {display:none}
+.mp-pin-area input {font-family:inherit}
+.mp-submit {background:#181b21;border-radius:12px}
+.mp-card-choice:has(:checked)>i {border-color:#3976c7}
+.mp-sheet header>span {color:#8b96a5}
+.mp-pin-area label {color:#798493;font-size:13px}
+@media(max-width:350px){.nw-total>strong{font-size:37px}.nw-bank{padding:19px}.nw-card-funds>b{font-size:26px}.nw-bank footer{margin-top:16px}.nw-monthly{padding:17px}.nw-monthly strong{font-size:18px}.nw-transaction>i{width:30px;height:32px}.nw-transaction strong{font-size:13px}.nw-transaction>b{font-size:13px}}
+
+#native-wallet .nw-add-card{min-height:29px;max-height:29px;padding:0}
+
+.nw-card-meta>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nw-group b{min-width:0;overflow-wrap:anywhere}
+@media(max-width:350px){.nw-cards{margin-inline:-14px;padding-inline:14px}}

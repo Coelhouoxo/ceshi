@@ -1,58 +1,574 @@
 /* Native wallet screens backed by the shared per-card payment ledger. */
-(()=>{'use strict';
-const P=window.MiuPay,{M,h,icon}=P,root=document.createElement('section');root.id='native-wallet';root.hidden=true;root.setAttribute('aria-label','钱包');document.body.append(root);
-let page='home',selected='',filter='all',query='',trail=[],processing=false;
-const button=(action,label,cls='')=>`<button type="button" class="${cls}" data-w="${h(action)}" ${['desktop','back','balance'].includes(action)?`aria-label="${({desktop:'关闭钱包',back:'返回',balance:'账户与设置'})[action]}"`:''}>${label}</button>`;
-const themes=[['dark','曜石黑'],['silver','月光银'],['lavender','暮光紫'],['blue','深海蓝'],['rose','玫瑰粉'],['green','森林绿']];
-const family=()=> (typeof chatList==='undefined'?[]:chatList).flatMap(c=>(c.messages||[]).filter(m=>m.type==='relative_card').map(m=>({c,m,id:String(c.id)+'/'+m.id})));
-const state=()=>P.data();
-function go(next,id='',back=false){if(!back)trail.push([page,selected]);page=next;selected=id;render();root.querySelector('main').scrollTop=0;}
-const txIcon=t=>t.orderId?(state().orders.find(o=>o.id===t.orderId)?.kind==='food'?'food':'bag'):/退款/.test(t.category)?'receipt':t.type==='income'?'plus':'card';
-function rows(list){return list.map(t=>`<button class="nw-transaction" data-w="transaction:${h(t.id)}"><i class="${t.type==='income'?'income':''}">${icon(txIcon(t))}</i><span><strong>${h(t.category)}</strong><small>${h(t.date)} · ${h(t.time)}</small></span><b class="${t.type==='income'?'income':''}">${t.type==='income'?'+':'−'}${M.money(t.amountCents??Math.round(t.amount*100))}</b>${icon('chevron','nw-row-chevron')}</button>`).join('')||'<div class="nw-empty">'+icon('receipt')+'<strong>还没有交易记录</strong><p>付款、收款和退款会显示在这里。</p></div>';}
-function activityRows(){const s=state();return rows(s.transactions.filter(t=>(filter==='all'||t.type===filter)&&`${t.category} ${t.note||''} ${t.date}`.toLowerCase().includes(query.toLowerCase())));}
-function render(){const s=state(),all=s.transactions;root.dataset.page=page;root.style.backgroundImage=s.bgImage?'linear-gradient(#f5f6f8df,#f5f6f8ef),url('+JSON.stringify(s.bgImage)+')':'';
-const dayTotals=Array.from({length:12},(_,i)=>{const d=new Date();d.setDate(d.getDate()-11+i);const k=d.toLocaleDateString('sv-SE');return all.filter(t=>t.type==='expense'&&t.date===k).reduce((n,t)=>n+(t.amountCents??Math.round(t.amount*100)),0);});const chartMax=Math.max(1,...dayTotals);
-const month=new Date().toLocaleDateString('sv-SE').slice(0,7),expense=all.filter(t=>t.type==='expense'&&t.date.startsWith(month)).reduce((n,t)=>n+(t.amountCents??Math.round(t.amount*100)),0),income=all.filter(t=>t.type==='income'&&t.date.startsWith(month)).reduce((n,t)=>n+(t.amountCents??Math.round(t.amount*100)),0);
-let body='',title=({home:'钱包',activity:'交易记录',card:'我的卡片',transaction:'交易详情',add:'添加卡片',balance:'账户与设置','balance-edit':'调整虚拟余额',record:'记一笔',family:'亲属卡','family-card':'亲属卡详情','family-spend':'亲属卡消费',security:'支付安全',address:'我的收货信息'})[page]||'钱包';
-if(page==='home')body=`<section class="nw-total"><div><span>YOUR EVERYDAY WALLET</span><p>总可用余额</p><strong>${M.money(Math.round(s.netAsset*100))}</strong></div><span class="nw-total-mark">${icon('spark')}</span></section><div class="nw-section"><h2>我的卡片 <small>${s.cards.length}</small></h2>${button('add',icon('plus')+' 添加卡片')}</div><div class="nw-cards" aria-label="银行卡，左右滑动切换">${s.cards.map(c=>`<button aria-label="查看 ${h(c.name)} 尾号 ${h(c.tail)}" data-w="card:${h(c.id)}">${P.cardMarkup(c)}</button>`).join('')}</div><div class="nw-quick-actions">${[['activity','activity','交易记录'],['orders','bag','我的订单'],['family','gift','亲属卡'],['security','lock','支付安全']].map(([a,i,l])=>button(a,`<span>${icon(i)}</span>${l}`)).join('')}</div><div class="nw-monthly"><div><span>本月支出</span><strong>${M.money(expense)}</strong></div><div><span>本月收入</span><strong class="income">${M.money(income)}</strong></div><div class="nw-chart" aria-hidden="true">${dayTotals.map((n,i)=>`<i style="height:${Math.max(5,n/chartMax*100)}%" class="${i>8?'current':''}"></i>`).join('')}</div></div><div class="nw-section"><h2>最近交易</h2>${button('activity','查看全部')}</div><div class="nw-list">${rows(all.slice(0,4))}</div><div class="nw-gift-banner">${icon('gift')}<div><b>有来有往的小心意</b><p>${s.orders.filter(o=>o.sender==='ai').length?'已收到 '+s.orders.filter(o=>o.sender==='ai').length+' 份外卖与礼物':'在聊天中，送一份喜欢的日常。'}</p></div>${button('orders',icon('chevron'),'nw-icon-button')}</div><p class="nw-footnote">MIU WALLET · 小手机虚拟账户</p>`;
-if(page==='card'){const c=s.cards.find(c=>c.id===selected);if(!c){go('home');return;}body=`${P.cardMarkup(c)}<div class="nw-card-caption">${icon('lock')} 卡号仅展示后四位，不连接真实银行</div><div class="nw-group"><p><span>卡片名称</span><b>${h(c.name)}</b></p><p><span>可用余额</span><b>${M.money(c.balanceCents)}</b></p><p><span>默认付款卡</span>${button('default',s.defaultCardId===c.id?'已设为默认':'设为默认','nw-inline-button')}</p></div><div class="nw-card-actions">${button('edit-balance',icon('plus')+' 调整余额')}${button('edit-card',icon('card')+' 更换外观')}</div><div class="nw-section"><h2>这张卡的交易</h2></div><div class="nw-list">${rows(all.filter(t=>t.bankCardId===c.id||(!t.bankCardId&&c.id==='miu-balance')))}</div>${s.cards.length>1?button('remove-card','移除这张卡','nw-danger'):''}`;}
-if(page==='activity')body=`<div class="nw-search">${icon('search')}<input id="nw-search" placeholder="搜索店铺、备注或日期" aria-label="搜索交易" value="${h(query)}"></div><div class="nw-filters">${[['all','全部'],['expense','支出'],['income','收入']].map(([k,v])=>`<button data-w="filter:${k}" aria-pressed="${filter===k}">${v}</button>`).join('')}</div><div class="nw-list" id="nw-results">${activityRows()}</div>`;
-if(page==='transaction'){const t=all.find(t=>String(t.id)===selected),c=t&&s.cards.find(c=>c.id===t.bankCardId);body=t?`<div class="nw-receipt"><i>${icon(txIcon(t))}</i><h2>${h(t.category)}</h2><strong>${t.type==='income'?'+':'−'}${M.money(t.amountCents??Math.round(t.amount*100))}</strong><p>${icon('check')} 交易成功</p></div><div class="nw-group"><p><span>交易时间</span><b>${h(t.date)} ${h(t.time)}</b></p><p><span>付款卡片</span><b>${h(c?c.name+' · '+c.tail:t.bankCardName||'原账户余额')}</b></p><p><span>交易编号</span><b class="nw-wrap">${h(t.id)}</b></p>${t.orderId?`<p><span>关联订单</span>${button('order:'+t.orderId,'查看订单详情','nw-inline-button')}</p>`:''}${t.relativeCardId?'<p><span>关联亲属卡</span><b>已关联</b></p>':''}<label>备注<input id="nw-note" value="${h(t.note||'')}" maxlength="300" placeholder="添加备注"></label></div>${button('save-note','保存备注','nw-primary')}`:'<div class="nw-empty">找不到这条记录</div>';}
-if(page==='add'||page==='edit-card'){const c=page==='edit-card'?s.cards.find(c=>c.id===selected):null;title=c?'编辑卡片':'添加卡片';body=`<div id="nw-card-preview">${P.cardMarkup(c||{name:'MIU DAILY',tail:'2026',tone:'lavender',balanceCents:0})}</div><form data-form="${c?'edit-card':'card'}"><label>卡片名称<input name="name" required maxlength="30" value="${h(c?.name||'')}" placeholder="例如 MIU DAILY"></label><label>卡号后四位<input name="tail" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" value="${h(c?.tail||'')}" placeholder="2026"></label><label>选择外观<select name="tone">${themes.map(([k,v])=>`<option value="${k}" ${c?.tone===k?'selected':''}>${v}</option>`).join('')}</select></label>${c?'':'<label>初始虚拟余额<input name="balance" type="number" min="0" step="0.01" value="0" required></label>'}<button class="nw-primary">${c?'保存卡片':'添加到钱包'}</button></form>`;}
-if(page==='balance')body=`<div class="nw-settings-hero">${icon('user')}<h2>属于你的日常钱包</h2><p>管理卡片、付款与每一笔心意。</p></div><div class="nw-list">${[['add','card','添加卡片'],['balance-edit','plus','调整虚拟余额'],['security','lock','支付密码'],['orders','bag','外卖与购物订单'],['address','pin','我的收货信息'],['record','receipt','记一笔'],['export','activity','导出账单'],['background','spark','更换钱包背景']].map(([a,i,l])=>button(a,`<i>${icon(i)}</i><span>${l}</span>${icon('chevron')}`,'nw-setting')).join('')}</div><p class="nw-footnote">虚拟卡片与余额，仅在小手机内使用。</p>`;
-if(page==='balance-edit')body=`<div class="nw-intro"><span>VIRTUAL BALANCE</span><h2>给日常，留一点余裕。</h2><p>调整会作为一笔流水保存在所选卡片中。</p></div><form data-form="balance-edit"><label>选择卡片<select name="bank">${s.cards.map(c=>`<option value="${h(c.id)}" ${selected===c.id?'selected':''}>${h(c.name)} · ${h(c.tail)}</option>`).join('')}</select></label><label>新的虚拟余额<input name="balance" type="number" min="0" step="0.01" value="${((s.cards.find(c=>c.id===selected)||s.cards[0]).balanceCents/100).toFixed(2)}" required></label><button class="nw-primary">保存余额</button></form>`;
-if(page==='address'){const a=s.addresses.self||{name:'我',line:'你的住处 · 虚拟地址'};body=`<div class="nw-intro"><h2>让心意，送到你身边。</h2><p>用于 AI 送给你的虚拟外卖与礼物。</p></div><form data-form="address"><label>收货人<input name="name" maxlength="60" required value="${h(a.name)}"></label><label>收货地址<input name="line" maxlength="200" required value="${h(a.line)}"></label><button class="nw-primary">保存收货信息</button></form>`;}
-if(page==='security')body=`<div class="nw-settings-hero">${icon('lock')}<h2>支付安全</h2><p>${s.security.hash?'支付密码已设置。每次付款均需验证。':'设置六位数字密码，用于小手机内付款。'}</p></div><div class="nw-group"><p><span>付款验证</span><b>六位支付密码</b></p><p><span>默认付款卡</span><b>${h((s.cards.find(c=>c.id===s.defaultCardId)||s.cards[0]).name)}</b></p></div>${button('change-pin',s.security.hash?'修改支付密码':'设置支付密码','nw-primary')}<p class="nw-footnote">请记住你的密码，修改时需要验证原密码。</p>`;
-if(page==='record')body=`<form data-form="record"><label>交易名称<input name="category" required maxlength="80" placeholder="给这笔日常起个名字"></label><label>收支类型<select name="type"><option value="expense">支出</option><option value="income">收入</option></select></label><label>金额<input name="amount" required type="number" min="0.01" step="0.01"></label><label>入账卡片<select name="bank">${s.cards.map(c=>`<option value="${h(c.id)}">${h(c.name)} · ${h(c.tail)}</option>`).join('')}</select></label><button class="nw-primary">保存记录</button></form>`;
-if(page==='family')body=`<div class="nw-intro"><span>SHARED WITH LOVE</span><h2>亲密，也有迹可循。</h2><p>与聊天中的赠送、领取和消费状态同步。</p></div><div class="nw-list">${family().map(x=>button('family-card:'+x.id,`<i>${icon('heart')}</i><span><b>${h(x.c.name)}</b><small>${x.m.isSelf?'我赠送的':'TA 赠送的'} · ${x.m.walletFrozen?'已冻结':x.m.status==='received'?'已领取':x.m.status==='pending'?'待领取':'已退还'}</small></span><b>${M.money(Math.round(Number(x.m.amount)*100))}</b>`,'nw-setting')).join('')||'<div class="nw-empty">聊天中赠送或收到的亲属卡会显示在这里。</div>'}</div>`;
-if(page==='family-card'||page==='family-spend'){const x=family().find(x=>x.id===selected);if(x){const spent=all.filter(t=>t.relativeCardId===x.id).reduce((n,t)=>n+(t.amountCents??Math.round(t.amount*100)),0),remaining=Math.max(0,Math.round(Number(x.m.amount)*100)-spent);body=page==='family-spend'?`<div class="nw-intro"><h2>用这份心意，记一笔。</h2><p>剩余额度 ${M.money(remaining)}</p></div><form data-form="family-spend"><label>消费说明<input name="category" required maxlength="80"></label><label>金额<input type="number" name="amount" min="0.01" step="0.01" max="${remaining/100}" required></label><button class="nw-primary">验证密码并记录</button></form>`:`${P.cardMarkup({name:x.c.name+'的亲属卡',tail:String(x.m.id).replace(/\D/g,'').slice(-4),tone:'rose',balanceCents:remaining})}<div class="nw-group"><p><span>已使用</span><b>${M.money(spent)}</b></p><p><span>状态</span><b>${x.m.walletFrozen?'已冻结':x.m.status==='received'?'已领取':x.m.status==='pending'?'待领取':'已退还'}</b></p><p><span>留言</span><b>${h(x.m.note||'你的消费我买单')}</b></p></div><div class="nw-card-actions">${button('family-chat','查看聊天卡片')}${x.m.isSelf?button('family-freeze',x.m.walletFrozen?'恢复使用':'冻结此卡'):''}${!x.m.isSelf&&x.m.status==='received'&&!x.m.walletFrozen?button('family-spend:'+x.id,'记录消费'):''}</div><h2>消费明细</h2><div class="nw-list">${rows(all.filter(t=>t.relativeCardId===x.id))}</div>`;}}
-root.innerHTML=`<header>${page==='home'?'<div class="nw-wordmark">miu<span>pay</span></div>':button('back',icon('back'),'nw-icon-button')}<h1>${title}</h1>${button(page==='home'?'desktop':'balance',icon(page==='home'?'close':'more'),'nw-icon-button')}</header><main>${body}<p class="nw-status" role="status" aria-live="polite"></p></main><nav aria-label="钱包导航">${[['home','card','钱包'],['activity','activity','活动'],['balance','user','账户']].map(([a,i,l])=>`<button data-w="${a}" aria-current="${page===a?'page':'false'}">${icon(i)}<span>${l}</span></button>`).join('')}</nav>`;}
-const error=e=>{const node=root.querySelector('[role=status]');if(node)node.textContent=e.message||String(e);};
-root.onclick=async e=>{const b=e.target.closest('[data-w]');if(!b||processing)return;const [a,...parts]=b.dataset.w.split(':'),id=parts.join(':');try{
-if(a==='desktop'){root.hidden=true;return;}if(a==='back'){const prev=trail.pop()||['home',''];page=prev[0];selected=prev[1];render();return;}if(a==='filter'){filter=id;render();return;}
-if(['card','transaction','family-card','family-spend'].includes(a)){go(a,id);return;}
-if(a==='orders'||a==='order'){window.MiuCommerce?.openOrders(id||null);return;}
-if(a==='edit-balance'){go('balance-edit',selected);return;}if(a==='edit-card'){go('edit-card',selected);return;}
-if(a==='default'){await P.mutate(s=>{s.defaultCardId=selected;return s;});return;}
-if(a==='save-note'){const note=root.querySelector('#nw-note').value;await P.mutate(s=>{s.transactions.find(t=>String(t.id)===selected).note=note;return s;});return;}
-if(a==='remove-card'){const c=state().cards.find(c=>c.id===selected);if(c.balanceCents!==0)throw Error('请先把这张卡的虚拟余额调整为 0');if(state().orders.some(o=>o.paymentCardId===c.id&&!o.cancelledAt&&M.status(o).index<3))throw Error('这张卡仍有关联中的订单，请在完成或取消订单后移除');if(confirm('移除这张虚拟卡片？交易记录会保留。')){await P.mutate(s=>M.removeCard(s,selected));go('home');}return;}
-if(a==='change-pin'){await P.changePin();render();return;}
-if(a==='family-chat'){const x=family().find(x=>x.id===selected);root.hidden=true;openChatRoom(x.c.id);return;}
-if(a==='family-freeze'){const x=family().find(x=>x.id===selected);x.m.walletFrozen=!x.m.walletFrozen;await db.chats.put(x.c);render();return;}
-if(a==='export'){const blob=new Blob([JSON.stringify({cards:state().cards,transactions:state().transactions,orders:state().orders},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='miu-wallet-statement.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
-if(a==='background'){changeWalletBg('local');return;}
-if(['home','activity','balance','add','record','family','security','balance-edit','address'].includes(a))go(a);
-}catch(err){error(err);}};
-root.oninput=e=>{if(e.target.id==='nw-search'){query=e.target.value;root.querySelector('#nw-results').innerHTML=activityRows();}if(e.target.closest('[data-form=card],[data-form=edit-card]')){const fd=new FormData(e.target.form);root.querySelector('#nw-card-preview').innerHTML=P.cardMarkup({name:fd.get('name')||'MIU DAILY',tail:fd.get('tail')||'2026',tone:fd.get('tone'),balanceCents:0});}};
-root.onchange=e=>{if(e.target.matches('[data-form=balance-edit] select')){const c=state().cards.find(c=>c.id===e.target.value);e.target.form.elements.balance.value=(c.balanceCents/100).toFixed(2);}};
-root.onsubmit=async e=>{e.preventDefault();if(processing)return;processing=true;const form=e.target,fd=new FormData(form),kind=form.dataset.form;form.querySelector('button[type=submit],button:not([type])')?.setAttribute('disabled','');try{
-if(kind==='address'){await P.mutate(s=>{s.addresses.self={name:String(fd.get('name')).trim(),line:String(fd.get('line')).trim()};return s;});go('balance');return;}
-if(kind==='balance-edit'){await P.mutate(s=>M.adjust(s,String(fd.get('bank')),fd.get('balance')));go('card',String(fd.get('bank')));return;}
-if(kind==='card'||kind==='edit-card'){const name=String(fd.get('name')).trim(),tail=String(fd.get('tail')),tone=String(fd.get('tone'));if(!name||!/^\d{4}$/.test(tail))throw Error('请填写卡片名称和四位尾号');let id=selected;await P.mutate(s=>{if(s.cards.some(c=>c.id!==id&&c.name===name&&c.tail===tail))throw Error('这张卡片已添加');if(kind==='card'){id=crypto.randomUUID();s.cards.push({id,name,tail,tone,balanceCents:0});s=M.adjust(s,id,fd.get('balance'));}else Object.assign(s.cards.find(c=>c.id===id),{name,tail,tone});return s;});go('card',id);return;}
-const amount=M.cents(fd.get('amount'));if(amount<=0)throw Error('请输入大于 0 的金额');let category=String(fd.get('category')||'').trim();if(!category)throw Error('请填写交易说明');let cardId=String(fd.get('bank')||''),type=String(fd.get('type')||'expense'),relativeCardId;
-if(kind==='family-spend'){const x=family().find(x=>x.id===selected),used=state().transactions.filter(t=>t.relativeCardId===selected).reduce((n,t)=>n+(t.amountCents??Math.round(t.amount*100)),0);if(!x||x.m.isSelf||x.m.walletFrozen||x.m.status!=='received'||amount>Math.round(Number(x.m.amount)*100)-used)throw Error('亲属卡状态或额度不足');relativeCardId=selected;type='expense';}
-if(type==='expense'){const auth=await P.authorize({amount,title:category});if(!auth)return;cardId=auth.cardId;}let txId='manual-'+crypto.randomUUID();await P.mutate(s=>{const c=s.cards.find(c=>c.id===cardId);if(!c||(type==='expense'&&c.balanceCents<amount))throw Error('所选卡片余额不足');M.tx(s,{id:txId,type,amount,category,bankCardId:cardId});if(relativeCardId)s.transactions[0].relativeCardId=relativeCardId;return s;});if(relativeCardId){const x=family().find(x=>x.id===relativeCardId);x.m.walletSpent=state().transactions.filter(t=>t.relativeCardId===relativeCardId).reduce((n,t)=>n+t.amount,0);await db.chats.put(x.c);}go('transaction',txId);
-}catch(err){error(err);}finally{processing=false;form.querySelector('button[disabled]')?.removeAttribute('disabled');}};
-window.MiuWalletView={transactionForOrder(id){const t=state().transactions.find(t=>t.orderId===id);if(t)go('transaction',String(t.id));}};
-window.openWallet=()=>{root.hidden=false;page='home';selected='';trail=[];render();};window.closeWallet=()=>root.hidden=true;window.loadAndRenderWallet=()=>{if(!root.hidden)render();};window.addEventListener('miu-wallet-change',()=>{if(!root.hidden&&!processing)render();});
+(() => {
+  "use strict";
+  const P = window.MiuPay,
+    { M, h, icon } = P,
+    root = document.createElement("section");
+  root.id = "native-wallet";
+  root.hidden = true;
+  root.setAttribute("aria-label", "钱包");
+  document.body.append(root);
+  let page = "home",
+    selected = "",
+    filter = "all",
+    query = "",
+    trail = [],
+    processing = false,
+    dirty = false;
+  const button = (action, label, cls = "") =>
+    `<button type="button" class="${cls}" data-w="${h(action)}" ${["desktop", "back", "balance"].includes(action) ? `aria-label="${{ desktop: "关闭钱包", back: "返回", balance: "设置" }[action]}"` : ""}>${label}</button>`;
+  const themes = [
+    ["dark", "曜石黑"],
+    ["silver", "月光银"],
+    ["lavender", "暮光紫"],
+    ["blue", "深海蓝"],
+    ["rose", "玫瑰粉"],
+    ["green", "森林绿"],
+  ];
+  const family = () =>
+    (typeof chatList === "undefined" ? [] : chatList).flatMap((c) =>
+      (c.messages || [])
+        .filter((m) => m.type === "relative_card")
+        .map((m) => ({ c, m, id: String(c.id) + "/" + m.id })),
+    );
+  const state = () => P.data();
+  function go(next, id = "", back = false) {
+    if (["home", "activity", "balance"].includes(next)) trail = [];
+    else if (!back) trail.push([page, selected]);
+    dirty = false;
+    page = next;
+    selected = id;
+    render();
+    root.querySelector("main").scrollTop = 0;
+  }
+  function finish(next,id=''){
+    if(['home','activity','balance'].includes(next))trail=[];
+    else if(trail.length&&trail[trail.length-1][0]===next&&trail[trail.length-1][1]===id)trail.pop();
+    page=next;selected=id;dirty=false;render();root.querySelector('main').scrollTop=0;
+  }
+  let orderKinds=new Map();
+  const txIcon = (t) =>
+    t.orderId
+      ? orderKinds.get(t.orderId) === "food"
+        ? "food"
+        : "bag"
+      : /退款/.test(t.category)
+        ? "receipt"
+        : t.type === "income"
+          ? "plus"
+          : "card";
+  function rows(list) {
+    return (
+      list
+        .map(
+          (t) =>
+            `<button class="nw-transaction" data-w="transaction:${h(t.id)}"><i class="${t.type === "income" ? "income" : ""}">${icon(txIcon(t))}</i><span><strong>${h(t.category)}</strong><small>${h(t.date)} · ${h(t.time)}</small></span><b class="${t.type === "income" ? "income" : ""}">${t.type === "income" ? "+" : "−"}${M.money(t.amountCents ?? Math.round(t.amount * 100))}</b>${icon("chevron", "nw-row-chevron")}</button>`,
+        )
+        .join("") ||
+      '<div class="nw-empty">' +
+        icon("receipt") +
+        "<strong>还没有交易记录</strong><p>付款、收款和退款会显示在这里。</p></div>"
+    );
+  }
+  function activityRows() {
+    const s = state(),
+      list = s.transactions.filter(
+        (t) =>
+          (filter === "all" || t.type === filter) &&
+          `${t.category} ${t.note || ""} ${t.date} ${t.bankCardName || ""}`
+            .toLowerCase()
+            .includes(query.toLowerCase()),
+      );
+    if (!list.length) return rows([]);
+    const groups = new Map();
+    for (const t of list) {
+      if (!groups.has(t.date)) groups.set(t.date, []);
+      groups.get(t.date).push(t);
+    }
+    return [...groups]
+      .map(
+        ([date, items]) =>
+          `<section class="nw-day-group"><h2>${h(date)}</h2><div>${rows(items)}</div></section>`,
+      )
+      .join("");
+  }
+  function render() {
+    const scroll = root.querySelector("main")?.scrollTop || 0;
+    const cardScroll = root.querySelector(".nw-cards")?.scrollLeft || 0;
+    const s = state(),
+      all = s.transactions;
+    orderKinds=new Map(s.orders.map(o=>[o.id,o.kind]));
+    root.dataset.page = page;
+    root.style.backgroundImage = s.bgImage
+      ? "linear-gradient(#f5f6f8df,#f5f6f8ef),url(" +
+        JSON.stringify(s.bgImage) +
+        ")"
+      : "";
+    const month = new Date().toLocaleDateString("sv-SE").slice(0, 7),
+      expense = all
+        .filter((t) => t.type === "expense" && t.category!=="虚拟余额调整" && String(t.date||'').startsWith(month))
+        .reduce((n, t) => n + (t.amountCents ?? Math.round(t.amount * 100)), 0),
+      income = all
+        .filter((t) => t.type === "income" && t.category!=="虚拟余额调整" && String(t.date||'').startsWith(month))
+        .reduce((n, t) => n + (t.amountCents ?? Math.round(t.amount * 100)), 0);
+    let body = "",
+      title =
+        {
+          home: "钱包",
+          activity: "账单",
+          card: "我的卡片",
+          transaction: "交易详情",
+          add: "添加卡片",
+          balance: "设置",
+          "balance-edit": "余额管理",
+          record: "记一笔",
+          family: "亲属卡",
+          "family-card": "亲属卡详情",
+          "family-spend": "亲属卡消费",
+          security: "支付安全",
+          address: "我的收货信息",
+        }[page] || "钱包";
+    if (page === "home") {
+      const defaultId = s.defaultCardId || s.cards[0].id;
+      body = `<section class="nw-total"><p>总余额</p><strong>${M.money(Math.round(s.netAsset * 100))}</strong><div class="nw-account-count">${s.cards.length} 张卡片</div></section>
+        <div class="nw-section"><h2>我的卡片</h2>${button("add", icon("plus"), "nw-add-card")}</div>
+        <div class="nw-cards" aria-label="银行卡，左右滑动切换">${s.cards.map((c) => `<button aria-label="查看 ${h(c.name)} 尾号 ${h(c.tail)}" data-w="card:${h(c.id)}">${P.cardMarkup(c)}<span class="nw-card-meta"><b>${h(c.name)}</b><small>${c.id === defaultId ? "默认付款卡" : "尾号 " + h(c.tail)}</small></span></button>`).join("")}</div>
+        <div class="nw-monthly"><div><span>本月支出</span><strong>${M.money(expense)}</strong></div><div><span>本月收入</span><strong class="income">${M.money(income)}</strong></div></div>
+        <div class="nw-section"><h2>最近交易</h2></div><div class="nw-list">${rows(all.slice(0, 3))}</div>`;
+    }
+    if (page === "card") {
+      const c = s.cards.find((c) => c.id === selected);
+      if (!c) {
+        page = "home";
+        selected = "";
+        render();
+        return;
+      }
+      body = `${P.cardMarkup(c)}<div class="nw-group"><p><span>卡号</span><b>•••• ${h(c.tail)}</b></p><p><span>默认付款卡</span>${button("default", (s.defaultCardId || s.cards[0].id) === c.id ? "已设为默认" : "设为默认", "nw-inline-button")}</p></div><div class="nw-card-actions">${button("edit-balance", icon("plus") + " 余额管理")}</div><div class="nw-section"><h2>卡片交易</h2></div><div class="nw-list">${rows(all.filter((t) => t.bankCardId === c.id))}</div>${s.cards.length > 1 ? button("remove-card", "移除卡片", "nw-danger") : ""}`;
+    }
+    if (page === "activity")
+      body = `<div class="nw-search">${icon("search")}<input id="nw-search" placeholder="搜索店铺、备注或日期" aria-label="搜索交易" value="${h(query)}"></div><div class="nw-filters">${[
+        ["all", "全部"],
+        ["expense", "支出"],
+        ["income", "收入"],
+      ]
+        .map(
+          ([k, v]) =>
+            `<button data-w="filter:${k}" aria-pressed="${filter === k}">${v}</button>`,
+        )
+        .join(
+          "",
+        )}</div><div class="nw-list" id="nw-results">${activityRows()}</div>`;
+    if (page === "transaction") {
+      const t = all.find((t) => String(t.id) === selected),
+        c = t && s.cards.find((c) => c.id === t.bankCardId);
+      body = t
+        ? `<div class="nw-receipt"><i>${icon(txIcon(t))}</i><h2>${h(t.category)}</h2><strong>${t.type === "income" ? "+" : "−"}${M.money(t.amountCents ?? Math.round(t.amount * 100))}</strong><p>${icon("check")} 交易成功</p></div><div class="nw-group"><p><span>交易时间</span><b>${h(t.date)} ${h(t.time)}</b></p><p><span>付款卡片</span><b>${h(t.bankCardName || (c ? c.name + " · " + c.tail : "原账户余额"))}</b></p><p><span>交易编号</span><b class="nw-wrap">${h(t.id)}</b></p>${t.orderId ? `<p><span>关联订单</span>${button("order:" + t.orderId, "查看订单详情", "nw-inline-button")}</p>` : ""}${t.relativeCardId ? "<p><span>关联亲属卡</span><b>已关联</b></p>" : ""}<label>备注<input id="nw-note" value="${h(t.note || "")}" maxlength="300" placeholder="添加备注"></label></div>${button("save-note", "保存备注", "nw-primary")}`
+        : '<div class="nw-empty">找不到这条记录</div>';
+    }
+    if (page === "add" || page === "edit-card") {
+      const c =
+        page === "edit-card" ? s.cards.find((c) => c.id === selected) : null;
+      title = c ? "编辑卡片" : "添加卡片";
+      body = `<div id="nw-card-preview">${P.cardMarkup(c || { name: "MIU DAILY", tail: "2026", tone: "lavender", balanceCents: 0 })}</div><form data-form="${c ? "edit-card" : "card"}"><label>卡片名称<input name="name" required maxlength="30" value="${h(c?.name || "")}" placeholder="例如 MIU DAILY"></label><label>卡号后四位<input name="tail" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" value="${h(c?.tail || "")}" placeholder="2026"></label><fieldset class="nw-theme-picker"><legend>卡片外观</legend>${themes.map(([k, v]) => `<label title="${v}"><input type="radio" name="tone" value="${k}" ${(c?.tone || "lavender") === k ? "checked" : ""}><span data-tone="${k}"></span><small>${v}</small></label>`).join("")}</fieldset>${c ? "" : '<label>初始虚拟余额<input name="balance" type="number" min="0" step="0.01" value="0" required></label>'}<button class="nw-primary">${c ? "保存卡片" : "添加到钱包"}</button></form>`;
+    }
+    if (page === "balance")
+      body = `<h2 class="nw-settings-label">支付与配送</h2><div class="nw-list">${[
+        ["security", "lock", "支付密码"],
+        ["address", "pin", "收货信息"],
+        ["orders", "bag", "全部订单"],
+        ["family", "heart", "亲属卡"],
+      ]
+        .map(([a, i, l]) =>
+          button(
+            a,
+            `<i>${icon(i)}</i><span>${l}</span>${icon("chevron")}`,
+            "nw-setting",
+          ),
+        )
+        .join(
+          "",
+        )}</div><h2 class="nw-settings-label">账单与外观</h2><div class="nw-list">${[
+        ["record", "receipt", "手动记账"],
+        ["export", "activity", "导出账单"],
+        ["background", "spark", "钱包背景"],
+      ]
+        .map(([a, i, l]) =>
+          button(
+            a,
+            `<i>${icon(i)}</i><span>${l}</span>${icon("chevron")}`,
+            "nw-setting",
+          ),
+        )
+        .join("")}</div>`;
+    if (page === "balance-edit")
+      body = `<p class="nw-help">余额调整会记录到账单中。</p><form data-form="balance-edit"><label>选择卡片<select name="bank">${s.cards.map((c) => `<option value="${h(c.id)}" ${selected === c.id ? "selected" : ""}>${h(c.name)} · ${h(c.tail)}</option>`).join("")}</select></label><label>新的虚拟余额<input name="balance" type="number" min="0" step="0.01" value="${((s.cards.find((c) => c.id === selected) || s.cards[0]).balanceCents / 100).toFixed(2)}" required></label><button class="nw-primary">保存余额</button></form>`;
+    if (page === "address") {
+      const a = s.addresses.self || { name: "我", line: "你的住处 · 虚拟地址" };
+      body = `<form data-form="address"><label>收货人<input name="name" maxlength="60" required value="${h(a.name)}"></label><label>收货地址<input name="line" maxlength="200" required value="${h(a.line)}"></label><button class="nw-primary">保存收货信息</button></form>`;
+    }
+    if (page === "security")
+      body = `<div class="nw-settings-hero">${icon("lock")}<p>${s.security.hash ? "支付密码已设置。每次付款均需验证。" : "设置六位数字密码，用于小手机内付款。"}</p></div><div class="nw-group"><p><span>付款验证</span><b>六位支付密码</b></p><p><span>默认付款卡</span><b>${h((s.cards.find((c) => c.id === s.defaultCardId) || s.cards[0]).name)}</b></p></div>${button("change-pin", s.security.hash ? "修改支付密码" : "设置支付密码", "nw-primary")}<p class="nw-footnote">请记住你的密码，修改时需要验证原密码。</p>`;
+    if (page === "record")
+      body = `<form data-form="record"><label>交易名称<input name="category" required maxlength="80" placeholder="输入交易名称"></label><label>收支类型<select name="type"><option value="expense">支出</option><option value="income">收入</option></select></label><label>金额<input name="amount" required type="number" min="0.01" step="0.01"></label><label data-record-bank hidden>入账卡片<select name="bank">${s.cards.map((c) => `<option value="${h(c.id)}">${h(c.name)} · ${h(c.tail)}</option>`).join("")}</select></label><button class="nw-primary">保存记录</button></form>`;
+    if (page === "family")
+      body = `<div class="nw-list">${
+        family()
+          .map((x) =>
+            button(
+              "family-card:" + x.id,
+              `<i>${icon("heart")}</i><span><b>${h(x.c.name)}</b><small>${x.m.isSelf ? "我赠送的" : "TA 赠送的"} · ${x.m.walletFrozen ? "已冻结" : x.m.status === "received" ? "已领取" : x.m.status === "pending" ? "待领取" : "已退还"}</small></span><b>${M.money(Math.round(Number(x.m.amount) * 100))}</b>`,
+              "nw-setting",
+            ),
+          )
+          .join("") ||
+        '<div class="nw-empty">聊天中赠送或收到的亲属卡会显示在这里。</div>'
+      }</div>`;
+    if (page === "family-card" || page === "family-spend") {
+      const x = family().find((x) => x.id === selected);
+      if (x) {
+        const spent = all
+            .filter((t) => t.relativeCardId === x.id)
+            .reduce(
+              (n, t) => n + (t.amountCents ?? Math.round(t.amount * 100)),
+              0,
+            ),
+          remaining = Math.max(0, Math.round(Number(x.m.amount) * 100) - spent);
+        body =
+          page === "family-spend"
+            ? `<p class="nw-help">可用额度 ${M.money(remaining)}</p><form data-form="family-spend"><label>消费说明<input name="category" required maxlength="80"></label><label>金额<input type="number" name="amount" min="0.01" step="0.01" max="${remaining / 100}" required></label><button class="nw-primary">验证密码并记录</button></form>`
+            : `${P.cardMarkup({ name: x.c.name + "的亲属卡", tail: String(x.m.id).replace(/\D/g, "").slice(-4), tone: "rose", balanceCents: remaining })}<div class="nw-group"><p><span>已使用</span><b>${M.money(spent)}</b></p><p><span>状态</span><b>${x.m.walletFrozen ? "已冻结" : x.m.status === "received" ? "已领取" : x.m.status === "pending" ? "待领取" : "已退还"}</b></p><p><span>留言</span><b>${h(x.m.note || "你的消费我买单")}</b></p></div><div class="nw-card-actions">${button("family-chat", "查看聊天卡片")}${x.m.isSelf ? button("family-freeze", x.m.walletFrozen ? "恢复使用" : "冻结此卡") : ""}${!x.m.isSelf && x.m.status === "received" && !x.m.walletFrozen ? button("family-spend:" + x.id, "记录消费") : ""}</div><h2>消费明细</h2><div class="nw-list">${rows(all.filter((t) => t.relativeCardId === x.id))}</div>`;
+      }
+    }
+    const isRoot = ["home", "activity", "balance"].includes(page);
+    root.innerHTML = `<header class="${isRoot ? "nw-root-header" : ""}">${isRoot ? "" : button("back", icon("back"), "nw-icon-button")}<h1>${title}</h1>${isRoot ? button("desktop", icon("close"), "nw-icon-button") : page === "card" ? button("edit-card", "编辑", "nw-inline-button") : '<span class="nw-header-space"></span>'}</header><main>${body}<p class="nw-status" role="status" aria-live="polite"></p></main>${
+      isRoot
+        ? `<nav aria-label="钱包导航">${[
+            ["home", "card", "卡片"],
+            ["activity", "receipt", "账单"],
+            ["balance", "user", "设置"],
+          ]
+            .map(
+              ([a, i, l]) =>
+                `<button data-w="${a}" aria-current="${page === a ? "page" : "false"}">${icon(i)}<span>${l}</span></button>`,
+            )
+            .join("")}</nav>`
+        : ""
+    }`;
+    root.querySelector("main").scrollTop = scroll;
+    const slider = root.querySelector(".nw-cards");
+    if (slider) slider.scrollLeft = cardScroll;
+  }
+  const error = (e) => {
+    const node = root.querySelector("[role=status]");
+    if (node) node.textContent = e.message || String(e);
+  };
+  root.onclick = async (e) => {
+    const b = e.target.closest("[data-w]");
+    if (!b || processing) return;
+    if (
+      dirty &&
+      !["save-note"].includes(b.dataset.w) &&
+      !confirm("有未保存的修改，确定离开？")
+    )
+      return;
+    dirty = false;
+    const [a, ...parts] = b.dataset.w.split(":"),
+      id = parts.join(":");
+    try {
+      if (a === "desktop") {
+        root.hidden = true;
+        return;
+      }
+      if (a === "back") {
+        const prev = trail.pop() || ["home", ""];
+        dirty = false;
+        page = prev[0];
+        selected = prev[1];
+        render();
+        return;
+      }
+      if (a === "filter") {
+        filter = id;
+        render();
+        return;
+      }
+      if (["card", "transaction", "family-card", "family-spend"].includes(a)) {
+        go(a, id);
+        return;
+      }
+      if (a === "orders" || a === "order") {
+        window.MiuCommerce?.openOrders(id || null);
+        return;
+      }
+      if (a === "edit-balance") {
+        go("balance-edit", selected);
+        return;
+      }
+      if (a === "edit-card") {
+        go("edit-card", selected);
+        return;
+      }
+      if (a === "default") {
+        await P.mutate((s) => {
+          s.defaultCardId = selected;
+          return s;
+        });
+        return;
+      }
+      if (a === "save-note") {
+        const note = root.querySelector("#nw-note").value;
+        await P.mutate((s) => {
+          s.transactions.find((t) => String(t.id) === selected).note = note;
+          return s;
+        });
+        return;
+      }
+      if (a === "remove-card") {
+        const c = state().cards.find((c) => c.id === selected);
+        if (c.balanceCents !== 0) throw Error("请先把这张卡的虚拟余额调整为 0");
+        if (
+          state().orders.some(
+            (o) =>
+              o.paymentCardId === c.id &&
+              !o.cancelledAt &&
+              M.status(o).index < 3,
+          )
+        )
+          throw Error("这张卡仍有关联中的订单，请在完成或取消订单后移除");
+        if (confirm("移除这张虚拟卡片？交易记录会保留。")) {
+          await P.mutate((s) => M.removeCard(s, selected));
+          go("home");
+        }
+        return;
+      }
+      if (a === "change-pin") {
+        await P.changePin();
+        render();
+        return;
+      }
+      if (a === "family-chat") {
+        const x = family().find((x) => x.id === selected);
+        root.hidden = true;
+        openChatRoom(x.c.id);
+        return;
+      }
+      if (a === "family-freeze") {
+        const x = family().find((x) => x.id === selected);
+        x.m.walletFrozen = !x.m.walletFrozen;
+        await db.chats.put(x.c);
+        render();
+        return;
+      }
+      if (a === "export") {
+        const blob = new Blob(
+            [
+              JSON.stringify(
+                {
+                  cards: state().cards,
+                  transactions: state().transactions,
+                  orders: state().orders,
+                },
+                null,
+                2,
+              ),
+            ],
+            { type: "application/json" },
+          ),
+          url = URL.createObjectURL(blob),
+          link = document.createElement("a");
+        link.href = url;
+        link.download = "miu-wallet-statement.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+      if (a === "background") {
+        changeWalletBg("local");
+        return;
+      }
+      if (
+        [
+          "home",
+          "activity",
+          "balance",
+          "add",
+          "record",
+          "family",
+          "security",
+          "balance-edit",
+          "address",
+        ].includes(a)
+      )
+        go(a);
+    } catch (err) {
+      error(err);
+    }
+  };
+  root.oninput = (e) => {
+    if (e.target.id !== "nw-search") dirty = true;
+    if (e.target.id === "nw-search") {
+      query = e.target.value;
+      root.querySelector("#nw-results").innerHTML = activityRows();
+    }
+    if (e.target.closest("[data-form=card],[data-form=edit-card]")) {
+      const fd = new FormData(e.target.form);
+      root.querySelector("#nw-card-preview").innerHTML = P.cardMarkup({
+        name: fd.get("name") || "MIU DAILY",
+        tail: fd.get("tail") || "2026",
+        tone: fd.get("tone"),
+        balanceCents:
+          page === "edit-card"
+            ? state().cards.find((c) => c.id === selected)?.balanceCents || 0
+            : Math.max(0, Math.round(Number(fd.get("balance") || 0) * 100)),
+      });
+    }
+  };
+  root.onchange = (e) => {
+    dirty = true;
+    if (e.target.matches("[data-form=record] select[name=type]")) {
+      e.target.form.querySelector("[data-record-bank]").hidden =
+        e.target.value !== "income";
+    }
+    if (e.target.matches("[data-form=balance-edit] select")) {
+      const c = state().cards.find((c) => c.id === e.target.value);
+      e.target.form.elements.balance.value = (c.balanceCents / 100).toFixed(2);
+    }
+  };
+  root.onsubmit = async (e) => {
+    e.preventDefault();
+    if (processing) return;
+    processing = true;
+    const form = e.target,
+      fd = new FormData(form),
+      kind = form.dataset.form;
+    form
+      .querySelector("button[type=submit],button:not([type])")
+      ?.setAttribute("disabled", "");
+    try {
+      if (kind === "address") {
+        if (!String(fd.get("name")).trim() || !String(fd.get("line")).trim())
+          throw Error("请填写收货人和地址");
+        await P.mutate((s) => {
+          s.addresses.self = {
+            name: String(fd.get("name")).trim(),
+            line: String(fd.get("line")).trim(),
+          };
+          return s;
+        });
+        finish("balance");
+        return;
+      }
+      if (kind === "balance-edit") {
+        await P.mutate((s) =>
+          M.adjust(s, String(fd.get("bank")), fd.get("balance")),
+        );
+        finish("card", String(fd.get("bank")));
+        return;
+      }
+      if (kind === "card" || kind === "edit-card") {
+        const name = String(fd.get("name")).trim(),
+          tail = String(fd.get("tail")),
+          tone = String(fd.get("tone"));
+        if (!name || !/^\d{4}$/.test(tail))
+          throw Error("请填写卡片名称和四位尾号");
+        let id = selected;
+        await P.mutate((s) => {
+          if (
+            s.cards.some(
+              (c) => c.id !== id && c.name === name && c.tail === tail,
+            )
+          )
+            throw Error("这张卡片已添加");
+          if (kind === "card") {
+            id = crypto.randomUUID();
+            s.cards.push({ id, name, tail, tone, balanceCents: 0 });
+            s = M.adjust(s, id, fd.get("balance"));
+          } else
+            Object.assign(
+              s.cards.find((c) => c.id === id),
+              { name, tail, tone },
+            );
+          return s;
+        });
+        finish("card", id);
+        return;
+      }
+      const amount = M.cents(fd.get("amount"));
+      if (amount <= 0) throw Error("请输入大于 0 的金额");
+      let category = String(fd.get("category") || "").trim();
+      if (!category) throw Error("请填写交易说明");
+      let cardId = String(fd.get("bank") || ""),
+        type = String(fd.get("type") || "expense"),
+        relativeCardId;
+      if (kind === "family-spend") {
+        const x = family().find((x) => x.id === selected),
+          used = state()
+            .transactions.filter((t) => t.relativeCardId === selected)
+            .reduce(
+              (n, t) => n + (t.amountCents ?? Math.round(t.amount * 100)),
+              0,
+            );
+        if (
+          !x ||
+          x.m.isSelf ||
+          x.m.walletFrozen ||
+          x.m.status !== "received" ||
+          amount > Math.round(Number(x.m.amount) * 100) - used
+        )
+          throw Error("亲属卡状态或额度不足");
+        relativeCardId = selected;
+        type = "expense";
+      }
+      if (type === "expense") {
+        const auth = await P.authorize({ amount, title: category });
+        if (!auth) return;
+        cardId = auth.cardId;
+      }
+      let txId = "manual-" + crypto.randomUUID();
+      await P.mutate((s) => {
+        if(relativeCardId){const x=family().find(x=>x.id===relativeCardId),used=s.transactions.filter(t=>t.relativeCardId===relativeCardId).reduce((n,t)=>n+(t.amountCents??Math.round(t.amount*100)),0);if(!x||x.m.walletFrozen||x.m.status!=='received'||amount>Math.round(Number(x.m.amount)*100)-used)throw Error('亲属卡状态或额度不足');}
+        const c = s.cards.find((c) => c.id === cardId);
+        if (!c || (type === "expense" && c.balanceCents < amount))
+          throw Error("所选卡片余额不足");
+        M.tx(s, { id: txId, type, amount, category, bankCardId: cardId });
+        if (relativeCardId) s.transactions[0].relativeCardId = relativeCardId;
+        return s;
+      });
+      if (relativeCardId) {
+        const x = family().find((x) => x.id === relativeCardId);
+        x.m.walletSpent = state()
+          .transactions.filter((t) => t.relativeCardId === relativeCardId)
+          .reduce((n, t) => n + t.amount, 0);
+        await db.chats.put(x.c);
+      }
+      finish("transaction", txId);
+    } catch (err) {
+      error(err);
+    } finally {
+      ((processing = false), (dirty = false));
+      form.querySelector("button[disabled]")?.removeAttribute("disabled");
+    }
+  };
+  window.MiuWalletView = {
+    transactionForOrder(id) {
+      const t = state().transactions.find((t) => t.orderId === id);
+      if (t) go("transaction", String(t.id));
+    },
+  };
+  window.openWallet = () => {
+    root.hidden = false;
+    page = "home";
+    dirty = false;
+    selected = "";
+    trail = [];
+    render();
+  };
+  window.closeWallet = () => (root.hidden = true);
+  window.loadAndRenderWallet = () => {
+    if (!root.hidden) render();
+  };
+  window.addEventListener("miu-wallet-change", () => {
+    if (!root.hidden && !processing && !dirty) render();
+  });
 })();

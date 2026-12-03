@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
     referenceStyle.href = 'ios26-messages.css?v=5';
     root.append(referenceStyle);
     const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=3';root.append(interactions);
-    const commerceStyle=document.createElement('link');commerceStyle.rel='stylesheet';commerceStyle.href='commerce.css?v=1';root.append(commerceStyle);
+    const commerceStyle=document.createElement('link');commerceStyle.rel='stylesheet';commerceStyle.href='commerce.css?v=2';root.append(commerceStyle);
     const mcpStyle=document.createElement('link');mcpStyle.rel='stylesheet';mcpStyle.href='mcp/ios.css?v=3';root.append(mcpStyle);
     const extra = document.createElement('style');
     extra.textContent = `
