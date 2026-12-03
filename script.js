@@ -1861,7 +1861,11 @@ function renderMessages(chat, container = document.getElementById('roomMessages'
         let specialClass = '';
 
         // 1. 判断是否为转账消息
-        if (msg.type === 'transfer') {
+        if (msg.type === 'commerce_order' && window.MiuCommerce) {
+            specialClass = 'commerce-msg';
+            customContent = window.MiuCommerce.markup(msg);
+        }
+        else if (msg.type === 'transfer') {
             specialClass = 'transfer-msg';
             customContent = conversationTransferMarkup(msg);
         }
@@ -1991,6 +1995,10 @@ if (isSelf) {
 }
 
         
+        if (msg.type === 'commerce_order' && window.MiuCommerce) {
+            const sourceOrder = row.querySelector('.commerce-order-source');
+            if (sourceOrder) sourceOrder.replaceChildren(window.MiuCommerce.cardNode(msg, container.ownerDocument));
+        }
         lastSenderType = currentSenderType; 
         const textRow = row.querySelector('.conversation-text');
         if (textRow) {
@@ -4194,6 +4202,7 @@ async function generateAiReplyCore(chat, isRegenerate = false) {
     
     
     let systemPrompt = activeSystemPrompt + `\n\n` + getFullPersona(chat) + timeGapPrompt;
+    systemPrompt += window.MiuCommerce?.aiPrompt(chat) || '';
     if (typeof getCoupleStatusForAI === 'function') {
         systemPrompt += getCoupleStatusForAI(chat);
     }
@@ -4681,6 +4690,7 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
 
         const TRANS_SPLIT = "@@@TRANS@@@"; 
 
+        const commerceBatch = {id:crypto.randomUUID(),used:false};
         // 核心处理循环
         for (let i = 0; i < segments.length; i++) {
             // ★ 核心修复：获取当前虚拟时间快照 (false代表这是AI发的消息)
@@ -4719,6 +4729,8 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
                     } catch (e) {}
                 }
             }
+
+            if (window.MiuCommerce) mainText = await window.MiuCommerce.processAi(chat, mainText, commerceBatch);
 
             // --- 正则指令解析区 ---
 
@@ -4825,6 +4837,8 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
             mainText = mainText.replace(/\[TRANSFER_OP:([0-9.]+):([A-Z]+)\]/g, (match, id, action) => {
                 const targetMsg = chat.messages.find(m => m.id == id);
                 if (targetMsg && targetMsg.status === 'pending') {
+                    if (action !== 'RECEIVE' && action !== 'REFUND') return '';
+                    if (action === 'REFUND') window.MiuPay?.refundTransfer(targetMsg, chat);
                     targetMsg.status = (action === 'RECEIVE') ? 'received' : 'refunded';
                     updateChatLastMsg(chat);
                 }
@@ -9333,7 +9347,7 @@ function closeTransferModal() {
 }
 
 // 3. 我点击“转账”按钮 -> 发送给 AI
-function confirmSendTransfer() {
+async function confirmSendTransfer() {
     const amountVal = document.getElementById('transfer-amount').value;
     const noteVal = document.getElementById('transfer-note').value.trim() || "转账给你";
     
@@ -9348,13 +9362,16 @@ function confirmSendTransfer() {
 
     const vt = window.getVirtualTimeData(chat, true);
     const amountFixed = parseFloat(amountVal).toFixed(2);
-    if (typeof handleTransaction === 'function') {
-        handleTransaction('expense', parseFloat(amountVal), `转账 - ${chat.name}`);
-    }
+    let funded;
+    try { funded = await window.MiuPay.fundMessage('转账 - ' + chat.name, amountFixed); }
+    catch (error) { alert(error.message); return; }
+    if (!funded) return;
     // ★ 构造转账消息
     const msg = {
         id: Date.now(),
         type: 'transfer', // 标记类型
+        bankCardId: funded.cardId,
+        walletTransactionId: funded.txId,
         isSelf: true,     // 我发的
         time: vt.timeStr,
         virtualDate: vt.dateStr,
@@ -9431,7 +9448,7 @@ ${getFullPersona(chat)}
             const targetMsg = chat.messages.find(m => m.id === msgId);
             if (targetMsg) {
                 if (result.action === 'RECEIVE') targetMsg.status = 'received';
-                else targetMsg.status = 'refunded';
+                else { window.MiuPay?.refundTransfer(targetMsg, chat); targetMsg.status = 'refunded'; }
             }
             
             // AI 发送回复消息
@@ -10405,7 +10422,7 @@ function closeRelativeCardModal() {
 }
 
 // 3. 确认发送 (绑定钱包支出)
-function confirmSendRelativeCard() {
+async function confirmSendRelativeCard() {
     const amountVal = document.getElementById('rc-amount').value;
     const noteVal = document.getElementById('rc-note').value.trim() || "你的消费我买单";
     
@@ -10419,9 +10436,10 @@ function confirmSendRelativeCard() {
     if (!chat) return;
 
     // ★★★ 核心：记录钱包支出 ★★★
-    if (typeof handleTransaction === 'function') {
-        handleTransaction('expense', parseFloat(amountVal), `赠送亲属卡 - ${chat.name}`);
-    }
+    let funded;
+    try { funded = await window.MiuPay.fundMessage('赠送亲属卡 - ' + chat.name, parseFloat(amountVal).toFixed(2)); }
+    catch (error) { alert(error.message); return; }
+    if (!funded) return;
 
     const vt = window.getVirtualTimeData(chat, true);
     
@@ -10429,6 +10447,8 @@ function confirmSendRelativeCard() {
     const msg = {
         id: Date.now(),
         type: 'relative_card', // 专门的类型
+        bankCardId: funded.cardId,
+        walletTransactionId: funded.txId,
         isSelf: true,
         time: vt.timeStr,
         virtualDate: vt.dateStr,
@@ -15164,3 +15184,4 @@ async function handleWbDocImport(input) {
     }
     input.value = '';
 }
+
