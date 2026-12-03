@@ -862,3 +862,11 @@ p{margin:0}img{max-width:100%;object-fit:cover;display:block}a{color:inherit}ifr
   -webkit-backdrop-filter:none;backdrop-filter:none;
  }
 }
+
+/* CESHI voice identity: open, rounded syllable clusters rather than the KISS comb. */
+.voice-wave{height:34px;gap:2px;justify-content:center;min-width:0;flex:1;overflow:hidden}
+.voice-wave i{display:block;flex:1 1 2.5px;width:2.5px;min-width:1px;max-width:3px;border-radius:999px;background:currentColor;opacity:.85}
+.voice-wave i.played{opacity:1;background:var(--wave-played)}
+@media(max-width:360px){.voice-wave{gap:1.5px}.voice-wave i{max-width:2.5px}}
+:host([custom-user]) .sent .voice-wave{color:var(--cs-user-ink);--wave-played:var(--cs-user-ink)}
+:host([custom-ai]) .received .voice-wave{color:var(--cs-ai-ink);--wave-played:var(--cs-ai-ink)}

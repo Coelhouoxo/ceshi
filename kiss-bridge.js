@@ -12,8 +12,23 @@ document.addEventListener('DOMContentLoaded', () => {
     shapes.send = shapes.up;
     shapes.undo = '<circle cx="12" cy="12" r="9"/><path d="m10 8-3 3 3 3m-3-3h6a3 3 0 0 1 0 6"/>';
     const svg = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (shapes[name] || shapes.plus) + '</svg>';
+    // Stable decorative envelope: rounded syllable clusters, distinct from KISS's dense level bars.
+    function voiceWaveHeights(seed, count = 30) {
+        let hash = 2166136261;
+        for (const letter of String(seed)) hash = Math.imul(hash ^ letter.codePointAt(0), 16777619) >>> 0;
+        const random = () => { hash = (Math.imul(hash, 1664525) + 1013904223) >>> 0; return hash / 4294967296; };
+        const phase = random() * Math.PI;
+        return Array.from({length: count}, (_, i) => {
+            const x = i / (count - 1);
+            const edge = Math.sin(Math.PI * x) ** .55;
+            const phrase = .36 + .64 * Math.abs(Math.sin(x * Math.PI * 3 + phase));
+            const articulation = .42 + random() * .58;
+            const pause = i > 2 && i < count - 3 && random() < .12;
+            return pause ? 4 : Math.round(4 + 26 * edge * phrase * articulation);
+        });
+    }
     const layout = "<link rel=\"stylesheet\" href=\"${asset}\"><div class=\"surface\"><div class=\"wallpaper\"></div><svg class=\"bubble-outline-defs\" width=\"0\" height=\"0\" aria-hidden=\"true\"><defs><linearGradient id=\"ki-incoming-rim\" x1=\"0%\" y1=\"20%\" x2=\"100%\" y2=\"80%\"><stop offset=\"0%\" stop-color=\"#e8e7ff\" stop-opacity=\".34\"/><stop offset=\"60%\" stop-color=\"#aecbe6\" stop-opacity=\".20\"/><stop offset=\"100%\" stop-color=\"#60b3d5\" stop-opacity=\".07\"/></linearGradient></defs></svg><main class=\"history\" aria-label=\"\u804a\u5929\u4fe1\u606f\" tabindex=\"-1\"></main><div class=\"edge-haze edge-top\"></div><div class=\"edge-haze edge-bottom\"></div><section class=\"reply-focus\" aria-label=\"\u56de\u590d\u4f1a\u8bdd\" hidden><div class=\"reply-feed\"></div></section><header class=\"floating-header\"><button class=\"glass back\" aria-label=\"\u8fd4\u56de\u804a\u5929\u5217\u8868\">${svg('back')}<span class=\"unread-count\" hidden></span></button><div class=\"contact\"><button type=\"button\" class=\"contact-avatar\" aria-label=\"\u67e5\u770b\u89d2\u8272\u5fc3\u58f0\"><img class=\"avatar\" alt=\"\"></button><button type=\"button\" class=\"glass name\" aria-label=\"\u6253\u5f00\u804a\u5929\u8bbe\u7f6e\"><b></b><svg viewBox=\"0 0 6 13\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M1.11 1.08a1.22 1.22 0 0 1 1.66.49l2.25 4.42a1.16 1.16 0 0 1 0 1.02l-2.25 4.42a1.22 1.22 0 0 1-2.15-1.16L2.54 6.5.62 2.73a1.22 1.22 0 0 1 .49-1.65Z\"/></svg></button></div><button class=\"glass video\" aria-label=\"\u901a\u8bdd\">${svg('video')}</button><button class=\"glass reply-close\" aria-label=\"\u5173\u95ed\u56de\u590d\u4f1a\u8bdd\" hidden>${svg('close')}</button></header><div class=\"typing\" role=\"status\" hidden>\u2022\u2022\u2022</div><button class=\"glass jump\" aria-label=\"\u8df3\u5230\u6700\u65b0\u6d88\u606f\" hidden>${svg('down')}<span></span></button><footer class=\"composer\"><div class=\"compose-row\"><button class=\"glass add\" aria-label=\"\u804a\u5929\u529f\u80fd\" aria-expanded=\"false\">${svg('plus')}</button><div class=\"glass input-capsule\"><textarea rows=\"1\" aria-label=\"iMessage\u4fe1\u606f\" placeholder=\"iMessage\u4fe1\u606f\" enterkeyhint=\"send\"></textarea><button class=\"submit\" aria-label=\"\u83b7\u53d6\u56de\u590d\">${svg('wave')}</button></div></div></footer><button class=\"tools-dismiss\" aria-label=\"\u6536\u8d77\u529f\u80fd\" hidden></button><section class=\"tools glass\" aria-label=\"\u804a\u5929\u529f\u80fd\" hidden><div class=\"tools-scroll\"></div></section><section class=\"selection glass\" hidden><button data-original=\"cancel-multi-select-btn\">\u53d6\u6d88</button><b></b><button data-original=\"delete-selected-btn\">\u5220\u9664</button><button data-original=\"collect-selected-btn\">\u6536\u85cf</button></section><div class=\"menu-layer\" hidden></div></div>";
-    root.innerHTML = layout.replace('${asset}', 'kiss-view.css?v=1').replace(/\$\{svg\('([^']+)'\)\}/g, (_, name) => svg(name));
+    root.innerHTML = layout.replace('${asset}', 'kiss-view.css?v=voice-wave-2').replace(/\$\{svg\('([^']+)'\)\}/g, (_, name) => svg(name));
     const referenceStyle = document.createElement('link');
     referenceStyle.rel = 'stylesheet';
     referenceStyle.href = 'ios26-messages.css?v=5';
@@ -295,9 +310,11 @@ document.addEventListener('DOMContentLoaded', () => {
             play.innerHTML = '<svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
             const wave = document.createElement('span');
             wave.className = 'voice-wave';
-            for (let i=0;i<48;i++) {
+            wave.setAttribute('aria-hidden', 'true');
+            const waveformSeed = key + ':' + (content.querySelector('.voice-trans-result')?.textContent || content.textContent);
+            for (const height of voiceWaveHeights(waveformSeed)) {
                 const bar = document.createElement('i');
-                bar.style.height = (23 + Math.sin(i*.62)*1.45 + Math.sin(i*1.89)*1.05) + 'px';
+                bar.style.height = height + 'px';
                 wave.append(bar);
             }
             const duration = document.createElement('span');
