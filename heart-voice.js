@@ -126,22 +126,53 @@
         parent.append(el);
         return el;
     }
-    function showHistoryDetail(entry) {
+    let historyEntries = [], historyIndex = 0, listScroll = 0;
+    const archiveHeading = overlay.querySelector('.hv-history-heading');
+    function archivePortrait(parent) {
+        const portrait = overlay.querySelector('.hv-profile > .hv-portrait').cloneNode(true);
+        portrait.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        parent.append(portrait);
+    }
+    function showHistoryDetail(entry, index) {
+        if (historyDetail.hidden) listScroll = overlay.querySelector('.hv-scroll').scrollTop;
+        historyIndex = index;
         historyList.hidden = true;
+        archiveHeading.hidden = true;
         historyDetail.hidden = false;
         historyDetail.replaceChildren();
-        addText(historyDetail, 'p', 'hv-history-date', historyDate(entry.createdAt));
-        addText(historyDetail, 'h3', 'hv-history-quote', entry.voice.quote);
-        addText(historyDetail, 'p', 'hv-history-text', entry.voice.content);
-        addText(historyDetail, 'h4', 'hv-history-label', '碎碎念');
-        addText(historyDetail, 'p', 'hv-history-text', entry.voice.mutter);
-        if (entry.voice.bottomText && entry.voice.bottomText !== entry.voice.content) {
-            addText(historyDetail, 'h4', 'hv-history-label', '那时的寄语');
-            addText(historyDetail, 'p', 'hv-history-text', entry.voice.bottomText);
-        }
+        document.getElementById('hvDialogTitle').textContent = '那时的心声';
+        overlay.querySelector('.hv-close').setAttribute('aria-label', '返回历史心声列表');
+        const voice = entry.voice || {};
+        const meta = addText(historyDetail, 'div', 'hv-snapshot-meta', '');
+        addText(meta, 'span', 'hv-archive-kicker', 'SAVED MOMENT');
+        addText(meta, 'time', 'hv-history-date', historyDate(entry.createdAt));
+        const profile = addText(historyDetail, 'section', 'hv-snapshot-profile', '');
+        archivePortrait(profile);
+        const identity = addText(profile, 'div', 'hv-snapshot-identity', '');
+        addText(identity, 'h3', '', activeChat.name || '角色');
+        addText(identity, 'p', 'hv-snapshot-tags', voice.mbti);
+        if (voice.quote) addText(historyDetail, 'p', 'hv-history-quote', voice.quote);
+        const sections = [['心声', voice.content], ['碎碎念', voice.mutter], ['那时的寄语', voice.bottomText]];
+        sections.forEach(([label, text], i) => {
+            if (!text || (i === 2 && text === voice.content)) return;
+            const article = addText(historyDetail, 'section', 'hv-snapshot-section', '');
+            addText(article, 'h4', 'hv-history-label', label);
+            addText(article, 'p', 'hv-history-text', text);
+        });
+        const pager = addText(historyDetail, 'nav', 'hv-history-pager', '');
+        pager.setAttribute('aria-label', '翻阅历史心声');
+        const newer = addText(pager, 'button', '', '较新一篇');
+        newer.type = 'button'; newer.disabled = index === 0;
+        newer.onclick = () => showHistoryDetail(historyEntries[index - 1], index - 1);
+        addText(pager, 'span', '', (index + 1) + ' / ' + historyEntries.length);
+        const older = addText(pager, 'button', '', '较早一篇');
+        older.type = 'button'; older.disabled = index === historyEntries.length - 1;
+        older.onclick = () => showHistoryDetail(historyEntries[index + 1], index + 1);
         overlay.querySelector('.hv-scroll').scrollTop = 0;
+        historyDetail.tabIndex = -1;
+        historyDetail.focus({preventScroll:true});
     }
-    function showHistory() {
+    function showHistory(restore = false) {
         setMenu(false);
         overlay.querySelector('.hv-profile').hidden = true;
         overlay.querySelector('.hv-tabs').hidden = true;
@@ -149,22 +180,38 @@
         historyView.hidden = false;
         historyList.hidden = false;
         historyDetail.hidden = true;
+        archiveHeading.hidden = false;
         document.getElementById('hvDialogTitle').textContent = '历史心声';
         overlay.querySelector('.hv-close').setAttribute('aria-label', '返回心声主页');
         historyList.replaceChildren();
-        const entries = [...(activeChat?.heartVoiceHistory || [])].reverse();
-        if (!entries.length) addText(historyList, 'p', 'hv-empty', '还没有历史心声，新的心声生成后会自动保存在这里。');
-        entries.forEach(entry => {
+        historyEntries = [...(activeChat?.heartVoiceHistory || [])].reverse();
+        overlay.querySelector('[data-hv-history-count]').textContent = historyEntries.length + ' 篇';
+        if (!historyEntries.length) {
+            const empty = addText(historyList, 'div', 'hv-archive-empty', '');
+            addText(empty, 'span', 'hv-archive-empty-mark', '♡');
+            addText(empty, 'h3', '', '故事，慢慢收藏');
+            addText(empty, 'p', '', '新的心声生成后，会自动收进这里。');
+        }
+        let lastMonth = '';
+        historyEntries.forEach((entry, index) => {
+            const date = entry.createdAt ? new Date(entry.createdAt) : null;
+            const validDate = date && !Number.isNaN(date.getTime());
+            const month = validDate ? date.toLocaleDateString('zh-CN', {year:'numeric',month:'long'}) : '最初的心声';
+            if (month !== lastMonth) { addText(historyList, 'h4', 'hv-archive-month', month); lastMonth = month; }
             const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'hv-history-entry';
-            addText(button, 'time', 'hv-history-date', historyDate(entry.createdAt));
-            addText(button, 'strong', 'hv-history-entry-title', entry.voice.quote || '那时的心声');
-            addText(button, 'span', 'hv-history-excerpt', entry.voice.content);
-            button.onclick = () => showHistoryDetail(entry);
+            button.type = 'button'; button.className = 'hv-history-entry';
+            const rail = addText(button, 'span', 'hv-history-day', '');
+            addText(rail, 'strong', '', validDate ? String(date.getDate()).padStart(2, '0') : '♡');
+            addText(rail, 'span', '', validDate ? date.toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'}) : '初见');
+            const card = addText(button, 'span', 'hv-history-card', '');
+            addText(card, 'strong', 'hv-history-entry-title', entry.voice?.quote || '那时的心声');
+            addText(card, 'span', 'hv-history-excerpt', entry.voice?.content);
+            addText(card, 'span', 'hv-history-read', '阅读这篇心声');
+            button.onclick = () => showHistoryDetail(entry, index);
             historyList.append(button);
         });
-        overlay.querySelector('.hv-scroll').scrollTop = 0;
+        overlay.querySelector('.hv-scroll').scrollTop = restore ? listScroll : 0;
+        if (restore) historyList.querySelectorAll('.hv-history-entry')[historyIndex]?.focus({preventScroll:true});
     }
     function showProfile() {
         historyView.hidden = true;
@@ -174,9 +221,9 @@
         document.getElementById('hvDialogTitle').textContent = '心声';
         overlay.querySelector('.hv-close').setAttribute('aria-label', '关闭心声');
     }
-    overlay.querySelector('[data-hv-history]').onclick = showHistory;
+    overlay.querySelector('[data-hv-history]').onclick = () => showHistory();
     overlay.querySelector('.hv-close').onclick = () => {
-        if (!historyView.hidden && !historyDetail.hidden) showHistory();
+        if (!historyView.hidden && !historyDetail.hidden) showHistory(true);
         else if (!historyView.hidden) showProfile();
         else window.closeHeartVoice();
     };
@@ -245,7 +292,7 @@
         if (event.key === 'Escape') {
             event.preventDefault();
             if (!menu.hidden) { setMenu(false); menuButton.focus(); }
-            else window.closeHeartVoice();
+            else overlay.querySelector('.hv-close').click();
         }
         if (event.key !== 'Tab') return;
         const focusable = [...panel.querySelectorAll('button:not([disabled])')].filter(el => el.tabIndex >= 0 && !el.closest('[hidden]'));
@@ -254,3 +301,4 @@
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
 })();
+
