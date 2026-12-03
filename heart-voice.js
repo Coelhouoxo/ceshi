@@ -1,4 +1,4 @@
-/* Keep the existing heart-voice data and generator; only adapt its presentation. */
+/* Presentation only: the existing heart-voice generator and prompts stay intact. */
 (() => {
     'use strict';
     const overlay = document.getElementById('heart-voice-overlay');
@@ -7,16 +7,66 @@
     const originalClose = window.closeHeartVoice;
     const panel = overlay.querySelector('.hv-panel');
     const tabs = [...overlay.querySelectorAll('[data-hv-tab]')];
-    let returnFocus;
+    const views = [...overlay.querySelectorAll('[role="tabpanel"]')];
+    const posts = [...overlay.querySelectorAll('[data-hv-post]')];
+    const follow = overlay.querySelector('[data-hv-follow]');
+    const menu = overlay.querySelector('[data-hv-options]');
+    const menuButton = overlay.querySelector('[data-hv-menu]');
+    let returnFocus, storageKey, state = {}, toastTimer, copyPost;
+    const read = id => document.getElementById(id).textContent;
     function selectTab(tab) {
         tabs.forEach(button => {
             const active = button.dataset.hvTab === tab;
             button.setAttribute('aria-selected', String(active));
             button.tabIndex = active ? 0 : -1;
         });
-        document.getElementById('hvThoughts').hidden = tab !== 'thoughts';
-        // The reflection also acts as the footer below the thought thread.
-        document.getElementById('hvAbout').setAttribute('role', tab === 'about' ? 'tabpanel' : 'region');
+        views.forEach(view => { view.hidden = view.id !== 'hvView-' + tab; });
+        setMenu(false);
+    }
+    function setMenu(open) {
+        menu.hidden = !open;
+        menuButton.setAttribute('aria-expanded', String(open));
+    }
+    function notify(text) {
+        const toast = overlay.querySelector('.hv-toast');
+        clearTimeout(toastTimer);
+        toast.textContent = text;
+        toast.hidden = false;
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 1800);
+    }
+    function save() {
+        try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) { /* Viewing remains available if storage is full. */ }
+    }
+    function updateActions() {
+        follow.textContent = state.followed ? '已关注' : '关注';
+        follow.setAttribute('aria-pressed', String(!!state.followed));
+        posts.forEach(post => {
+            const item = state[post.dataset.hvPost] || {};
+            for (const action of ['like','repost']) {
+                const button = post.querySelector('[data-hv-action="' + action + '"]');
+                const active = !!item[action];
+                button.setAttribute('aria-pressed', String(active));
+                button.setAttribute('aria-label', action === 'like' ? (active ? '取消赞' : '赞') : (active ? '取消转发' : '转发'));
+            }
+        });
+        const target = overlay.querySelector('[data-hv-reposts]');
+        target.replaceChildren();
+        posts.forEach(post => {
+            if (!state[post.dataset.hvPost]?.repost) return;
+            const clone = post.cloneNode(true);
+            clone.removeAttribute('data-hv-post');
+            clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            clone.querySelector('.hv-actions').remove();
+            clone.querySelector('.hv-post-more')?.remove();
+            target.append(clone);
+        });
+        overlay.querySelector('[data-hv-reposts-empty]').hidden = !!target.children.length;
+    }
+    async function copy(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            notify('已复制');
+        } catch (_) { notify('暂时无法复制，请长按文字复制'); }
     }
     tabs.forEach((button, index) => {
         button.onclick = () => selectTab(button.dataset.hvTab);
@@ -28,6 +78,42 @@
             tabs[next].focus();
         };
     });
+    follow.onclick = () => { state.followed = !state.followed; save(); updateActions(); };
+    overlay.querySelector('[data-hv-message]').onclick = () => {
+        window.closeHeartVoice();
+        const input = document.querySelector('ceshi-kiss-view')?.shadowRoot?.querySelector('textarea') || document.getElementById('msgInput');
+        input?.focus();
+    };
+    menuButton.onclick = () => {
+        copyPost = null;
+        overlay.querySelector('[data-hv-copy-label]').textContent = '复制个人简介';
+        setMenu(menu.hidden);
+    };
+    overlay.querySelector('[data-hv-copy-profile]').onclick = () => {
+        setMenu(false);
+        copy(copyPost ? read('hvName') + '\n' + copyPost.querySelector('.hv-post-text').textContent : [read('hvName'),read('hvTags'),read('hvQuote')].join('\n'));
+    };
+    panel.addEventListener('click', event => {
+        const button = event.target.closest('[data-hv-action]');
+        if (!button) return;
+        const post = button.closest('[data-hv-post]');
+        const key = post.dataset.hvPost;
+        const action = button.dataset.hvAction;
+        if (action === 'more') {
+            copyPost = post;
+            overlay.querySelector('[data-hv-copy-label]').textContent = '复制串文';
+            setMenu(true);
+        } else if (action === 'reply') {
+            selectTab('replies');
+            overlay.querySelector('.hv-tabs').scrollIntoView({block:'nearest'});
+        } else if (action === 'share') {
+            copy(read('hvName') + '\n' + post.querySelector('.hv-post-text').textContent);
+        } else {
+            state[key] ||= {};
+            state[key][action] = !state[key][action];
+            save(); updateActions();
+        }
+    });
     window.openHeartVoice = function () {
         returnFocus = document.activeElement?.shadowRoot?.activeElement || document.activeElement;
         originalOpen();
@@ -35,12 +121,16 @@
         const nameEl = document.getElementById('hvName');
         const name = nameEl.textContent.replace(/^Hi 我是@/, '');
         nameEl.textContent = name;
+        const handle = name.replace(/^@/, '').replace(/\s+/g, '_');
         const tags = document.getElementById('hvTags');
-        tags.textContent = tags.textContent.replace(/^◎/, '');
-        overlay.querySelectorAll('[data-hv-name]').forEach(el => { el.textContent = name; });
-        overlay.querySelectorAll('[data-hv-handle]').forEach(el => { el.textContent = '@' + name; });
+        tags.textContent = tags.textContent.replace(/^◎/, '').replace(/\s*\|\s*/g, ' · ');
+        const quote = document.getElementById('hvQuote');
+        quote.textContent = quote.textContent.replace(/^「([\s\S]*)」$/, '$1');
+        document.getElementById('hvSign').textContent = '仅与你分享';
+        overlay.querySelectorAll('[data-hv-name]').forEach(el => { el.textContent = handle; });
+        overlay.querySelectorAll('[data-hv-handle]').forEach(el => { el.textContent = handle; });
         const src = document.getElementById('hvAvatar').getAttribute('src');
-        overlay.querySelectorAll('.hv-portrait img,[data-hv-avatar]').forEach(img => {
+        overlay.querySelectorAll('.hv-portrait img').forEach(img => {
             const initial = img.nextElementSibling;
             initial.textContent = Array.from(name)[0] || '·';
             img.hidden = !src;
@@ -49,8 +139,19 @@
             if (src) img.src = src;
             else img.removeAttribute('src');
         });
-        selectTab('thoughts');
+        // Keep UI interactions local and independent of model input and heart-voice content.
+        storageKey = 'ceshi.heartVoice.ui.' + (typeof currentChatId === 'undefined' ? name : currentChatId);
+        try { state = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (_) { state = {}; }
+        if (typeof state !== 'object' || Array.isArray(state)) state = {};
+        const contentKey = [read('hvMainContent'),read('hvMutter'),read('hvBottomText')].join('\n');
+        if (state.contentKey !== contentKey) state = {followed:!!state.followed,contentKey};
+        overlay.querySelector('[data-hv-reply-preview]').textContent = read('hvMainContent');
+        const reflection = overlay.querySelector('[data-hv-post="reflection"]');
+        reflection.hidden = !read('hvBottomText').trim() || read('hvBottomText').trim() === read('hvMainContent').trim();
+        updateActions();
+        selectTab('threads');
         overlay.querySelector('.hv-scroll').scrollTop = 0;
+        overlay.querySelector('.hv-toast').hidden = true;
         overlay.setAttribute('aria-hidden', 'false');
         document.body.classList.add('hv-open');
         overlay.querySelector('.hv-close').focus({preventScroll:true});
@@ -60,12 +161,18 @@
         originalClose();
         overlay.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('hv-open');
+        setMenu(false);
+        clearTimeout(toastTimer);
         if (wasOpen && returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
     };
     overlay.addEventListener('keydown', event => {
-        if (event.key === 'Escape') { event.preventDefault(); window.closeHeartVoice(); }
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            if (!menu.hidden) { setMenu(false); menuButton.focus(); }
+            else window.closeHeartVoice();
+        }
         if (event.key !== 'Tab') return;
-        const focusable = [...panel.querySelectorAll('button:not([disabled])')].filter(el => el.tabIndex >= 0 && !el.hidden);
+        const focusable = [...panel.querySelectorAll('button:not([disabled])')].filter(el => el.tabIndex >= 0 && !el.closest('[hidden]'));
         const first = focusable[0], last = focusable[focusable.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
