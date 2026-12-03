@@ -1,6 +1,6 @@
 /* Threads profile geometry, contained in the small phone's compact overlay. */
 #heart-voice-overlay{padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));box-sizing:border-box;background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overscroll-behavior:contain}
-#heart-voice-overlay .hv-panel{position:relative;width:min(100%,390px);height:min(78dvh,760px);min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:24px;background:#fff;color:#101010;box-shadow:0 24px 90px #0003;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:left;animation:hv-enter .2s ease-out;-webkit-font-smoothing:antialiased;color-scheme:light}
+#heart-voice-overlay .hv-panel{position:relative;width:min(100%,390px);height:min(78dvh,760px);min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:24px;background:#fff;color:#101010;box-shadow:0 24px 90px #0003;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:left;animation:none;-webkit-font-smoothing:antialiased;color-scheme:light}
 #heart-voice-overlay .hv-panel *{box-sizing:border-box}
 #heart-voice-overlay .hv-panel [hidden]{display:none!important}
 #heart-voice-overlay .hv-panel :is(p,h2,h3){margin:0}
@@ -57,7 +57,24 @@
 #heart-voice-overlay .hv-menu button+button{border-top:1px solid #eee}
 #heart-voice-overlay .hv-menu svg{width:20px;height:20px}
 #heart-voice-overlay .hv-post-content>.hv-repost-caption{font-size:12px;color:#999;margin-bottom:8px}
-body.hv-open{overflow:hidden}
-@keyframes hv-enter{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+html.hv-open,html.hv-open body{overflow:hidden}
+
 @media(prefers-reduced-motion:reduce){#heart-voice-overlay .hv-panel{animation:none}}
 @media(max-height:500px){#heart-voice-overlay .hv-panel{height:84dvh}}
+
+/* Reveal only once content is ready. Avoid nested backdrop layers over the liquid chat. */
+#heart-voice-overlay{transition:none;opacity:1;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.36)}
+#heart-voice-overlay .hv-profile-meta{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#heart-voice-overlay .hv-profile-meta [data-hv-history]{display:flex;align-items:center;gap:5px;color:#777;font-size:12px!important;min-height:30px;white-space:nowrap}
+#heart-voice-overlay .hv-profile-meta svg{width:15px;height:15px}
+#heart-voice-overlay .hv-history-heading{padding:22px 18px 18px;border-bottom:1px solid #eee}
+#heart-voice-overlay .hv-history-heading h3{font-size:23px;line-height:1.3;letter-spacing:-.5px;font-weight:700}
+#heart-voice-overlay .hv-history-heading p{font-size:13px;color:#999;margin-top:8px}
+#heart-voice-overlay .hv-history-entry{display:flex;flex-direction:column;gap:7px;width:100%;padding:18px;text-align:left;border-bottom:1px solid #eee}
+#heart-voice-overlay .hv-history-date{font-size:12px;color:#999;line-height:1.5}
+#heart-voice-overlay .hv-history-entry-title{font-size:15px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+#heart-voice-overlay .hv-history-excerpt{font-size:13px;color:#888;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#heart-voice-overlay [data-hv-history-detail]{padding:22px 18px 28px}
+#heart-voice-overlay .hv-history-view .hv-history-quote{font-size:21px;line-height:1.5;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#heart-voice-overlay .hv-history-view .hv-history-text{font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:18px}
+#heart-voice-overlay .hv-history-label{font-size:12px;color:#999;margin:26px 0 -10px;font-weight:500}

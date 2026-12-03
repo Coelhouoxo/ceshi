@@ -4645,13 +4645,15 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
         }
 
         if (parsedObj.heartVoice) {
-            chat.currentHeartVoice = {
+            const generatedVoice = {
                 mbti: parsedObj.heartVoice.mbti || "未知",
                 quote: parsedObj.heartVoice.quote || "...",
                 content: parsedObj.heartVoice.content || "...",
                 mutter: parsedObj.heartVoice.mutter || "...",
                 bottomText: parsedObj.heartVoice.bottomText || "..."
             };
+            if (window.HeartVoiceStore) window.HeartVoiceStore.record(chat, generatedVoice);
+            else chat.currentHeartVoice = generatedVoice;
             saveData(); 
         }
 

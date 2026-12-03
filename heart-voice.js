@@ -3,8 +3,6 @@
     'use strict';
     const overlay = document.getElementById('heart-voice-overlay');
     if (!overlay) return;
-    const originalOpen = window.openHeartVoice;
-    const originalClose = window.closeHeartVoice;
     const panel = overlay.querySelector('.hv-panel');
     const tabs = [...overlay.querySelectorAll('[data-hv-tab]')];
     const views = [...overlay.querySelectorAll('[role="tabpanel"]')];
@@ -12,9 +10,13 @@
     const follow = overlay.querySelector('[data-hv-follow]');
     const menu = overlay.querySelector('[data-hv-options]');
     const menuButton = overlay.querySelector('[data-hv-menu]');
-    let returnFocus, storageKey, state = {}, toastTimer, copyPost;
+    let returnFocus, storageKey, state = {}, toastTimer, copyPost, activeChat, selectedTab = 'threads';
+    const historyView = overlay.querySelector('[data-hv-history-view]');
+    const historyList = overlay.querySelector('[data-hv-history-list]');
+    const historyDetail = overlay.querySelector('[data-hv-history-detail]');
     const read = id => document.getElementById(id).textContent;
     function selectTab(tab) {
+        selectedTab = tab;
         tabs.forEach(button => {
             const active = button.dataset.hvTab === tab;
             button.setAttribute('aria-selected', String(active));
@@ -114,13 +116,84 @@
             save(); updateActions();
         }
     });
+    function historyDate(timestamp) {
+        return timestamp ? new Date(timestamp).toLocaleString('zh-CN', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '首次保存的心声';
+    }
+    function addText(parent, tag, className, text) {
+        const el = document.createElement(tag);
+        el.className = className;
+        el.textContent = text || '';
+        parent.append(el);
+        return el;
+    }
+    function showHistoryDetail(entry) {
+        historyList.hidden = true;
+        historyDetail.hidden = false;
+        historyDetail.replaceChildren();
+        addText(historyDetail, 'p', 'hv-history-date', historyDate(entry.createdAt));
+        addText(historyDetail, 'h3', 'hv-history-quote', entry.voice.quote);
+        addText(historyDetail, 'p', 'hv-history-text', entry.voice.content);
+        addText(historyDetail, 'h4', 'hv-history-label', '碎碎念');
+        addText(historyDetail, 'p', 'hv-history-text', entry.voice.mutter);
+        if (entry.voice.bottomText && entry.voice.bottomText !== entry.voice.content) {
+            addText(historyDetail, 'h4', 'hv-history-label', '那时的寄语');
+            addText(historyDetail, 'p', 'hv-history-text', entry.voice.bottomText);
+        }
+        overlay.querySelector('.hv-scroll').scrollTop = 0;
+    }
+    function showHistory() {
+        setMenu(false);
+        overlay.querySelector('.hv-profile').hidden = true;
+        overlay.querySelector('.hv-tabs').hidden = true;
+        views.forEach(view => { view.hidden = true; });
+        historyView.hidden = false;
+        historyList.hidden = false;
+        historyDetail.hidden = true;
+        document.getElementById('hvDialogTitle').textContent = '历史心声';
+        overlay.querySelector('.hv-close').setAttribute('aria-label', '返回心声主页');
+        historyList.replaceChildren();
+        const entries = [...(activeChat?.heartVoiceHistory || [])].reverse();
+        if (!entries.length) addText(historyList, 'p', 'hv-empty', '还没有历史心声，新的心声生成后会自动保存在这里。');
+        entries.forEach(entry => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'hv-history-entry';
+            addText(button, 'time', 'hv-history-date', historyDate(entry.createdAt));
+            addText(button, 'strong', 'hv-history-entry-title', entry.voice.quote || '那时的心声');
+            addText(button, 'span', 'hv-history-excerpt', entry.voice.content);
+            button.onclick = () => showHistoryDetail(entry);
+            historyList.append(button);
+        });
+        overlay.querySelector('.hv-scroll').scrollTop = 0;
+    }
+    function showProfile() {
+        historyView.hidden = true;
+        overlay.querySelector('.hv-profile').hidden = false;
+        overlay.querySelector('.hv-tabs').hidden = false;
+        selectTab(selectedTab);
+        document.getElementById('hvDialogTitle').textContent = '心声';
+        overlay.querySelector('.hv-close').setAttribute('aria-label', '关闭心声');
+    }
+    overlay.querySelector('[data-hv-history]').onclick = showHistory;
+    overlay.querySelector('.hv-close').onclick = () => {
+        if (!historyView.hidden && !historyDetail.hidden) showHistory();
+        else if (!historyView.hidden) showProfile();
+        else window.closeHeartVoice();
+    };
     window.openHeartVoice = function () {
+        if (overlay.classList.contains('show')) return;
+        activeChat = typeof chatList !== 'undefined' ? chatList.find(chat => String(chat.id) === String(currentChatId)) : null;
+        if (!activeChat) return;
         returnFocus = document.activeElement?.shadowRoot?.activeElement || document.activeElement;
-        originalOpen();
-        if (!overlay.classList.contains('show')) return;
+        const before = JSON.stringify([activeChat.heartVoiceProfile,activeChat.heartVoiceHistory?.length,activeChat.currentHeartVoice?.mbti]);
+        const data = window.HeartVoiceStore.current(activeChat);
+        const after = JSON.stringify([activeChat.heartVoiceProfile,activeChat.heartVoiceHistory?.length,activeChat.currentHeartVoice?.mbti]);
+        if (before !== after && typeof db !== 'undefined') Promise.resolve(db.chats.put(activeChat)).catch(error => console.error('心声保存失败', error));
         const nameEl = document.getElementById('hvName');
-        const name = nameEl.textContent.replace(/^Hi 我是@/, '');
+        const name = activeChat.name || '角色';
         nameEl.textContent = name;
+        for (const [id,key] of [['hvTags','mbti'],['hvQuote','quote'],['hvMainContent','content'],['hvMutter','mutter'],['hvBottomText','bottomText']]) document.getElementById(id).textContent = data[key];
+        const avatarSrc = activeChat.avatar || '';
         const handle = name.replace(/^@/, '').replace(/\s+/g, '_');
         const tags = document.getElementById('hvTags');
         tags.textContent = tags.textContent.replace(/^◎/, '').replace(/\s*\|\s*/g, ' · ');
@@ -129,15 +202,16 @@
         document.getElementById('hvSign').textContent = '仅与你分享';
         overlay.querySelectorAll('[data-hv-name]').forEach(el => { el.textContent = handle; });
         overlay.querySelectorAll('[data-hv-handle]').forEach(el => { el.textContent = handle; });
-        const src = document.getElementById('hvAvatar').getAttribute('src');
+        const src = avatarSrc;
         overlay.querySelectorAll('.hv-portrait img').forEach(img => {
             const initial = img.nextElementSibling;
             initial.textContent = Array.from(name)[0] || '·';
-            img.hidden = !src;
-            initial.hidden = !!src;
+            img.onload = () => { img.hidden = false; initial.hidden = true; };
             img.onerror = () => { img.hidden = true; initial.hidden = false; };
-            if (src) img.src = src;
-            else img.removeAttribute('src');
+            if (src) {
+                if (img.getAttribute('src') !== src) { img.hidden = true; initial.hidden = false; img.src = src; }
+                if (img.complete && img.naturalWidth > 0) { img.hidden = false; initial.hidden = true; }
+            } else { img.hidden = true; initial.hidden = false; img.removeAttribute('src'); }
         });
         // Keep UI interactions local and independent of model input and heart-voice content.
         storageKey = 'ceshi.heartVoice.ui.' + (typeof currentChatId === 'undefined' ? name : currentChatId);
@@ -149,18 +223,20 @@
         const reflection = overlay.querySelector('[data-hv-post="reflection"]');
         reflection.hidden = !read('hvBottomText').trim() || read('hvBottomText').trim() === read('hvMainContent').trim();
         updateActions();
-        selectTab('threads');
+        selectedTab = 'threads';
+        showProfile();
         overlay.querySelector('.hv-scroll').scrollTop = 0;
         overlay.querySelector('.hv-toast').hidden = true;
         overlay.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('hv-open');
+        document.documentElement.classList.add('hv-open');
+        overlay.classList.add('show');
         overlay.querySelector('.hv-close').focus({preventScroll:true});
     };
     window.closeHeartVoice = function () {
         const wasOpen = overlay.classList.contains('show');
-        originalClose();
+        overlay.classList.remove('show');
         overlay.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('hv-open');
+        document.documentElement.classList.remove('hv-open');
         setMenu(false);
         clearTimeout(toastTimer);
         if (wasOpen && returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
