@@ -300,7 +300,7 @@
         )
         .join(
           "",
-        )}</div><div class="mc-order-list">${list.map((o) => btn("order:" + o.id, `<div class="mc-order-row-heading"><span>${icon(o.kind === "food" ? "food" : "bag")} ${h(o.items[0].store)}</span><b>${h(M.status(o).label)}</b></div><div class="mc-order-row-body">${photo(o.items[0])}<div><h3>${h(o.items[0].name)}${o.items.length > 1 ? " 等" : ""}</h3><p>${o.sender === "ai" ? "TA 送给你" : "送给 " + h(o.recipientName)} · ${o.items.reduce((n, i) => n + i.qty, 0)} 件</p><small>${new Date(o.createdAt).toLocaleString("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}</small></div><strong>${M.money(o.total)}</strong></div>`, "mc-order-row")).join("") || `<div class="mc-empty">${icon("receipt")}<h3>还没有订单</h3></div>`}</div>`;
+        )}</div><div class="mc-order-list">${list.map((o) => btn("order:" + o.id, `<div class="mc-order-row-heading"><span>${icon(o.kind === "food" ? "food" : "bag")} ${h(o.items[0].store)}</span><b>${h(M.status(o).label)}</b></div><div class="mc-order-row-body">${photo(o.items[0])}<div><h3>${h(o.items[0].name)}${o.items.length > 1 ? " 等" : ""}</h3><p>${o.familyCardId ? "亲属卡消费 · "+h(o.recipientName) : o.sender === "ai" ? "TA 送给你" : "送给 " + h(o.recipientName)} · ${o.items.reduce((n, i) => n + i.qty, 0)} 件</p><small>${new Date(o.createdAt).toLocaleString("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}</small></div><strong>${M.money(o.total)}</strong></div>`, "mc-order-row")).join("") || `<div class="mc-empty">${icon("receipt")}<h3>还没有订单</h3></div>`}</div>`;
     }
     if (page === "order") {
       const o = order(selectedOrder);
@@ -313,19 +313,19 @@
           labels = food
             ? ["商家接单", "准备餐点", "骑手配送", "已送达"]
             : ["确认订单", "仓库备货", "包裹运输", "已送达"];
-        body = `<section class="mc-tracking-hero"><span class="mc-order-brand">${food ? "Uber Eats" : "amazon"} · ${o.sender === "ai" ? "对方赠送" : "送给 " + h(o.recipientName)}</span><h1>${h(st.label)}</h1><p>${o.cancelledAt ? "款项已退回原付款卡" : st.index === 3 ? "订单已完成" : food ? "预计 " + new Date(o.createdAt + M.timeline(o)[3]).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) + " 前送达" : "预计 " + new Date(o.createdAt + 129600000).toLocaleDateString("zh-CN", { month: "long", day: "numeric" }) + " 送达"}</p>${!o.cancelledAt ? `<div class="mc-progress">${labels.map((label, i) => `<div class="${i <= st.index ? "done" : ""}"><i>${i < st.index ? icon("check") : icon(i === 2 ? "truck" : i === 3 ? "gift" : i === 1 ? "bag" : "receipt")}</i><span>${label}</span></div>`).join("")}</div>` : ""}</section>${!o.cancelledAt ? `<div class="mc-map" aria-label="虚拟配送路线示意"><svg viewBox="0 0 380 170" fill="none" aria-hidden="true"><rect width="380" height="170" fill="#edf0e9"/><path d="M0 38h380M0 120h380M60 0v170M225 0v170M330 0v170" stroke="#fff" stroke-width="14"/><path d="m0 160 130-65 70 75M135 0v60l245 35" stroke="#fff" stroke-width="9"/><path d="M70 115h80V42h155" stroke="#1d7752" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><circle cx="70" cy="115" r="12" fill="#1d7752"/><circle cx="70" cy="115" r="4" fill="#fff"/><circle cx="305" cy="42" r="12" fill="#222"/><path d="m300 42 4 4 6-8" stroke="#fff" stroke-width="2"/></svg><span>${icon("truck")} ${food ? "骑手配送路线" : "包裹配送路线"}</span></div>` : ""}<p class="mc-tracking-note">模拟配送进度</p><section class="mc-order-block"><h2>${icon("pin")} 收货信息</h2><b>${h(o.address.name)}</b><p>${h(o.address.line)}</p>${o.note ? `<div class="mc-order-note">${icon("heart")}<span>${h(o.note)}</span></div>` : ""}</section><section class="mc-order-block"><h2>${icon("bag")} ${h(o.items[0].store)}${o.items.some((i) => i.store !== o.items[0].store) ? " 等店铺" : ""}</h2><p class="mc-distance">${h(o.items[0].distance)} · ${h(o.items[0].eta)}</p>${o.items.map((p) => `<div class="mc-checkout-item">${photo(p)}<div><b>${h(p.name)}</b><small>${h(p.option)} × ${p.qty}</small></div><strong>${M.money(p.price * p.qty)}</strong></div>`).join("")}${totalsForOrder(o)}</section><section class="mc-order-block"><h2>${icon("receipt")} 订单信息</h2><dl><dt>订单编号</dt><dd>${h(o.id)}</dd><dt>下单时间</dt><dd>${new Date(o.createdAt).toLocaleString("zh-CN")}</dd><dt>付款方式</dt><dd>${h(o.paymentCardName)}</dd><dt>配送单号</dt><dd>${h(o.tracking)}</dd></dl>${o.sender === "user" ? btn("wallet-order:" + o.id, "查看钱包流水", "mc-receipt-link") : ""}</section>${
+        body = `<section class="mc-tracking-hero"><span class="mc-order-brand">${food ? "Uber Eats" : "amazon"} · ${o.familyCardId ? "亲属卡订单" : o.sender === "ai" ? "对方赠送" : "送给 " + h(o.recipientName)}</span><h1>${h(st.label)}</h1><p>${o.cancelledAt ? (o.familyCardId ? "款项与额度已原路退回" : "款项已退回原付款卡") : st.index === 3 ? "订单已完成" : food ? "预计 " + new Date(o.createdAt + M.timeline(o)[3]).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) + " 前送达" : "预计 " + new Date(o.createdAt + 129600000).toLocaleDateString("zh-CN", { month: "long", day: "numeric" }) + " 送达"}</p>${!o.cancelledAt ? `<div class="mc-progress">${labels.map((label, i) => `<div class="${i <= st.index ? "done" : ""}"><i>${i < st.index ? icon("check") : icon(i === 2 ? "truck" : i === 3 ? "gift" : i === 1 ? "bag" : "receipt")}</i><span>${label}</span></div>`).join("")}</div>` : ""}</section>${!o.cancelledAt ? `<div class="mc-map" aria-label="配送路线示意"><svg viewBox="0 0 380 170" fill="none" aria-hidden="true"><rect width="380" height="170" fill="#edf0e9"/><path d="M0 38h380M0 120h380M60 0v170M225 0v170M330 0v170" stroke="#fff" stroke-width="14"/><path d="m0 160 130-65 70 75M135 0v60l245 35" stroke="#fff" stroke-width="9"/><path d="M70 115h80V42h155" stroke="#1d7752" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><circle cx="70" cy="115" r="12" fill="#1d7752"/><circle cx="70" cy="115" r="4" fill="#fff"/><circle cx="305" cy="42" r="12" fill="#222"/><path d="m300 42 4 4 6-8" stroke="#fff" stroke-width="2"/></svg><span>${icon("truck")} ${food ? "骑手配送路线" : "包裹配送路线"}</span></div>` : ""}<section class="mc-order-block"><h2>${icon("pin")} 收货信息</h2><b>${h(o.address.name)}</b><p>${h(o.address.line)}</p>${o.note ? `<div class="mc-order-note">${icon("heart")}<span>${h(o.note)}</span></div>` : ""}</section><section class="mc-order-block"><h2>${icon("bag")} ${h(o.items[0].store)}${o.items.some((i) => i.store !== o.items[0].store) ? " 等店铺" : ""}</h2><p class="mc-distance">${h(o.items[0].distance)} · ${h(o.items[0].eta)}</p>${o.items.map((p) => `<div class="mc-checkout-item">${photo(p)}<div><b>${h(p.name)}</b><small>${h(p.option)} × ${p.qty}</small></div><strong>${M.money(p.price * p.qty)}</strong></div>`).join("")}${totalsForOrder(o)}</section><section class="mc-order-block"><h2>${icon("receipt")} 订单信息</h2><dl><dt>订单编号</dt><dd>${h(o.id)}</dd><dt>下单时间</dt><dd>${new Date(o.createdAt).toLocaleString("zh-CN")}</dd><dt>付款方式</dt><dd>${h(o.paymentCardName)}</dd><dt>配送单号</dt><dd>${h(o.tracking)}</dd></dl>${(o.sender === "user" || o.familyCardId) ? btn("wallet-order:" + o.id, "查看钱包流水", "mc-receipt-link") : ""}</section>${
           !o.cancelledAt
             ? `<div class="mc-logistics"><h2>配送动态</h2>${labels
                 .slice(0, st.index + 1)
                 .reverse()
                 .map(
                   (l, i) =>
-                    `<div><i></i><span><b>${l}</b><small>${new Date(st.index - i === 3 && o.deliveredAt ? o.deliveredAt : o.createdAt + M.timeline(o)[st.index - i]).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span></div>`,
+                    `<div><i></i><span><b>${l}</b><p class="mc-logistics-detail">${(food ? ["餐厅已确认订单，正在安排制作", "餐点制作中，完成后将安排取餐", "餐点已取出，正在送往收货地址", "订单已送达收货地址"] : ["订单已确认，商品等待出库", "商品正在打包，等待承运", "包裹已出库，正在前往配送站", "包裹已签收"])[st.index-i]}</p><small>${new Date(st.index - i === 3 && o.deliveredAt ? o.deliveredAt : o.createdAt + M.timeline(o)[st.index - i]).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span></div>`,
                 )
                 .join("")}</div>`
             : ""
         }`;
-        dock = `<div class="mc-order-actions">${o.sender === "user" && !o.cancelledAt && st.index < 2 ? btn("cancel-order:" + o.id, "取消订单并退款", "mc-secondary") : ""}${!o.cancelledAt && st.index >= 2 && !o.deliveredAt ? btn("receive-order:" + o.id, "确认收货", "mc-primary") : ""}${o.sender === "user" ? btn("again:" + o.id, "再次购买", "mc-secondary") : ""}</div>`;
+        dock = `<div class="mc-order-actions">${(o.sender === "user" || o.familyCardId) && !o.cancelledAt && st.index < 2 ? btn("cancel-order:" + o.id, "取消订单并退款", "mc-secondary") : ""}${!o.cancelledAt && st.index >= 2 && !o.deliveredAt ? btn("receive-order:" + o.id, "确认收货", "mc-primary") : ""}${o.sender === "user" ? btn("again:" + o.id, "再次购买", "mc-secondary") : ""}</div>`;
         if(!dock.includes("data-c="))dock="";
       }
     }
@@ -374,6 +374,7 @@
     return true;
   }
   function descriptionFor(o) {
+    if(o.familyCardId) return `[亲属卡消费：${o.items.map(p=>p.name+' ×'+p.qty).join('、')}；商店 ${o.items[0].store}；合计 ${M.money(o.total)}；${o.sender==='ai'?'你使用用户赠送的亲属卡，已扣除用户指定付款卡余额':'用户使用你赠送的亲属卡，已扣除该卡额度'}；收货人 ${o.address.name}；留言 ${o.note||'无'}]`;
     return `[${o.sender === "user" ? "用户送给你" : "你送给用户"}的${o.kind === "food" ? "外卖" : "礼物"}：${o.items.map((p) => p.name + " ×" + p.qty).join("、")}；商店 ${o.items[0].store}；合计 ${M.money(o.total)}；${o.sender === "user" ? "用户" : "你"}已付款；收货人 ${o.address.name}；留言 ${o.note || "无"}]`;
   }
   function messageFor(o, chat) {
@@ -740,7 +741,7 @@
     b.className = "mc-chat-card";
     b.dataset.kind = o.kind;
     b.dataset.orderId = o.id;
-    b.innerHTML = `<span class="mc-chat-top"><b>${icon(o.kind === "food" ? "food" : "gift")} ${o.kind === "food" ? "Uber Eats" : "amazon gift"}</b><small>${o.sender === "ai" ? "对方赠送" : "送给 " + h(o.recipientName)}</small></span><span class="mc-chat-cover">${photo(o.items[0])}<span>${h(st.label)}</span></span><span class="mc-chat-copy"><strong>${h(o.items[0].store)}</strong><span>${h(o.items.map((i) => i.name).join(" · "))}</span>${o.note ? `<em>“${h(o.note)}”</em>` : ""}<span class="mc-chat-meta"><b>${M.money(o.total)}</b><small>${h(o.items[0].distance)}</small></span></span><span class="mc-chat-footer"><span>${o.cancelledAt ? "已退款" : o.sender === "ai" ? "对方已付款" : "已付款"} · 查看${o.kind === "food" ? "配送" : "物流"}详情</span>${icon("chevron")}</span>`;
+    b.innerHTML = `<span class="mc-chat-top"><b>${icon(o.kind === "food" ? "food" : "gift")} ${o.kind === "food" ? "Uber Eats" : "amazon gift"}</b><small>${o.familyCardId ? "亲属卡订单" : o.sender === "ai" ? "对方赠送" : "送给 " + h(o.recipientName)}</small></span><span class="mc-chat-cover">${photo(o.items[0])}<span>${h(st.label)}</span></span><span class="mc-chat-copy"><strong>${h(o.items[0].store)}</strong><span>${h(o.items.map((i) => i.name).join(" · "))}</span>${o.note ? `<em>“${h(o.note)}”</em>` : ""}<span class="mc-chat-meta"><b>${M.money(o.total)}</b><small>${h(o.items[0].distance)}</small></span></span><span class="mc-chat-footer"><span>${o.cancelledAt ? "已退款" : o.familyCardId ? "亲属卡已付款" : o.sender === "ai" ? "对方已付款" : "已付款"} · 查看${o.kind === "food" ? "配送" : "物流"}详情</span>${icon("chevron")}</span>`;
     b.setAttribute(
       "aria-label",
       (o.kind === "food" ? "外卖" : "礼物") +
@@ -763,7 +764,7 @@
   }
   function aiPrompt(chat) {
     return (
-      "\n【小手机外卖与购物礼物】你可以主动给用户送已付款的虚拟外卖或礼物。只能使用下面目录中的商品ID，数量1到5，不可向用户扣钱。指令独占一段回复：[FOOD_GIFT:商品ID:数量:留言] 或 [SHOP_GIFT:商品ID:数量:留言]。例如 [FOOD_GIFT:coffee-oat:1:忙完记得喝一口]。每次回复最多送一份。收到用户的订单时，按其内容自然回应，不要声称真实商家配送。可选商品：\n" +
+      (window.MiuFamily?.aiPrompt(chat)||'') + "\n【小手机外卖与购物礼物】你可以主动给用户送已付款的虚拟外卖或礼物。只能使用下面目录中的商品ID，数量1到5，赠礼由你付款。只有 FAMILY_BUY 指令可以使用用户已授权的亲属卡扣款。指令独占一段回复：[FOOD_GIFT:商品ID:数量:留言] 或 [SHOP_GIFT:商品ID:数量:留言]。例如 [FOOD_GIFT:coffee-oat:1:忙完记得喝一口]。每次回复最多送一份。收到用户的订单时，按其内容自然回应，不要声称真实商家配送。可选商品：\n" +
       C.map(
         (p) =>
           `${p.kind === "food" ? "FOOD_GIFT" : "SHOP_GIFT"}:${p.id} = ${p.name} (${M.money(p.price)}，${p.store})`,
@@ -771,7 +772,20 @@
     );
   }
   async function processAi(chat, text, batch) {
-    let clean = String(text);
+    window.MiuFamily?.sync();
+    let clean = await window.MiuFamily.process(chat,String(text));
+    for(const match of [...clean.matchAll(/\[FAMILY_BUY:([^\]\n]+):([a-z0-9-]+):(\d+):([^\]\n]*)\]/gi)]){
+      clean=clean.replace(match[0],'');if(batch.used)continue;
+      const p=C.find(p=>p.id===match[2]),qty=Number(match[3]);if(!p||qty<1||qty>5)continue;
+      const card=P.data().familyCards.find(f=>f.id===match[1]&&f.direction==='out'&&f.chatId===String(chat.id));
+      if(!card||card.frozen||card.status==='refunded')continue;
+      let bought;
+      try {
+        await P.mutate(s=>{const f=s.familyCards.find(f=>f.id===card.id);if(f.status==='pending')f.status='received';const r=M.purchase(s,{id:'FAMILY-'+batch.id,chatId:String(chat.id),kind:p.kind,lines:[{productId:p.id,qty,option:p.options[0]}],address:s.addresses[String(chat.id)]||{name:chat.name,line:chat.name+'的住处'},sender:'ai',recipientName:chat.name,note:match[4],familyCardId:f.id});bought=r.order;return r.state;});
+        const msg=chat.messages.find(m=>String(m.id)===String(card.messageId));if(msg){msg.status='received';await db.chats.put(chat);}
+        batch.used=true;await syncOrder(bought);
+      }catch(error){console.warn('亲属卡付款未完成',error.message);clean+='\n（亲属卡付款未完成：'+error.message+'）';}
+    }
     const matches = [
       ...clean.matchAll(
         /\[(FOOD_GIFT|SHOP_GIFT):([a-z0-9-]+):(\d+):([^\]\n]*)\]/gi,
@@ -856,7 +870,9 @@
         node.querySelector(".mc-chat-footer>span").textContent =
           (o.cancelledAt
             ? "已退款"
-            : o.sender === "ai"
+            : o.familyCardId
+              ? "亲属卡已付款"
+              : o.sender === "ai"
               ? "对方已付款"
               : "已付款") +
           " · 查看" +

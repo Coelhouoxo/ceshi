@@ -34,7 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
     referenceStyle.href = 'ios26-messages.css?v=5';
     root.append(referenceStyle);
     const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=3';root.append(interactions);
-    const commerceStyle=document.createElement('link');commerceStyle.rel='stylesheet';commerceStyle.href='commerce.css?v=2';root.append(commerceStyle);
+    const commerceStyle=document.createElement('link');commerceStyle.rel='stylesheet';commerceStyle.href='commerce.css?v=3';root.append(commerceStyle);
+    const richStyle=document.createElement('link');richStyle.rel='stylesheet';richStyle.href='chat-cards.css?v=1';root.append(richStyle);
     const mcpStyle=document.createElement('link');mcpStyle.rel='stylesheet';mcpStyle.href='mcp/ios.css?v=3';root.append(mcpStyle);
     const extra = document.createElement('style');
     extra.textContent = `
@@ -288,9 +289,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const message=chat?.messages?.[Number(content.dataset.index)];
             if(message)line.append(window.MiuCommerce.cardNode(message));
         } else if(coupleSource){
+            const chat=chatList.find(c=>String(c.id)===String(currentChatId));
             const card=document.createElement('button');card.type='button';card.className='cp-chat-invite';
             const accepted=coupleSource.classList.contains('accepted'),rejected=coupleSource.classList.contains('rejected');
-            const title=document.createElement('strong'),detail=document.createElement('span');title.textContent=accepted?'情侣关系已建立':rejected?'情侣邀请未接受':'情侣空间邀请';detail.textContent=accepted?'查看我们的空间':rejected?'查看邀请详情':'查看邀请';card.append(title,detail);card.style.cssText='width:240px;padding:22px;text-align:left;border:1px solid #ddd;border-radius:18px;background:#fff;color:#111;cursor:pointer';title.style.cssText='display:block;font-size:16px;margin-bottom:12px';detail.style.cssText='display:block;font-size:13px;color:#737373';card.onclick=()=>window.MiuCouplePages?.openInvite(currentChatId);line.append(card);
+            const eyebrow=document.createElement('span');eyebrow.className='cp-eyebrow';eyebrow.textContent='情侣空间';
+            const pair=document.createElement('span');pair.className='cp-pair';
+            for(const src of [typeof globalData!=='undefined'?globalData.userAvatar:'',chat?.avatar]){const avatar=document.createElement(src?'img':'span');avatar.className='cp-person';if(src){avatar.src=src;avatar.alt='';}else avatar.textContent='♡';pair.append(avatar);}
+            const heart=document.createElement('span');heart.className='cp-heart';heart.innerHTML=window.MiuPay.icon('heart');pair.append(heart);
+            const title=document.createElement('strong');title.textContent=accepted?'我们的情侣空间':rejected?'邀请已结束':'邀请你成为我的另一半';
+            const names=document.createElement('span');names.className='cp-names';names.textContent='我  &  '+(chat?.name||'TA');
+            const foot=document.createElement('span');foot.className='cp-footer';foot.innerHTML='<span>'+(accepted?'已建立情侣关系':rejected?'查看邀请详情':'查看邀请')+'</span>'+window.MiuPay.icon('chevron');
+            card.append(eyebrow,pair,title,names,foot);card.onclick=()=>window.MiuCouplePages?.openInvite(currentChatId);line.append(card);
+        } else if(content.querySelector('[data-family-message]') && window.MiuFamily){
+            const chat=chatList.find(c=>String(c.id)===String(currentChatId));
+            const message=chat?.messages?.[Number(content.dataset.index)];
+            if(message)line.append(window.MiuFamily.node(message,chat));
         } else if (content.classList.contains('conversation-text')) {
             const bubble = document.createElement('div');
             bubble.className = 'message-bubble';

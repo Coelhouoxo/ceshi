@@ -1866,3 +1866,5 @@
 .mc-chat-copy>em {font-size:12px}
 
 @media(max-width:350px){.mc-detail-image,.mc-store-hero{margin-inline:-14px}}
+
+.mc-logistics-detail{font-size:12px!important;line-height:1.6;color:#858b87;margin:5px 0 4px!important}.mc-map{border-radius:20px!important;box-shadow:inset 0 0 0 1px #162b2010}.mc-map>span{border:1px solid #ffffffcc;box-shadow:0 5px 16px #173b2115;backdrop-filter:blur(12px)}.mc-logistics>div:first-of-type>span>b{color:#22744f}.mc-logistics>div:first-of-type>i{box-shadow:0 0 0 5px #2c94691a}

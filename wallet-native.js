@@ -95,6 +95,7 @@
   function render() {
     const scroll = root.querySelector("main")?.scrollTop || 0;
     const cardScroll = root.querySelector(".nw-cards")?.scrollLeft || 0;
+    window.MiuFamily?.sync();
     const s = state(),
       all = s.transactions;
     orderKinds=new Map(s.orders.map(o=>[o.id,o.kind]));
@@ -114,6 +115,7 @@
     let body = "",
       title =
         {
+          background: "钱包背景",
           home: "钱包",
           activity: "账单",
           card: "我的卡片",
@@ -203,6 +205,7 @@
         .join("")}</div>`;
     if (page === "balance-edit")
       body = `<p class="nw-help">余额调整会记录到账单中。</p><form data-form="balance-edit"><label>选择卡片<select name="bank">${s.cards.map((c) => `<option value="${h(c.id)}" ${selected === c.id ? "selected" : ""}>${h(c.name)} · ${h(c.tail)}</option>`).join("")}</select></label><label>新的虚拟余额<input name="balance" type="number" min="0" step="0.01" value="${((s.cards.find((c) => c.id === selected) || s.cards[0]).balanceCents / 100).toFixed(2)}" required></label><button class="nw-primary">保存余额</button></form>`;
+    if (page === 'background') body = `<div class="nw-group"><p><span>当前背景</span><b>${s.bgImage?'自定义图片':'默认背景'}</b></p></div><div class="nw-card-actions">${button('choose-background','选择图片')}${s.bgImage?button('remove-background','移除背景'):''}</div>`;
     if (page === "address") {
       const a = s.addresses.self || { name: "我", line: "你的住处 · 虚拟地址" };
       body = `<form data-form="address"><label>收货人<input name="name" maxlength="60" required value="${h(a.name)}"></label><label>收货地址<input name="line" maxlength="200" required value="${h(a.line)}"></label><button class="nw-primary">保存收货信息</button></form>`;
@@ -227,17 +230,12 @@
     if (page === "family-card" || page === "family-spend") {
       const x = family().find((x) => x.id === selected);
       if (x) {
-        const spent = all
-            .filter((t) => t.relativeCardId === x.id)
-            .reduce(
-              (n, t) => n + (t.amountCents ?? Math.round(t.amount * 100)),
-              0,
-            ),
-          remaining = Math.max(0, Math.round(Number(x.m.amount) * 100) - spent);
+        const fc=s.familyCards.find(f=>f.id===x.id), spent=fc?.spentCents||0,
+          remaining=fc?M.familyRemaining(fc):Math.max(0,Math.round(Number(x.m.amount)*100)-spent);
         body =
           page === "family-spend"
             ? `<p class="nw-help">可用额度 ${M.money(remaining)}</p><form data-form="family-spend"><label>消费说明<input name="category" required maxlength="80"></label><label>金额<input type="number" name="amount" min="0.01" step="0.01" max="${remaining / 100}" required></label><button class="nw-primary">验证密码并记录</button></form>`
-            : `${P.cardMarkup({ name: x.c.name + "的亲属卡", tail: String(x.m.id).replace(/\D/g, "").slice(-4), tone: "rose", balanceCents: remaining })}<div class="nw-group"><p><span>已使用</span><b>${M.money(spent)}</b></p><p><span>状态</span><b>${x.m.walletFrozen ? "已冻结" : x.m.status === "received" ? "已领取" : x.m.status === "pending" ? "待领取" : "已退还"}</b></p><p><span>留言</span><b>${h(x.m.note || "你的消费我买单")}</b></p></div><div class="nw-card-actions">${button("family-chat", "查看聊天卡片")}${x.m.isSelf ? button("family-freeze", x.m.walletFrozen ? "恢复使用" : "冻结此卡") : ""}${!x.m.isSelf && x.m.status === "received" && !x.m.walletFrozen ? button("family-spend:" + x.id, "记录消费") : ""}</div><h2>消费明细</h2><div class="nw-list">${rows(all.filter((t) => t.relativeCardId === x.id))}</div>`;
+            : `${window.MiuFamily.markup(x.m,x.c).replace(/ data-family-message="[^"]*"/,'')}<div class="nw-group"><p><span>已使用</span><b>${M.money(spent)}</b></p><p><span>付款方式</span><b>${h(fc?.direction==='out'?(s.cards.find(c=>c.id===fc.bankCardId)?.name||'原付款卡'):x.c.name+'的亲属卡')}</b></p><p><span>状态</span><b>${x.m.walletFrozen ? "已冻结" : x.m.status === "received" ? "已领取" : x.m.status === "pending" ? "待领取" : "已退还"}</b></p><p><span>留言</span><b>${h(x.m.note || "你的消费我买单")}</b></p></div><div class="nw-card-actions">${button("family-chat", "查看聊天卡片")}${x.m.isSelf && x.m.status!=="refunded" ? button("family-freeze", x.m.walletFrozen ? "恢复使用" : "冻结此卡") + button("family-revoke", "撤销授权") : ""}</div><h2>消费明细</h2><div class="nw-list">${rows(all.filter((t) => t.relativeCardId === x.id))}</div>`;
       }
     }
     const isRoot = ["home", "activity", "balance"].includes(page);
@@ -353,9 +351,16 @@
         openChatRoom(x.c.id);
         return;
       }
+      if (a === 'family-revoke') {
+        const x=family().find(x=>x.id===selected);if(!x?.m.isSelf)return;
+        if(!confirm('撤销后，对方将无法继续使用这张亲属卡。已付款订单不受影响。'))return;
+        await P.mutate(s=>{const f=s.familyCards.find(f=>f.id===selected);if(f)f.status='refunded';return s;});
+        x.m.status='refunded';await db.chats.put(x.c);render();return;
+      }
       if (a === "family-freeze") {
         const x = family().find((x) => x.id === selected);
         x.m.walletFrozen = !x.m.walletFrozen;
+        await P.mutate(s=>{const f=s.familyCards.find(f=>f.id===selected);if(f)f.frozen=x.m.walletFrozen;return s;});
         await db.chats.put(x.c);
         render();
         return;
@@ -368,6 +373,7 @@
                   cards: state().cards,
                   transactions: state().transactions,
                   orders: state().orders,
+                  familyCards: state().familyCards,
                 },
                 null,
                 2,
@@ -384,8 +390,10 @@
         return;
       }
       if (a === "background") {
-        changeWalletBg("local");
-        return;
+        go('background'); return;
+      }
+      if (a === 'choose-background') {changeWalletBg('local');return;}
+      if (a === 'remove-background') {await P.mutate(s=>{s.bgImage='';return s;});render();return;
       }
       if (
         [
@@ -551,12 +559,14 @@
     }
   };
   window.MiuWalletView = {
+    openFamily(id) {window.MiuFamily.sync();root.hidden=false;go('family-card',id);},
     transactionForOrder(id) {
       const t = state().transactions.find((t) => t.orderId === id);
       if (t) go("transaction", String(t.id));
     },
   };
   window.openWallet = () => {
+    window.MiuFamily?.sync();
     root.hidden = false;
     page = "home";
     dirty = false;

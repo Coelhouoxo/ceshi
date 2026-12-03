@@ -278,6 +278,7 @@
     const s = clone(source || {});
     s.transactions = Array.isArray(s.transactions) ? s.transactions : [];
     s.orders = Array.isArray(s.orders) ? s.orders : [];
+    s.familyCards = Array.isArray(s.familyCards) ? s.familyCards : [];
     s.cards =
       Array.isArray(s.cards) && s.cards.length
         ? s.cards
@@ -406,6 +407,23 @@
         : ["订单已确认", "仓库备货中", "包裹运输中", "已送达"])[index],
     };
   }
+  function familyRemaining(f) { return Math.max(0, f.limitCents - (f.spentCents || 0)); }
+  function familyCharge(s, id, amount, info, now = Date.now()) {
+    const f = s.familyCards.find(f => f.id === id);
+    if (s.transactions.some(t => t.id === info.id)) return;
+    if (!f || f.frozen || f.status !== 'received') throw Error('亲属卡不可用');
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > familyRemaining(f)) throw Error('亲属卡剩余额度不足');
+    if (f.direction === 'out' || f.legacyCash) {
+      tx(s, {...info, type:'expense', amount, bankCardId:f.bankCardId}, now);
+    } else {
+      const date = new Date(now);
+      s.transactions.unshift({...info, type:'expense', amount:amount/100, amountCents:amount, bankCardId:'family:'+f.id, bankCardName:f.name+'的亲属卡', affectsBalance:false, timestamp:now, date:date.toLocaleDateString('sv-SE'), time:date.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})});
+    }
+    const t = s.transactions.find(t=>t.id===info.id);
+    t.relativeCardId = f.id;
+    t.note = [info.note, f.direction === 'out' ? f.name+'使用我赠送的亲属卡' : '由'+f.name+'的亲属卡支付'].filter(Boolean).join(' · ');
+    f.spentCents = (f.spentCents || 0) + amount;
+  }
   function purchase(source, draft, cardId, now = Date.now()) {
     const s = ensure(source);
     if (!draft.id || !draft.chatId) throw Error("订单信息缺失");
@@ -423,8 +441,11 @@
     if (!draft.address?.name?.trim() || !draft.address?.line?.trim())
       throw Error("请填写收货人和收货地址");
     if (!["user", "ai"].includes(draft.sender)) throw Error("付款方不正确");
+    const familyId = draft.familyCardId || (String(cardId).startsWith('family:') ? String(cardId).slice(7) : null);
+    const f = familyId && s.familyCards.find(f=>f.id===familyId);
+    if (familyId && (!f || f.chatId !== String(draft.chatId) || (draft.sender === 'ai' ? f.direction !== 'out' : f.direction !== 'in'))) throw Error('不能使用这张亲属卡');
     const c = s.cards.find((c) => c.id === cardId);
-    if (draft.sender === "user" && (!c || c.balanceCents < q.total))
+    if (!familyId && draft.sender === "user" && (!c || c.balanceCents < q.total))
       throw Error("这张卡的余额不足，请更换付款卡或调整虚拟余额");
     const order = {
       id: draft.id,
@@ -442,9 +463,10 @@
       note: String(draft.note || "").slice(0, 300),
       createdAt: now,
       ...q,
-      paymentCardId: draft.sender === "user" ? c.id : null,
+      familyCardId: familyId || null,
+      paymentCardId: f ? f.bankCardId : draft.sender === "user" ? c.id : null,
       paymentCardName:
-        draft.sender === "user" ? `${c.name} · ${c.tail}` : "对方已付款",
+        f ? (f.direction === "out" ? "我赠送的亲属卡" : f.name+"的亲属卡") : draft.sender === "user" ? `${c.name} · ${c.tail}` : "对方已付款",
       tracking:
         "MIU" +
         String(now).slice(-9) +
@@ -454,7 +476,8 @@
           .toUpperCase(),
       messageSynced: false,
     };
-    if (draft.sender === "user")
+    if (f) familyCharge(s, f.id, q.total, {id:'pay-'+order.id, category:(draft.kind==='food'?'外卖':'购物')+' · '+q.items[0].store, orderId:order.id, note:order.note}, now);
+    else if (draft.sender === "user")
       tx(
         s,
         {
@@ -479,8 +502,14 @@
       o = s.orders.find((o) => o.id === id);
     if (!o) throw Error("找不到订单");
     if (o.cancelledAt) return { state: s, order: o, duplicate: true };
-    if (o.sender !== "user") throw Error("对方赠送的订单无法由你退款");
+    if (o.sender !== "user" && !o.familyCardId) throw Error("对方赠送的订单无法由你退款");
     if (status(o, now).index >= 2) throw Error("订单已发出，无法取消");
+    const f = o.familyCardId && s.familyCards.find(f=>f.id===o.familyCardId);
+    if (o.familyCardId && !f) throw Error('找不到原付款亲属卡');
+    if (f && f.direction === 'in' && !f.legacyCash) {
+      const paid = s.transactions.find(t=>t.id==='pay-'+o.id);
+      s.transactions.unshift({...paid, id:'refund-'+o.id, type:'income', amount:o.total/100, amountCents:o.total, category:'订单退款 · '+o.items[0].store, timestamp:now, date:new Date(now).toLocaleDateString('sv-SE'), time:new Date(now).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}), note:'退回亲属卡额度'});
+    } else {
     if (!s.cards.some((c) => c.id === o.paymentCardId))
       throw Error("原付款卡不存在，无法退款");
     tx(
@@ -496,6 +525,8 @@
       },
       now,
     );
+    }
+    if (f) { f.spentCents = Math.max(0,(f.spentCents||0)-o.total); s.transactions.find(t=>t.id==='refund-'+o.id).relativeCardId=f.id; }
     o.cancelledAt = now;
     o.messageSynced = false;
     return { state: s, order: o };
@@ -531,8 +562,8 @@
     return s;
   }
   function removeCard(source, id, now = Date.now()) {
-    const s = ensure(source),
-      c = s.cards.find((c) => c.id === id);
+    const s = ensure(source), c = s.cards.find((c) => c.id === id);
+    if(s.familyCards.some(f=>f.bankCardId===id&&f.direction==='out'&&f.status!=='refunded'))throw Error('这张付款卡关联了亲属卡，请先退还亲属卡');
     if (!c) throw Error("找不到这张卡");
     if (s.cards.length < 2) throw Error("钱包至少保留一张卡");
     if (c.balanceCents !== 0) throw Error("请先把这张卡的虚拟余额调整为 0");
@@ -583,6 +614,8 @@
     return { state: s, valid: !!matches };
   }
   return {
+    familyRemaining,
+    familyCharge,
     catalog,
     ordersFor,
     pinAttempt,

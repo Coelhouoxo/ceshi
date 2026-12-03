@@ -1870,55 +1870,9 @@ function renderMessages(chat, container = document.getElementById('roomMessages'
             customContent = conversationTransferMarkup(msg);
         }
 
-        else if (msg.type === 'relative_card') {
-            specialClass = 'transfer-msg'; 
-            
-            // 状态文字处理
-            let statusText = "立即领取";
-            let statusClass = "";
-            
-            if (msg.status === 'received') {
-                statusText = msg.transferBy === 'me' ? "已被领取" : "已领取";
-                statusClass = "accepted";
-            } else if (msg.status === 'refunded') {
-                statusText = msg.transferBy === 'me' ? "已被退还" : "已退还";
-                statusClass = "rejected";
-            }
-
-            // 标题文字
-            let titleText = "送你一张亲属卡";
-            if (msg.transferBy === 'ai') titleText = "赠送一张亲属卡";
-
-            customContent = `
-                <div class="transfer-card relative-card ${statusClass}" onclick="handleRelativeCardClick(${msg.id}, event)">
-                    
-                    <!-- 上半部分 -->
-                    <div class="transfer-top" style="flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; padding: 15px !important; gap: 12px;">
-                        
-                        <!-- 左侧：图标 -->
-                        <div class="couple-icon-row" style="margin: 0; font-size: 28px; line-height: 1; display: flex; align-items: center;">
-                            <i class="fas fa-hand-holding-heart"></i>
-                        </div>
-                        
-                        <!-- 右侧：文字列 -->
-                        <div style="display: flex; flex-direction: column; align-items: flex-start;">
-                            <div class="couple-title" style="font-size: 16px; font-weight: 600; margin-bottom: 2px;">${titleText}</div>
-                            
-                            <!-- ★★★ 修改点：去掉了 (${statusText}) 的括号 ★★★ -->
-                            <!-- 如果想要逗号，可以在 span 前面或者里面加一个 "，" -->
-                            <div class="couple-subtitle" style="font-size: 12px; font-weight: 400; opacity: 0.8;">¥${msg.amount} <span style="margin-left:4px; font-size:11px;">${statusText}</span></div>
-                        </div>
-
-                    </div>
-                    
-                    <!-- 分割线 -->
-                    <div class="transfer-line"></div>
-                    
-                    <!-- 底部：亲属卡 -->
-                    <div class="transfer-footer">亲属卡</div>
-                </div>
-            
-            `;
+        else if (msg.type === 'relative_card' && window.MiuFamily) {
+            specialClass = 'family-msg';
+            customContent = window.MiuFamily.markup(msg, chat);
         }
 
          else if (text.includes('couple-card')) {
@@ -4456,7 +4410,7 @@ systemPrompt += `\n\n【自主转账能力】：
     如果是想随便切下一首，可以使用：[SWITCH_SONG:下一首]
     注意：此指令仅限切换列表里【已有】的歌。如果想听新歌，请继续用 [PLAY_MUSIC:歌名] 去全网搜索。`;
 
-const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
+const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m.isSelf && m.status !== 'refunded');
     if (!hasRelativeCard) {
         systemPrompt += `\n【赠送亲属卡】：
         如果你想主动送给用户亲属卡（表示我想养你、我想照顾你），请在回复中单独包含指令：
@@ -4865,12 +4819,8 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card');
             if (rcMatch) {
                 const amount = rcMatch[1];
                 const note = rcMatch[2];
-                chat.messages.push({
-                    id: Date.now() + Math.random(),
-                    type: 'relative_card', isSelf: false, time: newTimeStr, timestamp: Date.now(),
-                    amount: parseFloat(amount).toFixed(2), note: note, status: 'pending', transferBy: 'ai',
-                    text: `[亲属卡] 额度 ¥${amount}`, contentDescription: `[赠送亲属卡 ¥${amount}]`
-                });
+                const limit = window.MiuCommerceModel.cents(amount);
+                if (limit > 0 && limit <= 100000000) await window.MiuFamily.grant(chat, limit, note);
                 mainText = mainText.replace(rcMatch[0], '').trim();
                 if (!mainText) { updateChatLastMsg(chat); renderMessages(chat); continue; }
             }
@@ -10423,52 +10373,7 @@ function closeRelativeCardModal() {
 
 // 3. 确认发送 (绑定钱包支出)
 async function confirmSendRelativeCard() {
-    const amountVal = document.getElementById('rc-amount').value;
-    const noteVal = document.getElementById('rc-note').value.trim() || "你的消费我买单";
-    
-    if (!amountVal || parseFloat(amountVal) <= 0) {
-        alert("请输入正确的额度");
-        return;
-    }
-
-    if (!currentChatId) return;
-    const chat = chatList.find(c => c.id === currentChatId);
-    if (!chat) return;
-
-    // ★★★ 核心：记录钱包支出 ★★★
-    let funded;
-    try { funded = await window.MiuPay.fundMessage('赠送亲属卡 - ' + chat.name, parseFloat(amountVal).toFixed(2)); }
-    catch (error) { alert(error.message); return; }
-    if (!funded) return;
-
-    const vt = window.getVirtualTimeData(chat, true);
-    
-    // 构造亲属卡消息
-    const msg = {
-        id: Date.now(),
-        type: 'relative_card', // 专门的类型
-        bankCardId: funded.cardId,
-        walletTransactionId: funded.txId,
-        isSelf: true,
-        time: vt.timeStr,
-        virtualDate: vt.dateStr,
-        virtualTimestamp: vt.ms,
-        timestamp: Date.now(),
-        amount: parseFloat(amountVal).toFixed(2),
-        note: noteVal,
-        status: 'pending', 
-        transferBy: 'me',
-        text: `[亲属卡] 额度 ¥${amountVal}`, 
-        contentDescription: `[赠送了一张亲属卡，额度 ¥${amountVal}]`
-    };
-
-    chat.messages.push(msg);
-    chat.msg = `[亲属卡]`;
-    chat.time = vt.timeStr;
-    
-    saveData();
-    renderMessages(chat);
-    closeRelativeCardModal();
+    try { await window.MiuFamily.send(); } catch(error) { alert(error.message); }
 }
 
 let currentRcMsgId = null;
@@ -10483,9 +10388,7 @@ window.handleRelativeCardClick = function(msgId, event) {
     if (!msg) return;
 
     // 如果是我发的 -> 只能看状态
-    if (msg.transferBy === 'me') {
-        return; // 或者弹个轻提示
-    }
+    if (msg.transferBy === 'me' || msg.status !== 'pending') { window.MiuWalletView.openFamily(String(chat.id)+'/'+msg.id); return; }
 
     // 如果是 AI 发的 -> 只有 pending 状态可以操作
     if (msg.transferBy === 'ai') {
@@ -10504,27 +10407,10 @@ window.handleRelativeCardClick = function(msgId, event) {
 }
 
 // 决策处理 (领取/退还)
-function handleRelativeCardDecision(action) {
-    if (!currentRcMsgId || !currentChatId) return;
-    
-    const chat = chatList.find(c => c.id === currentChatId);
-    const msg = chat.messages.find(m => m.id == currentRcMsgId);
-    
-    if (msg && msg.status === 'pending') {
-        if (action === 'receive') {
-            msg.status = 'received';
-            // ★ 领取亲属卡 = 获得额度 (虽然不是现金，但在钱包里记为“收入/额度增加”比较合理)
-            if (typeof handleTransaction === 'function') {
-                handleTransaction('income', parseFloat(msg.amount), `亲属卡额度 - ${chat.name}`);
-            }
-        } else {
-            msg.status = 'refunded';
-        }
-        saveData();
-        renderMessages(chat);
-    }
-    closeRelativeCardModal();
-    currentRcMsgId = null;
+async function handleRelativeCardDecision(action) {
+    const chat=chatList.find(c=>c.id===currentChatId),msg=chat?.messages.find(m=>m.id==currentRcMsgId);
+    if(!msg)return;
+    try { await window.MiuFamily.decision(chat,msg,action==='receive'?'received':'refunded'); saveData(); closeRelativeCardModal(); currentRcMsgId=null; } catch(error) {alert(error.message);}
 }
 
 /* ========================================= */

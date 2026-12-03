@@ -121,13 +121,15 @@
     amount = 0,
     title = "确认付款",
     changePin = false,
+    displayAmount = amount, confirmLabel = "", hint = "虚拟余额付款", familyChatId = null,
   } = {}) {
     if (busy) return Promise.resolve(null);
     const before = document.activeElement,
       s = data(),
       setup = !s.security.hash;
     busy = true;
-    const available = s.cards.filter((c) => c.balanceCents >= amount);
+    const paymentCards = [...s.cards, ...(familyChatId ? s.familyCards.filter(f=>f.direction==='in'&&f.chatId===String(familyChatId)&&f.status==='received'&&!f.frozen).map(f=>({id:'family:'+f.id,name:f.name+'的亲属卡',tail:String(f.messageId).replace(/\D/g,'').slice(-4),tone:'rose',balanceCents:Math.min(M.familyRemaining(f),f.legacyCash?(s.cards.find(c=>c.id===f.bankCardId)?.balanceCents||0):Number.MAX_SAFE_INTEGER)})) : [])];
+    const available = paymentCards.filter((c) => c.balanceCents >= amount);
     let chosen =
       available.find((c) => c.id === s.defaultCardId)?.id ||
       available[0]?.id ||
@@ -147,7 +149,7 @@
         resolve(value);
         before?.focus?.({ preventScroll: true });
       };
-      sheet.innerHTML = `<button class="mp-scrim" type="button" aria-label="取消付款"></button><section class="mp-sheet" role="dialog" aria-modal="true" aria-labelledby="mp-title"><div class="mp-grabber"></div><header><span>${icon("lock")} 安全付款</span><button type="button" data-mp-close aria-label="关闭支付">${icon("close")}</button></header><div class="mp-amount"><p id="mp-title">${h(changePin ? "修改支付密码" : title)}</p>${changePin ? "" : `<strong>${M.money(amount)}</strong>`}<small>虚拟余额付款</small></div><form><div class="mp-cards" role="radiogroup" aria-label="选择付款卡">${changePin ? "" : s.cards.map((c) => `<label class="mp-card-choice ${c.balanceCents < amount ? "mp-insufficient" : ""}"><input type="radio" name="card" value="${h(c.id)}" ${c.id === chosen ? "checked" : ""} ${c.balanceCents < amount ? "disabled" : ""}>${cardMini(c)}<span><b>${h(c.name)}</b><small>尾号 ${h(c.tail)} · 可用 ${M.money(c.balanceCents)}</small></span><i></i></label>`).join("")}</div><div class="mp-pin-area">${changePin && !setup ? '<label>当前支付密码<input name="oldpin" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off" placeholder="输入当前六位密码"></label>' : ""}<label>${setup ? "设置六位支付密码" : changePin ? "新支付密码" : "输入六位支付密码"}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off" placeholder="● ● ● ● ● ●"></label>${setup || changePin ? '<label>再次确认密码<input name="confirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off" placeholder="再次输入六位密码"></label>' : ""}</div><p class="mp-error" role="status" aria-live="polite"></p><button class="mp-submit" type="submit" ${!changePin && !available.length ? "disabled" : ""}>${changePin ? "保存支付密码" : setup ? "设置密码并支付" : "支付 " + M.money(amount)}</button>${!changePin && !available.length ? '<p class="mp-hint">没有余额足够的卡片，可先到钱包调整虚拟余额。</p>' : ""}</form></section>`;
+      sheet.innerHTML = `<button class="mp-scrim" type="button" aria-label="取消付款"></button><section class="mp-sheet" role="dialog" aria-modal="true" aria-labelledby="mp-title"><div class="mp-grabber"></div><header><span>${icon("lock")} 安全付款</span><button type="button" data-mp-close aria-label="关闭支付">${icon("close")}</button></header><div class="mp-amount"><p id="mp-title">${h(changePin ? "修改支付密码" : title)}</p>${changePin ? "" : `<strong>${M.money(displayAmount)}</strong>`}<small>${h(hint)}</small></div><form><div class="mp-cards" role="radiogroup" aria-label="选择付款卡">${changePin ? "" : paymentCards.map((c) => `<label class="mp-card-choice ${c.balanceCents < amount ? "mp-insufficient" : ""}"><input type="radio" name="card" value="${h(c.id)}" ${c.id === chosen ? "checked" : ""} ${c.balanceCents < amount ? "disabled" : ""}>${cardMini(c)}<span><b>${h(c.name)}</b><small>尾号 ${h(c.tail)} · 可用 ${M.money(c.balanceCents)}</small></span><i></i></label>`).join("")}</div><div class="mp-pin-area">${changePin && !setup ? '<label>当前支付密码<input name="oldpin" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off" placeholder="输入当前六位密码"></label>' : ""}<label>${setup ? "设置六位支付密码" : changePin ? "新支付密码" : "输入六位支付密码"}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off" placeholder="● ● ● ● ● ●"></label>${setup || changePin ? '<label>再次确认密码<input name="confirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off" placeholder="再次输入六位密码"></label>' : ""}</div><p class="mp-error" role="status" aria-live="polite"></p><button class="mp-submit" type="submit" ${!changePin && !available.length ? "disabled" : ""}>${changePin ? "保存支付密码" : confirmLabel ? h(setup ? "设置密码并"+confirmLabel : confirmLabel) : setup ? "设置密码并支付" : "支付 " + M.money(amount)}</button>${!changePin && !available.length ? '<p class="mp-hint">没有余额足够的卡片，可先到钱包调整虚拟余额。</p>' : ""}</form></section>`;
       const cancel = () => {
         if (!submitting) finish(null);
       };
@@ -210,7 +212,9 @@
           } else verifiedHash = await verify(pin);
           if (!changePin) {
             chosen = String(fd.get("card") || "");
-            const c = data().cards.find((c) => c.id === chosen);
+            const fresh = data();
+            const f = chosen.startsWith("family:") && fresh.familyCards.find(f=>f.id===chosen.slice(7));
+            const c = f ? {balanceCents:!f.frozen&&f.status==='received'?M.familyRemaining(f):0} : fresh.cards.find((c) => c.id === chosen);
             if (!c || c.balanceCents < amount) throw Error("所选卡片余额不足");
           }
           finish({ cardId: chosen, authorized: true, verifier: verifiedHash });
@@ -263,9 +267,11 @@
         M.purchase(data(), draft, prior.paymentCardId);
         return prior;
       }
+      window.MiuFamily?.sync();
       const q = M.quote(draft.kind, draft.lines),
         approval = await authorize({
           amount: q.total,
+          familyChatId: draft.chatId,
           title: "送给 " + draft.recipientName,
         });
       if (!approval) return null;
