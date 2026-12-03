@@ -407,6 +407,35 @@
         : ["订单已确认", "仓库备货中", "包裹运输中", "已送达"])[index],
     };
   }
+  function familyActivity(s, f, action, now = Date.now(), previousLimit = null) {
+    const id = action === 'received' ? 'family-received-'+f.id : 'family-'+action+'-'+f.id+'-'+now+'-'+f.limitCents;
+    if(s.transactions.some(t=>t.id===id))return;
+    const labels={authorized:'赠送亲属卡',received:f.direction==='in'?'领取亲属卡':'对方领取亲属卡',limit:'调整亲属卡额度',revoked:'解除亲属卡',frozen:'冻结亲属卡',resumed:'恢复亲属卡'};
+    const notes={authorized:'授权额度，消费时扣款',received:'可用于选卡付款，额度不计入现金余额',limit:'总额度由 '+money(previousLimit)+' 调整为 '+money(f.limitCents),revoked:'授权已解除，已付款订单和历史流水保留',frozen:'暂停使用，已付款订单不受影响',resumed:'已恢复使用'};
+    s.transactions.unshift({id,type:'authorization',familyAction:action,amount:0,amountCents:0,quotaCents:f.limitCents,previousLimitCents:previousLimit,category:(labels[action]||'亲属卡变更')+' · '+f.name,relativeCardId:f.id,bankCardId:f.direction==='out'?f.bankCardId:'family:'+f.id,bankCardName:f.direction==='out'?(s.cards.find(c=>c.id===f.bankCardId)?.name||'原付款卡'):f.name+'的亲属卡',affectsBalance:false,note:notes[action]||'',date:new Date(now).toLocaleDateString('sv-SE'),time:new Date(now).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),timestamp:now});
+  }
+  function familyUpdate(source, id, action, value, now = Date.now()) {
+    const s=ensure(source),f=s.familyCards.find(f=>f.id===id);
+    if(!f)throw Error('找不到这张亲属卡');
+    if(f.status==='refunded') {if(action==='revoked')return {state:s,card:f,duplicate:true};throw Error('亲属卡已解除，无法继续修改');}
+    if(action==='received') {
+      if(f.status!=='pending')return {state:s,card:f,duplicate:true};
+      f.status='received';familyActivity(s,f,'received',now);
+    } else if(action==='limit') {
+      if(f.direction!=='out')throw Error('只能修改自己赠送的亲属卡额度');
+      if(!Number.isSafeInteger(value)||value<=0)throw Error('请输入正确额度');
+      if(value<(f.spentCents||0))throw Error('总额度不能低于已使用金额 '+money(f.spentCents));
+      if(value===f.limitCents)return {state:s,card:f,duplicate:true};
+      const previous=f.limitCents;f.limitCents=value;familyActivity(s,f,'limit',now,previous);
+    } else if(action==='revoked') {
+      f.status='refunded';f.revokedAt=now;f.frozen=false;familyActivity(s,f,'revoked',now);
+    } else if(action==='frozen'||action==='resumed') {
+      if(f.direction!=='out')throw Error('只能冻结自己赠送的亲属卡');
+      const frozen=action==='frozen';if(f.frozen===frozen)return {state:s,card:f,duplicate:true};
+      f.frozen=frozen;familyActivity(s,f,action,now);
+    } else throw Error('不支持的亲属卡操作');
+    f.updatedAt=now;return {state:s,card:f};
+  }
   function familyRemaining(f) { return Math.max(0, f.limitCents - (f.spentCents || 0)); }
   function familyCharge(s, id, amount, info, now = Date.now()) {
     const f = s.familyCards.find(f => f.id === id);
@@ -614,6 +643,8 @@
     return { state: s, valid: !!matches };
   }
   return {
+    familyActivity,
+    familyUpdate,
     familyRemaining,
     familyCharge,
     catalog,

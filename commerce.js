@@ -781,7 +781,7 @@
       if(!card||card.frozen||card.status==='refunded')continue;
       let bought;
       try {
-        await P.mutate(s=>{const f=s.familyCards.find(f=>f.id===card.id);if(f.status==='pending')f.status='received';const r=M.purchase(s,{id:'FAMILY-'+batch.id,chatId:String(chat.id),kind:p.kind,lines:[{productId:p.id,qty,option:p.options[0]}],address:s.addresses[String(chat.id)]||{name:chat.name,line:chat.name+'的住处'},sender:'ai',recipientName:chat.name,note:match[4],familyCardId:f.id});bought=r.order;return r.state;});
+        await P.mutate(s=>{const f=s.familyCards.find(f=>f.id===card.id);if(f.status==='pending'){f.status='received';M.familyActivity(s,f,'received');}const r=M.purchase(s,{id:'FAMILY-'+batch.id,chatId:String(chat.id),kind:p.kind,lines:[{productId:p.id,qty,option:p.options[0]}],address:s.addresses[String(chat.id)]||{name:chat.name,line:chat.name+'的住处'},sender:'ai',recipientName:chat.name,note:match[4],familyCardId:f.id});bought=r.order;return r.state;});
         const msg=chat.messages.find(m=>String(m.id)===String(card.messageId));if(msg){msg.status='received';await db.chats.put(chat);}
         batch.used=true;await syncOrder(bought);
       }catch(error){console.warn('亲属卡付款未完成',error.message);clean+='\n（亲属卡付款未完成：'+error.message+'）';}

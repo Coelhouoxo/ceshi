@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     root.append(referenceStyle);
     const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=3';root.append(interactions);
     const commerceStyle=document.createElement('link');commerceStyle.rel='stylesheet';commerceStyle.href='commerce.css?v=3';root.append(commerceStyle);
-    const richStyle=document.createElement('link');richStyle.rel='stylesheet';richStyle.href='chat-cards.css?v=1';root.append(richStyle);
+    const richStyle=document.createElement('link');richStyle.rel='stylesheet';richStyle.href='chat-cards.css?v=2';root.append(richStyle);
     const mcpStyle=document.createElement('link');mcpStyle.rel='stylesheet';mcpStyle.href='mcp/ios.css?v=3';root.append(mcpStyle);
     const extra = document.createElement('style');
     extra.textContent = `
@@ -282,6 +282,11 @@ document.addEventListener('DOMContentLoaded', () => {
         row.dataset.index = content.dataset.index;
         const line = document.createElement('div');
         line.className = 'message-bubble-row';
+        const messageChat=chatList.find(c=>String(c.id)===String(currentChatId));
+        const sourceMessage=messageChat?.messages?.[Number(content.dataset.index)];
+        if(sourceMessage?.type==='family_notice'){
+            row.classList.add('family-notice-row');const notice=document.createElement('span');notice.className='family-notice';notice.textContent=sourceMessage.text;line.append(notice);row.append(line);frameMap.set(row,content);return row;
+        }
         const coupleSource=content.querySelector('.couple-card');
         const orderSource=content.querySelector('[data-commerce-order]');
         if(orderSource && window.MiuCommerce){
@@ -292,14 +297,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const chat=chatList.find(c=>String(c.id)===String(currentChatId));
             const card=document.createElement('button');card.type='button';card.className='cp-chat-invite';
             const accepted=coupleSource.classList.contains('accepted'),rejected=coupleSource.classList.contains('rejected');
-            const eyebrow=document.createElement('span');eyebrow.className='cp-eyebrow';eyebrow.textContent='情侣空间';
+            card.dataset.state=accepted?'accepted':rejected?'rejected':'pending';
+            const header=document.createElement('span');header.className='cp-card-head';
+            const eyebrow=document.createElement('span');eyebrow.className='cp-eyebrow';eyebrow.innerHTML=window.MiuPay.icon('heart')+'<span>情侣空间</span>';
+            const state=document.createElement('span');state.className='cp-state';state.textContent=accepted?'已连接':rejected?'已结束':'待回应';header.append(eyebrow,state);
+            const main=document.createElement('span');main.className='cp-card-main';
             const pair=document.createElement('span');pair.className='cp-pair';
-            for(const src of [typeof globalData!=='undefined'?globalData.userAvatar:'',chat?.avatar]){const avatar=document.createElement(src?'img':'span');avatar.className='cp-person';if(src){avatar.src=src;avatar.alt='';}else avatar.textContent='♡';pair.append(avatar);}
-            const heart=document.createElement('span');heart.className='cp-heart';heart.innerHTML=window.MiuPay.icon('heart');pair.append(heart);
-            const title=document.createElement('strong');title.textContent=accepted?'我们的情侣空间':rejected?'邀请已结束':'邀请你成为我的另一半';
-            const names=document.createElement('span');names.className='cp-names';names.textContent='我  &  '+(chat?.name||'TA');
-            const foot=document.createElement('span');foot.className='cp-footer';foot.innerHTML='<span>'+(accepted?'已建立情侣关系':rejected?'查看邀请详情':'查看邀请')+'</span>'+window.MiuPay.icon('chevron');
-            card.append(eyebrow,pair,title,names,foot);card.onclick=()=>window.MiuCouplePages?.openInvite(currentChatId);line.append(card);
+            const userAvatar=chat?.userAvatar||document.getElementById('meAvatarImg')?.getAttribute('src')||'';
+            for(const [src,label] of [[userAvatar,chat?.userRemark||'我'],[chat?.avatar,chat?.name||'TA']]){
+                const avatar=document.createElement('span');avatar.className='cp-person';
+                const fallback=document.createElement('span');fallback.textContent=Array.from(label)[0];avatar.append(fallback);
+                if(src){const photo=document.createElement('img');photo.src=src;photo.alt='';photo.onerror=()=>photo.remove();avatar.append(photo);}pair.append(avatar);
+            }
+            const seal=document.createElement('span');seal.className='cp-heart';seal.innerHTML=window.MiuPay.icon('heart');pair.append(seal);
+            const copy=document.createElement('span');copy.className='cp-card-copy';
+            const title=document.createElement('strong');title.textContent=accepted?'我们的情侣空间':rejected?'情侣邀请已结束':'情侣空间邀请';
+            const names=document.createElement('span');names.className='cp-names';names.textContent=(chat?.userRemark||'我')+'  /  '+(chat?.name||'TA');copy.append(title,names);main.append(pair,copy);
+            const foot=document.createElement('span');foot.className='cp-footer';foot.innerHTML='<span>'+(accepted?'进入空间':rejected?'查看详情':'查看邀请')+'</span><span class="cp-open">'+window.MiuPay.icon('chevron')+'</span>';
+            card.append(header,main,foot);card.onclick=()=>window.MiuCouplePages?.openInvite(currentChatId);line.append(card);
         } else if(content.querySelector('[data-family-message]') && window.MiuFamily){
             const chat=chatList.find(c=>String(c.id)===String(currentChatId));
             const message=chat?.messages?.[Number(content.dataset.index)];

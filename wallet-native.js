@@ -48,7 +48,7 @@
   }
   let orderKinds=new Map();
   const txIcon = (t) =>
-    t.orderId
+    t.type === "authorization" ? "heart" : t.orderId
       ? orderKinds.get(t.orderId) === "food"
         ? "food"
         : "bag"
@@ -57,12 +57,13 @@
         : t.type === "income"
           ? "plus"
           : "card";
+  const txAmount = t => t.type === 'authorization' ? (t.familyAction==='revoked'?'已解除':(t.familyAction==='frozen'?'已冻结':t.familyAction==='resumed'?'已恢复':'额度 '+M.money(t.quotaCents||0))) : (t.type==='income'?'+':'−')+M.money(t.amountCents??Math.round(t.amount*100));
   function rows(list) {
     return (
       list
         .map(
           (t) =>
-            `<button class="nw-transaction" data-w="transaction:${h(t.id)}"><i class="${t.type === "income" ? "income" : ""}">${icon(txIcon(t))}</i><span><strong>${h(t.category)}</strong><small>${h(t.date)} · ${h(t.time)}</small></span><b class="${t.type === "income" ? "income" : ""}">${t.type === "income" ? "+" : "−"}${M.money(t.amountCents ?? Math.round(t.amount * 100))}</b>${icon("chevron", "nw-row-chevron")}</button>`,
+            `<button class="nw-transaction" data-w="transaction:${h(t.id)}"><i class="${t.type === "income" ? "income" : ""}">${icon(txIcon(t))}</i><span><strong>${h(t.category)}</strong><small>${h(t.date)} · ${h(t.time)}</small></span><b class="${t.type === "income" ? "income" : ""}">${txAmount(t)}</b>${icon("chevron", "nw-row-chevron")}</button>`,
         )
         .join("") ||
       '<div class="nw-empty">' +
@@ -74,7 +75,7 @@
     const s = state(),
       list = s.transactions.filter(
         (t) =>
-          (filter === "all" || t.type === filter) &&
+          (filter === "all" || (filter === "family" ? !!t.relativeCardId : t.type === filter)) &&
           `${t.category} ${t.note || ""} ${t.date} ${t.bankCardName || ""}`
             .toLowerCase()
             .includes(query.toLowerCase()),
@@ -126,6 +127,7 @@
           record: "记一笔",
           family: "亲属卡",
           "family-card": "亲属卡详情",
+          "family-limit": "修改额度",
           "family-spend": "亲属卡消费",
           security: "支付安全",
           address: "我的收货信息",
@@ -153,6 +155,7 @@
         ["all", "全部"],
         ["expense", "支出"],
         ["income", "收入"],
+        ["family", "亲属卡"],
       ]
         .map(
           ([k, v]) =>
@@ -165,7 +168,7 @@
       const t = all.find((t) => String(t.id) === selected),
         c = t && s.cards.find((c) => c.id === t.bankCardId);
       body = t
-        ? `<div class="nw-receipt"><i>${icon(txIcon(t))}</i><h2>${h(t.category)}</h2><strong>${t.type === "income" ? "+" : "−"}${M.money(t.amountCents ?? Math.round(t.amount * 100))}</strong><p>${icon("check")} 交易成功</p></div><div class="nw-group"><p><span>交易时间</span><b>${h(t.date)} ${h(t.time)}</b></p><p><span>付款卡片</span><b>${h(t.bankCardName || (c ? c.name + " · " + c.tail : "原账户余额"))}</b></p><p><span>交易编号</span><b class="nw-wrap">${h(t.id)}</b></p>${t.orderId ? `<p><span>关联订单</span>${button("order:" + t.orderId, "查看订单详情", "nw-inline-button")}</p>` : ""}${t.relativeCardId ? "<p><span>关联亲属卡</span><b>已关联</b></p>" : ""}<label>备注<input id="nw-note" value="${h(t.note || "")}" maxlength="300" placeholder="添加备注"></label></div>${button("save-note", "保存备注", "nw-primary")}`
+        ? `<div class="nw-receipt"><i>${icon(txIcon(t))}</i><h2>${h(t.category)}</h2><strong>${txAmount(t)}</strong><p>${icon("check")} ${t.type==='authorization'?'已记录 · 不影响现金余额':'交易成功'}</p></div><div class="nw-group"><p><span>交易时间</span><b>${h(t.date)} ${h(t.time)}</b></p><p><span>付款卡片</span><b>${h(t.bankCardName || (c ? c.name + " · " + c.tail : "原账户余额"))}</b></p><p><span>交易编号</span><b class="nw-wrap">${h(t.id)}</b></p>${t.orderId ? `<p><span>关联订单</span>${button("order:" + t.orderId, "查看订单详情", "nw-inline-button")}</p>` : ""}${t.relativeCardId ? `<p><span>关联亲属卡</span>${button("family-card:"+t.relativeCardId,"查看亲属卡","nw-inline-button")}</p>` : ""}<label>备注<input id="nw-note" value="${h(t.note || "")}" maxlength="300" placeholder="添加备注"></label></div>${button("save-note", "保存备注", "nw-primary")}`
         : '<div class="nw-empty">找不到这条记录</div>';
     }
     if (page === "add" || page === "edit-card") {
@@ -214,29 +217,20 @@
       body = `<div class="nw-settings-hero">${icon("lock")}<p>${s.security.hash ? "支付密码已设置。每次付款均需验证。" : "设置六位数字密码，用于小手机内付款。"}</p></div><div class="nw-group"><p><span>付款验证</span><b>六位支付密码</b></p><p><span>默认付款卡</span><b>${h((s.cards.find((c) => c.id === s.defaultCardId) || s.cards[0]).name)}</b></p></div>${button("change-pin", s.security.hash ? "修改支付密码" : "设置支付密码", "nw-primary")}<p class="nw-footnote">请记住你的密码，修改时需要验证原密码。</p>`;
     if (page === "record")
       body = `<form data-form="record"><label>交易名称<input name="category" required maxlength="80" placeholder="输入交易名称"></label><label>收支类型<select name="type"><option value="expense">支出</option><option value="income">收入</option></select></label><label>金额<input name="amount" required type="number" min="0.01" step="0.01"></label><label data-record-bank hidden>入账卡片<select name="bank">${s.cards.map((c) => `<option value="${h(c.id)}">${h(c.name)} · ${h(c.tail)}</option>`).join("")}</select></label><button class="nw-primary">保存记录</button></form>`;
-    if (page === "family")
-      body = `<div class="nw-list">${
-        family()
-          .map((x) =>
-            button(
-              "family-card:" + x.id,
-              `<i>${icon("heart")}</i><span><b>${h(x.c.name)}</b><small>${x.m.isSelf ? "我赠送的" : "TA 赠送的"} · ${x.m.walletFrozen ? "已冻结" : x.m.status === "received" ? "已领取" : x.m.status === "pending" ? "待领取" : "已退还"}</small></span><b>${M.money(Math.round(Number(x.m.amount) * 100))}</b>`,
-              "nw-setting",
-            ),
-          )
-          .join("") ||
-        '<div class="nw-empty">聊天中赠送或收到的亲属卡会显示在这里。</div>'
-      }</div>`;
-    if (page === "family-card" || page === "family-spend") {
-      const x = family().find((x) => x.id === selected);
-      if (x) {
-        const fc=s.familyCards.find(f=>f.id===x.id), spent=fc?.spentCents||0,
-          remaining=fc?M.familyRemaining(fc):Math.max(0,Math.round(Number(x.m.amount)*100)-spent);
-        body =
-          page === "family-spend"
-            ? `<p class="nw-help">可用额度 ${M.money(remaining)}</p><form data-form="family-spend"><label>消费说明<input name="category" required maxlength="80"></label><label>金额<input type="number" name="amount" min="0.01" step="0.01" max="${remaining / 100}" required></label><button class="nw-primary">验证密码并记录</button></form>`
-            : `${window.MiuFamily.markup(x.m,x.c).replace(/ data-family-message="[^"]*"/,'')}<div class="nw-group"><p><span>已使用</span><b>${M.money(spent)}</b></p><p><span>付款方式</span><b>${h(fc?.direction==='out'?(s.cards.find(c=>c.id===fc.bankCardId)?.name||'原付款卡'):x.c.name+'的亲属卡')}</b></p><p><span>状态</span><b>${x.m.walletFrozen ? "已冻结" : x.m.status === "received" ? "已领取" : x.m.status === "pending" ? "待领取" : "已退还"}</b></p><p><span>留言</span><b>${h(x.m.note || "你的消费我买单")}</b></p></div><div class="nw-card-actions">${button("family-chat", "查看聊天卡片")}${x.m.isSelf && x.m.status!=="refunded" ? button("family-freeze", x.m.walletFrozen ? "恢复使用" : "冻结此卡") + button("family-revoke", "撤销授权") : ""}</div><h2>消费明细</h2><div class="nw-list">${rows(all.filter((t) => t.relativeCardId === x.id))}</div>`;
-      }
+    if (page === 'family') {
+      const items=family();
+      body=['in','out'].map(direction=>{
+        const list=items.filter(x=>x.m.isSelf===(direction==='out'));
+        return `<div class="nw-section"><h2>${direction==='in'?'我收到的':'我赠送的'}</h2></div><div class="nw-list">${list.map(x=>{const f=s.familyCards.find(f=>f.id===x.id);return button('family-card:'+x.id,`<i>${icon('heart')}</i><span><b>${h(x.c.name)}</b><small>${f?.revokedAt?'已解除':f?.frozen?'已冻结':f?.status==='received'?'使用中':f?.status==='refunded'?'已退还':'待领取'}</small></span><b>${M.money(f?.status==='refunded'?0:f?M.familyRemaining(f):Math.round(Number(x.m.amount)*100))}</b>`, 'nw-setting');}).join('')||'<div class="nw-empty">'+(direction==='in'?'还没有收到亲属卡':'还没有赠送亲属卡')+'</div>'}</div>`;
+      }).join('');
+    }
+    if (page === 'family-card' || page === 'family-limit') {
+      const x=family().find(x=>x.id===selected),f=s.familyCards.find(f=>f.id===selected);
+      if(x&&f){
+        const active=f.status!=='refunded';
+        body=page==='family-limit'?`<p class="nw-help">已使用 ${M.money(f.spentCents||0)}，总额度不能低于已使用金额。</p><form data-form="family-limit"><label>总额度<input name="limit" type="number" min="${Math.max(1,f.spentCents||0)/100}" step="0.01" required value="${(f.limitCents/100).toFixed(2)}"></label><p class="nw-help">修改后会通知 ${h(x.c.name)}，消费仍从原付款卡扣款。</p><button class="nw-primary" type="submit">验证密码并保存</button></form>`:
+          `${window.MiuFamily.markup(x.m,x.c).replace(/ data-family-message="[^"]*"/,'')}<div class="nw-group"><p><span>${f.direction==='out'?'使用人':'赠卡人'}</span><b>${h(x.c.name)}</b></p><p><span>总额度</span><b>${M.money(f.limitCents)}</b></p><p><span>已使用</span><b>${M.money(f.spentCents||0)}</b></p><p><span>可用额度</span><b>${M.money(active?M.familyRemaining(f):0)}</b></p><p><span>付款方式</span><b>${h(f.direction==='out'?(s.cards.find(c=>c.id===f.bankCardId)?.name||'原付款卡'):x.c.name+'的亲属卡')}</b></p>${x.m.note?`<p><span>留言</span><b>${h(x.m.note)}</b></p>`:''}</div><div class="nw-card-actions">${active&&f.direction==='out'?button('family-limit','修改额度')+button('family-freeze',f.frozen?'恢复使用':'冻结此卡'):''}${active&&f.direction==='in'&&f.status==='pending'?button('family-accept','领取亲属卡'):''}${button('family-chat','查看聊天')}</div>${active?button('family-revoke','解除亲属卡','nw-danger'):''}<h2>卡片动态与消费</h2><div class="nw-list">${rows(all.filter(t=>t.relativeCardId===x.id))}</div>`;
+      }else body='<div class="nw-empty">找不到这张亲属卡</div>';
     }
     const isRoot = ["home", "activity", "balance"].includes(page);
     root.innerHTML = `<header class="${isRoot ? "nw-root-header" : ""}">${isRoot ? "" : button("back", icon("back"), "nw-icon-button")}<h1>${title}</h1>${isRoot ? button("desktop", icon("close"), "nw-icon-button") : page === "card" ? button("edit-card", "编辑", "nw-inline-button") : '<span class="nw-header-space"></span>'}</header><main>${body}<p class="nw-status" role="status" aria-live="polite"></p></main>${
@@ -351,19 +345,19 @@
         openChatRoom(x.c.id);
         return;
       }
-      if (a === 'family-revoke') {
-        const x=family().find(x=>x.id===selected);if(!x?.m.isSelf)return;
-        if(!confirm('撤销后，对方将无法继续使用这张亲属卡。已付款订单不受影响。'))return;
-        await P.mutate(s=>{const f=s.familyCards.find(f=>f.id===selected);if(f)f.status='refunded';return s;});
-        x.m.status='refunded';await db.chats.put(x.c);render();return;
+      if(a==='family-limit'){go('family-limit',selected);return;}
+      if(a==='family-accept'){
+        const x=family().find(x=>x.id===selected);if(!x||x.m.isSelf)return;
+        await window.MiuFamily.decision(x.c,x.m,'received');render();return;
       }
-      if (a === "family-freeze") {
-        const x = family().find((x) => x.id === selected);
-        x.m.walletFrozen = !x.m.walletFrozen;
-        await P.mutate(s=>{const f=s.familyCards.find(f=>f.id===selected);if(f)f.frozen=x.m.walletFrozen;return s;});
-        await db.chats.put(x.c);
-        render();
-        return;
+      if (a === 'family-revoke') {
+        const x=family().find(x=>x.id===selected);if(!x)return;
+        if(!confirm('解除后将无法继续使用这张亲属卡，并通知 '+x.c.name+'。已付款订单与历史流水会保留。'))return;
+        await window.MiuFamily.update(selected,'revoked');render();return;
+      }
+      if (a === 'family-freeze') {
+        const f=state().familyCards.find(f=>f.id===selected);if(!f||f.direction!=='out')return;
+        await window.MiuFamily.update(selected,f.frozen?'resumed':'frozen');render();return;
       }
       if (a === "export") {
         const blob = new Blob(
@@ -454,6 +448,15 @@
       .querySelector("button[type=submit],button:not([type])")
       ?.setAttribute("disabled", "");
     try {
+      if(kind==='family-limit'){
+        const value=M.cents(fd.get('limit')),f=state().familyCards.find(f=>f.id===selected);
+        if(!f||f.direction!=='out'||f.status==='refunded')throw Error('这张亲属卡不能修改额度');
+        if(value<=0||value<(f.spentCents||0))throw Error('总额度不能低于已使用金额');
+        if(value===f.limitCents){finish('family-card',selected);return;}
+        const auth=await P.authorize({amount:0,displayAmount:value,title:'修改亲属卡额度',confirmLabel:'确认修改',hint:'更新授权额度，不扣除余额',fixedCardId:f.bankCardId});
+        if(!auth)return;
+        await window.MiuFamily.update(selected,'limit',value,auth);finish('family-card',selected);return;
+      }
       if (kind === "address") {
         if (!String(fd.get("name")).trim() || !String(fd.get("line")).trim())
           throw Error("请填写收货人和地址");
