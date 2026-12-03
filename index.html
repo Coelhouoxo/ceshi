@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="diary.css?v=2">
     <link rel="stylesheet" href="moments.css?v=2">
     <link rel="stylesheet" href="chat-details.css?v=2">
+    <link rel="stylesheet" href="heart-voice.css?v=1">
 <link rel="stylesheet" href="mcp/ios.css?v=3">
 <link rel="stylesheet" href="couple-pages.css?v=9"><link rel="stylesheet" href="wallet-native.css?v=2"></head>
 <body>
@@ -1408,7 +1409,8 @@
     <script defer src="chat-options.js?v=1"></script>
     <script defer src="chat-reactions.js?v=2"></script>
     <script defer src="chat-replies.js?v=2"></script>
-    <script defer src="kiss-bridge.js?v=header-heart-1"></script>
+    <script defer src="kiss-bridge.js?v=header-heart-2"></script>
+    <script defer src="heart-voice.js?v=1"></script>
     <script src="moment-policy.js?v=1"></script>
     <script data-cfasync="false" src="script.js?v=mcp3-21"></script>
     <script data-cfasync="false" src="api-settings.js?v=mcp1-4" defer></script>
@@ -1530,23 +1532,35 @@
         </div>
     </div>
     <!-- ★★★ 心声弹窗 ★★★ -->
-<div id="heart-voice-overlay" onclick="closeHeartVoice()">
-    <div class="heart-card-box" onclick="event.stopPropagation()">
-        <!-- 动态头像 -->
-        <img src="" class="hv-avatar" id="hvAvatar">
-        <div class="hv-follow-btn">关注</div>
-        <!-- 第一部分 -->
-        <div class="hv-section-title">〈나에 대해〉/ 关于我</div>
-        <div class="hv-line-hi" id="hvName">Hi 我是@Name</div>
-        <div class="hv-tags" id="hvTags">◎MBTI | 慢热</div>
-        <div class="hv-short-quote" id="hvQuote">「...」</div>
-        <div class="hv-long-text" id="hvMainContent"></div>
-        <!-- 第二部分 -->
-        <div class="hv-section-title">〈기타 정보〉/ 关于其他</div>
-        <div class="hv-tiny-mutter" id="hvMutter">✧˖° ... ˖°</div>
-        <div class="hv-footer-sign" id="hvSign">★個人產物島 #島主@Name</div>
-        <div class="hv-long-text bottom-style" id="hvBottomText"></div>
-    </div>
+<div id="heart-voice-overlay" onclick="closeHeartVoice()" aria-hidden="true">
+    <section class="hv-panel" role="dialog" aria-modal="true" aria-labelledby="hvDialogTitle" onclick="event.stopPropagation()" tabindex="-1">
+        <header class="hv-toolbar">
+            <button type="button" class="hv-close" onclick="closeHeartVoice()" aria-label="关闭心声"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+            <h2 id="hvDialogTitle">心声</h2><span class="hv-private">仅你可见</span>
+        </header>
+        <div class="hv-scroll">
+            <div class="hv-profile">
+                <div class="hv-identity"><h3 id="hvName"></h3><span class="hv-handle" data-hv-handle></span><span id="hvTags"></span></div>
+                <div class="hv-portrait"><img id="hvAvatar" alt="角色头像"><span data-hv-initial hidden></span></div>
+                <p id="hvQuote"></p>
+            </div>
+            <div class="hv-tabs" role="tablist" aria-label="心声内容">
+                <button id="hvThoughtTab" type="button" role="tab" aria-selected="true" aria-controls="hvThoughts" data-hv-tab="thoughts">心声</button>
+                <button id="hvAboutTab" type="button" role="tab" aria-selected="false" aria-controls="hvAbout" data-hv-tab="about" tabindex="-1">关于我</button>
+            </div>
+            <div id="hvThoughts" role="tabpanel" aria-labelledby="hvThoughtTab">
+                <article class="hv-post hv-post-main">
+                    <div class="hv-post-avatar"><img data-hv-avatar alt=""><span data-hv-initial hidden></span></div>
+                    <div class="hv-post-content"><div class="hv-byline"><strong data-hv-name></strong><span data-hv-handle></span></div><p id="hvMainContent"></p></div>
+                </article>
+                <article class="hv-post hv-post-mutter">
+                    <div class="hv-post-avatar"><img data-hv-avatar alt=""><span data-hv-initial hidden></span></div>
+                    <div class="hv-post-content"><div class="hv-byline"><strong data-hv-name></strong><span>碎碎念</span></div><p id="hvMutter"></p></div>
+                </article>
+            </div>
+            <footer id="hvAbout" role="tabpanel" aria-labelledby="hvAboutTab"><p id="hvSign"></p><p id="hvBottomText"></p></footer>
+        </div>
+    </section>
 </div>
 
 <!-- ★★★ 1. 发送转账输入弹窗 ★★★ -->

@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mcpStyle=document.createElement('link');mcpStyle.rel='stylesheet';mcpStyle.href='mcp/ios.css?v=3';root.append(mcpStyle);
     const extra = document.createElement('style');
     extra.textContent = `
+        .contact-avatar,.contact .name{pointer-events:auto}
         .contact-avatar{display:grid;place-items:center;width:60px;height:60px;flex:none;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:manipulation}
         .contact-avatar .avatar[hidden]{display:none}
         .contact-avatar:focus-visible,.name:focus-visible{outline:2px solid currentColor;outline-offset:3px}

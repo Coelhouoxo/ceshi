@@ -1,0 +1,41 @@
+/* Compact Threads-inspired private thoughts; the chat stays visible behind it. */
+#heart-voice-overlay{padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));box-sizing:border-box;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overscroll-behavior:contain}
+#heart-voice-overlay .hv-panel{width:min(100%,380px);max-height:min(78dvh,760px);min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:26px;background:#fff;color:#101010;box-shadow:0 22px 80px #0003,0 0 0 1px #ffffff70;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:left;animation:hv-enter .22s ease-out}
+#heart-voice-overlay .hv-panel *{box-sizing:border-box}
+#heart-voice-overlay .hv-panel [hidden]{display:none!important}
+#heart-voice-overlay .hv-panel p,#heart-voice-overlay .hv-panel h2,#heart-voice-overlay .hv-panel h3{margin:0}
+#heart-voice-overlay .hv-toolbar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;flex:none;padding:8px 12px;border-bottom:1px solid #eee}
+#heart-voice-overlay .hv-toolbar h2{font-size:16px;font-weight:650;text-align:center}
+#heart-voice-overlay .hv-close{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#111;padding:0;cursor:pointer}
+#heart-voice-overlay .hv-close svg{width:23px;height:23px}
+#heart-voice-overlay .hv-private{font-size:11px;color:#8b8b8b;text-align:right;padding-right:5px;white-space:nowrap}
+#heart-voice-overlay .hv-scroll{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#heart-voice-overlay .hv-profile{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:18px 14px;padding:22px 23px 20px;align-items:center}
+#heart-voice-overlay #hvName{font-size:25px;line-height:1.25;font-weight:750;letter-spacing:-.7px;overflow-wrap:anywhere}
+#heart-voice-overlay .hv-handle{display:block;font-size:13px;color:#909090;margin-top:3px;overflow-wrap:anywhere}
+#heart-voice-overlay #hvTags{display:inline-block;max-width:100%;border:1px solid #dedede;border-radius:20px;padding:2px 9px;font-size:12px;line-height:1.6;color:#555;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#heart-voice-overlay .hv-portrait{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#eee;display:grid;place-items:center;align-self:start}
+#heart-voice-overlay .hv-panel img{width:100%;height:100%;object-fit:cover;display:block}
+#heart-voice-overlay [data-hv-initial]{width:100%;height:100%;display:grid;place-items:center;font-size:26px;font-weight:600;background:#ececec;color:#666}
+#heart-voice-overlay #hvQuote{grid-column:1/-1;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+#heart-voice-overlay .hv-tabs{display:flex;border-bottom:1px solid #e8e8e8;margin:0 16px;position:sticky;top:0;background:#fff;z-index:1}
+#heart-voice-overlay .hv-tabs button{position:relative;flex:1;min-height:47px;border:0;background:none;line-height:1.4;font-family:inherit;font-size:14px;font-weight:600;color:#999;cursor:pointer}
+#heart-voice-overlay .hv-tabs button[aria-selected="true"]{color:#111}
+#heart-voice-overlay .hv-tabs button[aria-selected="true"]:after{content:"";position:absolute;bottom:-1px;left:calc(50% - 24px);width:48px;height:3px;border-radius:3px;background:#111}
+#heart-voice-overlay .hv-post{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:20px 22px 0}
+#heart-voice-overlay .hv-post-avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#eee;position:relative;z-index:1}
+#heart-voice-overlay .hv-post-avatar [data-hv-initial]{font-size:15px}
+#heart-voice-overlay .hv-post-main:after{content:"";position:absolute;left:38px;top:62px;bottom:-13px;width:1.5px;background:#e5e5e5}
+#heart-voice-overlay .hv-byline{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:6px;line-height:1.4}
+#heart-voice-overlay .hv-byline strong{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#heart-voice-overlay .hv-byline span{font-size:12px;color:#999;overflow-wrap:anywhere}
+#heart-voice-overlay #hvMainContent,#heart-voice-overlay #hvMutter{font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;color:#222}
+#heart-voice-overlay .hv-post-mutter{padding-top:22px;padding-bottom:22px}
+#heart-voice-overlay #hvAbout{border-top:1px solid #e8e8e8;margin:0 22px;padding:18px 0 24px;white-space:pre-wrap;overflow-wrap:anywhere}
+#heart-voice-overlay #hvSign{font-size:12px;color:#888;margin-bottom:8px}
+#heart-voice-overlay #hvBottomText{font-size:14px;line-height:1.8;color:#444}
+#heart-voice-overlay button:focus-visible{outline:2px solid #555;outline-offset:-3px}
+body.hv-open{overflow:hidden}
+@keyframes hv-enter{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#heart-voice-overlay .hv-panel{animation:none}}
+@media(max-height:500px){#heart-voice-overlay .hv-panel{max-height:84dvh}#heart-voice-overlay .hv-profile{padding-top:14px;padding-bottom:14px}}
