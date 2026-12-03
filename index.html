@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="chat-details.css?v=2">
     <link rel="stylesheet" href="heart-voice.css?v=5">
 <link rel="stylesheet" href="mcp/ios.css?v=3">
-<link rel="stylesheet" href="couple-pages.css?v=9"><link rel="stylesheet" href="wallet-native.css?v=4"><link rel="stylesheet" href="commerce.css?v=3"><link rel="stylesheet" href="chat-cards.css?v=2"></head>
+<link rel="stylesheet" href="couple-pages.css?v=9"><link rel="stylesheet" href="wallet-native.css?v=4"><link rel="stylesheet" href="commerce.css?v=3"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=1"></head>
 <body>
     <div class="phone-frame" id="phoneFrame">
         <main class="miu-home" aria-label="小手机桌面">
@@ -58,14 +58,6 @@
                         </div>
                         <div class="miu-location" data-home-item="location">
                             <i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span id="locationText" data-home-text="locationText" data-home-legacy>和鸟</span>
-                        </div>
-                        <div class="miu-app" data-home-item="chat" style="--column:1">
-                            <button type="button" class="miu-tile" data-home-edit-icon onclick="openApp('Page 1')" aria-label="聊天"><img id="miuIcon-chat" alt="" draggable="false" data-home-image></button>
-                            <button type="button" class="miu-app-name" data-home-launch-label onclick="openApp('Page 1')"><span data-home-text="shortcut-聊天">聊天</span></button>
-                        </div>
-                        <div class="miu-app" data-home-item="couple" style="--column:3">
-                            <button type="button" class="miu-tile" data-home-edit-icon onclick="openCoupleSpace()" aria-label="情侣空间"><img id="miuIcon-couple" alt="" draggable="false" data-home-image></button>
-                            <button type="button" class="miu-app-name" data-home-launch-label onclick="openCoupleSpace()"><span data-home-text="shortcut-情侣空间">情侣空间</span></button>
                         </div>
                         <div class="miu-app" data-home-item="api" style="--column:2">
                             <button type="button" class="miu-tile" data-home-edit-icon onclick="openDesktopSettings('api')" aria-label="API"><img id="miuIcon-api" alt="" draggable="false" data-home-image></button>
@@ -122,8 +114,8 @@
                             </div>
                         </div>
                         <div class="miu-app" data-home-item="cloud" style="--column:2">
-                            <button type="button" class="miu-tile" data-home-pick-image aria-label="更换(˶ᵔ ᵕ ᵔ˶)图标"><img id="miuIcon-cloud" alt="" draggable="false" data-home-image></button>
-                            <span class="miu-app-name" data-home-text="app-name-0">(˶ᵔ ᵕ ᵔ˶)</span>
+                            <button type="button" class="miu-tile" data-home-pick-image aria-label="更换 else 图标"><img id="miuIcon-cloud" alt="" draggable="false" data-home-image></button>
+                            <span class="miu-app-name" data-home-text="app-name-else">else</span>
                         </div>
                         <div class="miu-app" data-home-item="beautify" style="--column:4">
                             <button type="button" class="miu-tile" data-home-edit-icon onclick="openDesktopSettings('beautify')" aria-label="个性设置"><img id="miuIcon-beautify" alt="" draggable="false" data-home-image></button>
@@ -134,8 +126,8 @@
                             <button type="button" class="miu-app-name" data-home-launch-label onclick="MiuMCP.open()"><span data-home-text="app-name-1">MCP</span></button>
                         </div>
                         <div class="miu-app" data-home-item="star" style="--column:3">
-                            <button type="button" class="miu-tile" data-home-pick-image aria-label="更换(づ˘⌣˘)づ图标"><img id="miuIcon-star" alt="" draggable="false" data-home-image></button>
-                            <span class="miu-app-name" data-home-text="app-name-2">(づ˘⌣˘)づ</span>
+                            <button type="button" class="miu-tile" data-home-pick-image aria-label="更换 music 图标"><img id="miuIcon-star" alt="" draggable="false" data-home-image></button>
+                            <span class="miu-app-name" data-home-text="app-name-music">music</span>
                         </div>
                     </div>
                 </section>
@@ -316,7 +308,7 @@
                         <div class="music-area">
                             <div class="player-top">
                                 <div class="player-avatar" onclick="showMenu(event, 'meAvatar')">
-                                    <img id="meAvatarImg" src="https://placehold.co/100x100/pink/white?text=Me" alt="" style="display:block; width:100%; height:100%; object-fit:cover;">
+                                    <img id="meAvatarImg" src="assets/default-avatar.svg" alt="" style="display:block; width:100%; height:100%; object-fit:cover;">
                                 </div>
                                 <div class="player-info" onclick="toggleMusicPanel(true)">
                                     <div class="song-name" id="main-song-name">尚未播放</div>
@@ -1409,17 +1401,18 @@
     <script defer src="chat-options.js?v=1"></script>
     <script defer src="chat-reactions.js?v=2"></script>
     <script defer src="chat-replies.js?v=2"></script>
-    <script defer src="kiss-bridge.js?v=cards-4"></script>
+    <script defer src="kiss-bridge.js?v=white-1"></script>
     <script defer src="heart-voice-model.js?v=1"></script>
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
     <script data-cfasync="false" src="script.js?v=family-1"></script>
     <script data-cfasync="false" src="api-settings.js?v=mcp1-4" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
-    <script src="home-layout.js?v=2" defer></script>
+    <script src="desktop-icons.js?v=1" defer></script>
+    <script src="home-layout.js?v=3" defer></script>
     <script src="home-tone.js?v=1" defer></script>
     <script src="home-dock-liquid.js?v=3" defer></script>
-    <script data-cfasync="false" src="home.js?v=15" defer></script>
+    <script data-cfasync="false" src="home.js?v=16" defer></script>
     <script src="home-presets.js?v=1" defer></script>
     <script src="settings-hub.js?v=2" defer></script>
     <script src="font-manager.js?v=1" defer></script>
@@ -2299,7 +2292,7 @@
         </div>
         <div class="api-input-group" style="margin-top: 10px;">
             <label>对白文字颜色</label>
-            <input type="text" class="api-input" id="offline-color-input" placeholder="如 #FFB7C5 (默认) 或 pink" style="height: 44px; padding: 0 10px;">
+            <input type="text" class="api-input" id="offline-color-input" placeholder="如 #555555" style="height: 44px; padding: 0 10px;">
         </div>
         <!-- ★ 调整位置并去色：TA的开场白紧跟在文风要求之后 ★ -->
         <div class="api-input-group" style="margin-top: 10px;">
@@ -2550,7 +2543,7 @@
 <script src="mcp/view-base.js?v=3"></script>
 <script src="mcp/view.js?v=4"></script>
 <script src="mcp/app.js?v=4"></script>
-<script src="account-flow.js?v=3"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6"></script><script src="commerce.js?v=4"></script></body>
+<script src="account-flow.js?v=3"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=1"></script></body>
 </html>
 
 

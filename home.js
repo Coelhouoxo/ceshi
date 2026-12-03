@@ -58,7 +58,7 @@
     planner.before(island);island.append(planner,calendar);planner.removeAttribute('data-home-item');calendar.removeAttribute('data-home-item');
     const widgetId=id=>id==='planner'||id==='calendar'?'island':id;
     const items = new Map(sheets.flatMap(sheet => Array.from(sheet.children, item => [item.dataset.homeItem, item])));
-    const layoutKey = 'miu-home-layout-v3';
+    const layoutKey = 'miu-home-layout-v4';
 
     function setColumn(item, column) {
         if (item.classList.contains('miu-app')) {
@@ -79,8 +79,8 @@
         const anchor=[...sheet.children].find(n=>n.classList.contains('miu-app'));
         sheet.insertBefore(grid,anchor||null);return grid;
     });
-    let saved=null;
-    try{saved=JSON.parse(localStorage.getItem(layoutKey));}catch{}
+    let saved=null,migrateLayout=false;
+    try{saved=JSON.parse(localStorage.getItem(layoutKey));if(!saved){saved=JSON.parse(localStorage.getItem('miu-home-layout-v3'));migrateLayout=!!saved;}}catch{}
     let widgets=saved?.widgets;
     if(!saved){try{widgets=JSON.parse(localStorage.getItem('miu-home-layout-v2'));}catch{}}
     if(Array.isArray(widgets)){
@@ -99,7 +99,7 @@
         layout.forEach((ids,i)=>ids.forEach((id,slot)=>{if(!id)return;const item=items.get(id);item.dataset.homeSlot=slot;item.style.setProperty('--app-column',slot%(i===2?2:4)+1);item.style.setProperty('--app-row',Math.floor(slot/(i===2?2:4))+1);appGrids[i].append(item);}));
     }
     function readAppSlots(){return appGrids.map((grid,i)=>{const slots=Array(HomeLayout.capacities[i]).fill(null);for(const node of grid.children)slots[Number(node.dataset.homeSlot)]=node.dataset.homeItem;return slots;});}
-    placeApps(HomeLayout.arrange(saved?.apps,appIds,sheets.length));
+    placeApps(HomeLayout.arrange(saved?.apps,appIds,sheets.length,migrateLayout));
     // Keep apps grouped between the main widgets and the lower decoration.
     for(let i=0;i<sheets.length;i++){
         const anchor=i===0?items.get('duo'):i===1?null:items.get('camera');
@@ -756,4 +756,5 @@
         return patch;
     }
     window.HomeDesktop={capture:captureDesktop,apply:applyDesktop,settings:desktopSettings};
+    if(migrateLayout)saveLayout();
 })();
