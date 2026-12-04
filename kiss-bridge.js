@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const interactions=document.createElement('link');interactions.rel='stylesheet';interactions.href='chat-interactions.css?v=3';root.append(interactions);
     const commerceStyle=document.createElement('link');commerceStyle.rel='stylesheet';commerceStyle.href='commerce.css?v=3';root.append(commerceStyle);
     const richStyle=document.createElement('link');richStyle.rel='stylesheet';richStyle.href='chat-cards.css?v=2';root.append(richStyle);
-    const whiteStyle=document.createElement('link');whiteStyle.rel='stylesheet';whiteStyle.href='white-theme.css?v=1';root.append(whiteStyle);
+    const whiteStyle=document.createElement('link');whiteStyle.rel='stylesheet';whiteStyle.href='white-theme.css?v=2';root.append(whiteStyle);
     const mcpStyle=document.createElement('link');mcpStyle.rel='stylesheet';mcpStyle.href='mcp/ios.css?v=3';root.append(mcpStyle);
     const extra = document.createElement('style');
     extra.textContent = `

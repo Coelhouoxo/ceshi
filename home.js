@@ -400,7 +400,9 @@
 
     function renderText(field, original) {
         defaults.set(field, original);
-        const text = customText.get(field.dataset.homeText) ?? original;
+        let text = customText.get(field.dataset.homeText) ?? original;
+        if(field.dataset.homeText==='app-name-else'&&text==='else')text='Else';
+        if(field.dataset.homeText==='app-name-music'&&text==='music')text='Music';
         field.textContent = text;
         if (field.hasAttribute('data-home-percent')) {
             document.getElementById('miuMemoProgress').value = Number.parseFloat(text);
