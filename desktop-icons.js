@@ -16,7 +16,7 @@
     gallery:Array.from({length:8},(_,i)=>'<ellipse cx="36" cy="24" rx="7.1" ry="12.2" transform="rotate('+i*45+' 36 36)" fill="'+['#353537','#707176','#aaaeb3','#d0d1d4','#b8babf','#85878d','#55575c','#95979c'][i]+'" opacity=".94"/>').join('')+'<circle cx="36" cy="36" r="5.2" fill="#f7f7f7"/>',
     else:'<path d="M18 56V33a18 18 0 0 1 36 0v23H18Z" fill="#343436"/><path d="M26 56V33a10 10 0 0 1 20 0v23H26Z" fill="#fff"/><path d="m35 29 11 5v22H35V29Z" fill="#bfc1c6"/><path d="m53 12 2.1 5.9L61 20l-5.9 2.1L53 28l-2.1-5.9L45 20l5.9-2.1L53 12Z" fill="#343436"/><circle cx="42" cy="43" r="1.1" fill="#fff"/><path d="M14 58h44" fill="none" stroke="#bfc1c6" stroke-width="2" stroke-linecap="round"/>',
     music:'<path d="M30 18.5 57 13v34.4c0 5-5.2 8.5-11.3 8.5-5.2 0-8.7-2.8-8.7-6.5 0-4.8 5.3-8.4 11.5-8.4 1.2 0 2.2.1 3.3.4V25L35.4 28v23.4c0 5.1-5.3 8.6-11.4 8.6-5.3 0-8.8-2.7-8.8-6.5 0-4.9 5.4-8.5 11.6-8.5 1.2 0 2.3.1 3.2.3V18.5Z" fill="#343436"/>',
-    mcp:'<g transform="rotate(-38 36 36)" fill="none" stroke-width="7"><rect x="29" y="24" width="29" height="24" rx="12" stroke="#b8bbc1"/><rect x="14" y="24" width="29" height="24" rx="12" stroke="#343436"/></g><path d="m32 39 8-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+    mcp:'<g transform="rotate(-38 36 36)" fill="none" stroke-width="7"><rect x="29" y="24" width="29" height="24" rx="12" stroke="#b8bbc1"/><rect x="14" y="24" width="29" height="24" rx="12" stroke="#343436"/></g>'
   };
   const map={'dock-chat':'chat','dock-couple':'couple','dock-wallet':'wallet',api:'api','dock-forum':'forum',books:'books',beautify:'settings','check-phone':'phone',gallery:'gallery',cloud:'else',star:'music',feather:'mcp'};
   for(const cell of document.querySelectorAll('.miu-app[data-home-item]')){
