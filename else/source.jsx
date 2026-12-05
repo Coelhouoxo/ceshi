@@ -2,7 +2,7 @@
         const { useState, useEffect, useRef } = React;
 
         // --- Default System Prompt ---
-        const DEFAULT_SYSTEM_PROMPT = `你是一款名为“Else 剧情模拟器”的高级AI游戏引擎。你的核心职责是为玩家提供一个沉浸式、高自由度且数值驱动的角色扮演体验。
+        const DEFAULT_SYSTEM_PROMPT = `你是一款名为“万界养成模拟器”的高级AI游戏引擎。你的核心职责是为玩家提供一个沉浸式、高自由度且数值驱动的角色扮演体验。
 
 【核心原则】
 1. **数值驱动**：玩家的属性值（如武力、智力、人脉）不是摆设，而是决定行动成功率和剧情走向的关键。
@@ -87,17 +87,17 @@
         );
 
         // --- Avatar Component ---
-        const Avatar = ({ name, url, size = "w-12 h-12", onClick, canEdit, className = "", ringColor = "border-slate-300" }) => {
+        const Avatar = ({ name, url, size = "w-12 h-12", onClick, canEdit, className = "", ringColor = "border-gray-600" }) => {
             return (
-                <div onClick={onClick} className={`relative rounded-full overflow-hidden flex-shrink-0 cursor-pointer border-2 bg-slate-100 flex items-center justify-center avatar-container shadow-lg transition-transform hover:scale-105 ${size} ${className} ${ringColor}`}>
+                <div onClick={onClick} className={`relative rounded-full overflow-hidden flex-shrink-0 cursor-pointer border-2 bg-gray-800 flex items-center justify-center avatar-container shadow-lg transition-transform hover:scale-105 ${size} ${className} ${ringColor}`}>
                     {url ? (
                         <img src={url} alt={name} className="w-full h-full object-cover" />
                     ) : (
-                        <span className="font-bold text-slate-600 text-lg select-none">{name ? name[0] : '?'}</span>
+                        <span className="font-bold text-gray-300 text-lg select-none">{name ? name[0] : '?'}</span>
                     )}
                     {canEdit && (
-                        <div className="avatar-hover-overlay absolute inset-0 bg-white/95 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                            <SvgIcon name="Camera" className="w-5 h-5 text-slate-900/90" />
+                        <div className="avatar-hover-overlay absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                            <SvgIcon name="Camera" className="w-5 h-5 text-white/90" />
                         </div>
                     )}
                 </div>
@@ -107,11 +107,11 @@
         // --- Modal Component (Adapted for Mobile) ---
         const Modal = ({ title, onClose, children, maxWidth = "max-w-md", type = "center" }) => {
             return (
-                <div className="fixed inset-0 bg-slate-900/25 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 backdrop-blur-sm animate-fade-in safe-area-modal">
+                <div className="fixed inset-0 bg-black/80 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 backdrop-blur-sm animate-fade-in safe-area-modal">
                     <div className={`w-full ${type === 'full' ? 'h-[100dvh]' : 'max-h-[85dvh]'} md:h-auto ${maxWidth} glass-panel md:rounded-2xl rounded-t-2xl overflow-hidden shadow-2xl animate-slide-up md:animate-pop-in ${type === 'full' ? 'glass-panel-mobile-full' : 'glass-panel-mobile-sheet'} flex flex-col`} style={{backgroundColor: 'var(--panel-bg)'}}>
-                        <div className="flex justify-between items-center p-4 border-b border-slate-200 shrink-0">
-                            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">{title}</h3>
-                            <button aria-label="关闭" onClick={onClose} className="p-2 -mr-2 text-slate-500 hover:text-slate-900 transition-colors"><SvgIcon name="X" size={24}/></button>
+                        <div className="flex justify-between items-center p-4 border-b border-white/10 shrink-0">
+                            <h3 className="text-lg font-bold text-white flex items-center gap-2">{title}</h3>
+                            <button aria-label="关闭" onClick={onClose} className="p-2 -mr-2 text-gray-400 hover:text-white transition-colors"><SvgIcon name="X" size={24}/></button>
                         </div>
                         <div className="p-5 overflow-y-auto scroll-touch flex-1 pb-safe">{children}</div>
                     </div>
@@ -122,7 +122,7 @@
         const ThemeColors = {
             Emerald: '#10b981',
             Blue: '#3b82f6',
-            Slate: '#475569',
+            Rose: '#f43f5e',
             Amber: '#f59e0b',
             Violet: '#8b5cf6',
             Cyan: '#06b6d4',
@@ -141,7 +141,7 @@
 
 
             // Theme
-            const [themeConfig, setThemeConfig] = useState(ElseRuntime.read('ai_sim_theme', {primary:'#24262b',bgImage:'',bgOpacity:0.96,font:'sans'}));
+            const [themeConfig, setThemeConfig] = useState(ElseRuntime.theme());
             const [showThemeModal, setShowThemeModal] = useState(false);
 
             // Game State
@@ -150,10 +150,10 @@
             const [error, setError] = useState('');
             const [showLoadMenu, setShowLoadMenu] = useState(false);
             const [showExitConfirm, setShowExitConfirm] = useState(false);
-            
+
             // --- NEW: Global Toast State ---
             const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
-            
+
             // Toast Helper
             const showToastMsg = (msg, type = 'success') => {
                 setToast({ show: true, message: msg, type });
@@ -167,7 +167,7 @@
             // World & Player Data
             const [promptInput, setPromptInput] = useState('');
             const [worldData, setWorldData] = useState(null);
-            
+
             // PRE-SELECTION STATE
             const [tempSelectedGoal, setTempSelectedGoal] = useState(null);
 
@@ -175,17 +175,17 @@
             const [newStatName, setNewStatName] = useState('');
             const [newStatValue, setNewStatValue] = useState(10); // Default val for new stat
             const [playerName, setPlayerName] = useState('');
-            const [playerAge, setPlayerAge] = useState(''); 
-            const [playerGender, setPlayerGender] = useState(''); 
+            const [playerAge, setPlayerAge] = useState('');
+            const [playerGender, setPlayerGender] = useState('');
             const [playerPersonality, setPlayerPersonality] = useState('');
             const [playerAppearance, setPlayerAppearance] = useState('');
             const [playerTalent, setPlayerTalent] = useState('');
-            const [playerBackground, setPlayerBackground] = useState(''); 
-            
+            const [playerBackground, setPlayerBackground] = useState('');
+
             // --- INVENTORY STATE ---
             const [playerInventory, setPlayerInventory] = useState([]);
             const [showInventory, setShowInventory] = useState(false);
-            
+
             // --- ITEM EDITOR STATE ---
             const [showItemEditor, setShowItemEditor] = useState(false);
             const [editingItem, setEditingItem] = useState(null); // { id, name, desc, count, type }
@@ -193,34 +193,34 @@
 
             const [selectedGoal, setSelectedGoal] = useState('');
             const [customGoalInput, setCustomGoalInput] = useState('');
-            
+
             // NEW: Victory Conditions
-            const [victoryConditions, setVictoryConditions] = useState({}); 
+            const [victoryConditions, setVictoryConditions] = useState({});
             const [newConditionKey, setNewConditionKey] = useState('');
             const [newConditionValue, setNewConditionValue] = useState('');
 
             const [storyLog, setStoryLog] = useState([]);
             const [currentChoices, setCurrentChoices] = useState([]);
-            const [customAction, setCustomAction] = useState(''); 
-            
+            const [customAction, setCustomAction] = useState('');
+
             // --- TIME & EVENTS ---
             const [gameDate, setGameDate] = useState({ year: 1, month: 1, day: 1, hour: 8 });
-            const [eventLog, setEventLog] = useState([]); 
+            const [eventLog, setEventLog] = useState([]);
             const [showEventLog, setShowEventLog] = useState(false);
 
             // --- NPC & Avatar State ---
             const [showNpcList, setShowNpcList] = useState(false);
-            const [activeNpc, setActiveNpc] = useState(null); 
-            const [npcChats, setNpcChats] = useState({}); 
-            const [npcRelationships, setNpcRelationships] = useState({}); 
+            const [activeNpc, setActiveNpc] = useState(null);
+            const [npcChats, setNpcChats] = useState({});
+            const [npcRelationships, setNpcRelationships] = useState({});
             const [playerAvatar, setPlayerAvatar] = useState(null);
-            const [npcAvatars, setNpcAvatars] = useState({}); 
-            
+            const [npcAvatars, setNpcAvatars] = useState({});
+
             // Editors
             const [showAvatarEditor, setShowAvatarEditor] = useState(false);
-            const [showNpcEditor, setShowNpcEditor] = useState(false); 
-            const [editingTarget, setEditingTarget] = useState(null); 
-            const [editingNpcData, setEditingNpcData] = useState({}); 
+            const [showNpcEditor, setShowNpcEditor] = useState(false);
+            const [editingTarget, setEditingTarget] = useState(null);
+            const [editingNpcData, setEditingNpcData] = useState({});
             // NPC Stat Editing states
             const [npcNewStatName, setNpcNewStatName] = useState('');
             const [npcNewStatValue, setNpcNewStatValue] = useState(10);
@@ -239,8 +239,8 @@
 
             // Map
             const [showMap, setShowMap] = useState(false);
-            const [currentLocation, setCurrentLocation] = useState(null); 
-            
+            const [currentLocation, setCurrentLocation] = useState(null);
+
 
             const [chatInput, setChatInput] = useState('');
             const [chatLoading, setChatLoading] = useState(false);
@@ -317,13 +317,13 @@
                     const data = await response.json();
                     let content = data.choices?.[0]?.message?.content;
                     if (typeof content !== 'string') throw new Error('接口未返回有效的剧情内容');
-                    
+
                     if (jsonMode) {
                         // Fix: Clean up markdown code blocks if present
                         content = content.replace(/^```json\s*/, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
                         return JSON.parse(content);
                     }
-                    
+
                     return content;
                 } catch (e) { console.error("AI Error:", e); setError(e.message); return null; }
             };
@@ -349,10 +349,10 @@
             const getNpcData = (name) => npcRelationships[name] || { favorability: 0, status: "陌生人", intent: "friendship", location: worldData.locations ? worldData.locations[0] : "未知", personality: "普通", mood: "平静" };
 
             // NPC Editor Logic
-            const openNpcEditor = (npcName) => { 
-                const rel = getNpcData(npcName); 
-                setEditingTarget(npcName); 
-                
+            const openNpcEditor = (npcName) => {
+                const rel = getNpcData(npcName);
+                setEditingTarget(npcName);
+
                 // Initialize stats if empty
                 const existingStats = rel.stats || {};
                 if (Object.keys(existingStats).length === 0 && worldData.attributes) {
@@ -361,32 +361,32 @@
                     });
                 }
 
-                setEditingNpcData({ 
+                setEditingNpcData({
                     originalName: npcName, // Track original name
-                    name: npcName, 
-                    personality: rel.personality || "未知", 
-                    status: rel.status || "普通", 
+                    name: npcName,
+                    personality: rel.personality || "未知",
+                    status: rel.status || "普通",
                     location: rel.location || (worldData.locations?.[0] || "未知"),
                     stats: existingStats,
                     appearance: rel.appearance || "", // Default empty
                     background: rel.background || ""  // Default empty
-                }); 
-                setShowNpcEditor(true); 
+                });
+                setShowNpcEditor(true);
             };
-            
-            const saveNpcEditor = () => { 
+
+            const saveNpcEditor = () => {
                 const oldName = editingNpcData.originalName;
                 const newName = editingNpcData.name.trim();
 
                 if(!newName) return;
 
-                setNpcRelationships(prev => { 
+                setNpcRelationships(prev => {
                     const newState = { ...prev };
                     const data = newState[oldName] || {};
                     const updatedData = {
                         ...data,
-                        personality: editingNpcData.personality, 
-                        status: editingNpcData.status, 
+                        personality: editingNpcData.personality,
+                        status: editingNpcData.status,
                         location: editingNpcData.location,
                         stats: editingNpcData.stats,
                         appearance: editingNpcData.appearance,
@@ -400,7 +400,7 @@
                         newState[oldName] = updatedData;
                     }
                     return newState;
-                }); 
+                });
 
                 // Migrate other states if name changed
                 if (oldName !== newName) {
@@ -422,9 +422,9 @@
                     });
                 }
                 showToastMsg("角色信息已保存");
-                setShowNpcEditor(false); 
+                setShowNpcEditor(false);
             };
-            
+
             // New: AI Refine NPC
             const handleAiRefineNpc = async () => {
                 if (!apiKey) {
@@ -434,9 +434,9 @@
                 setNpcGenLoading(true);
                 try {
                     const sys = `${systemPrompt}\n你是一个专业的小说家。请根据世界观：${worldData.title}，为角色 ${editingNpcData.name} (性格: ${editingNpcData.personality}, 身份: ${editingNpcData.status}) 完善设定。\n1. 外貌描写 (appearance): 细腻传神，体现性格，50字左右。\n2. 背景故事 (background): 结合世界观，简述其过往，100字左右。\n返回JSON: { appearance: "...", background: "..." }`;
-                    
+
                     const res = await callAI([{role: "system", content: sys}, {role: "user", content: "请生成人物详情"}]);
-                    
+
                     if (res) {
                         setEditingNpcData(prev => ({
                             ...prev,
@@ -452,7 +452,7 @@
                     setNpcGenLoading(false);
                 }
             };
-            
+
             // NPC Stat Editing Helpers
             const handleNpcStatChange = (key, value) => {
                 let val = Number(value);
@@ -486,33 +486,33 @@
             };
 
 
-            const getRelationshipStatus = (score, intent) => { return intent === 'romance' ? (score>=100?"恋人":score>=60?"暧昧":"朋友") : (score>=100?"挚友":score>=60?"好友":"熟人"); }; 
-            
+            const getRelationshipStatus = (score, intent) => { return intent === 'romance' ? (score>=100?"恋人":score>=60?"暧昧":"朋友") : (score>=100?"挚友":score>=60?"好友":"熟人"); };
+
             // --- UPDATED STAT LOGIC ---
             const rerollStats = () => { setPlayerStats(prev => { const n = {...prev}; Object.keys(n).forEach(k => n[k] = Math.floor(Math.random() * 50) + 10); return n; }); };
             // FIX: Clamp manual stat changes to 100
-            const handleStatChange = (key, value) => { 
+            const handleStatChange = (key, value) => {
                 let val = Number(value);
                 if (val > 100) val = 100;
                 if (val < 0) val = 0;
-                setPlayerStats(prev => ({ ...prev, [key]: val })); 
+                setPlayerStats(prev => ({ ...prev, [key]: val }));
             };
             const handleDeleteStat = (key) => { setPlayerStats(prev => { const next = { ...prev }; delete next[key]; return next; }); };
-            const handleAddStat = () => { 
-                if (!newStatName.trim()) return; 
+            const handleAddStat = () => {
+                if (!newStatName.trim()) return;
                 let val = Number(newStatValue);
                 if (val > 100) val = 100;
                 if (val < 0) val = 0;
-                setPlayerStats(prev => ({ ...prev, [newStatName]: val })); 
-                setNewStatName(''); 
+                setPlayerStats(prev => ({ ...prev, [newStatName]: val }));
+                setNewStatName('');
                 setNewStatValue(10);
             };
-            
+
             const handleRandomizeField = async (field) => { setLoading(true); const systemPrompt = `根据世界观(${worldData.title})生成一个${field}。只返回内容字符串。`; try { let res = !apiKey ? "随机内容" : await callAI([{role:"system", content:systemPrompt}, {role:"user", content:"生成"}], false); if(field === 'name') setPlayerName(res.replace(/"/g, '')); else if(field === 'personality') setPlayerPersonality(res.replace(/"/g, '')); else if(field === 'talent') setPlayerTalent(res.replace(/"/g, '')); else if(field === 'appearance') setPlayerAppearance(res.replace(/"/g, '')); } catch(e) {} setLoading(false); };
-            
+
             // AI Auto Character Generation with Victory Conditions
             const handleAICharacterGen = async () => {
-                setShowAiGenModal(false); 
+                setShowAiGenModal(false);
                 setLoading(true);
                 setError('');
                 try {
@@ -522,7 +522,7 @@
                     const user = `世界：${worldData.title} (${worldData.description})。
                     玩家基础线索：姓名=${playerName || "随机"}, 目标=${goal}。
                     **玩家额外要求**：${customReq || "无，请自由发挥"}。
-                    
+
                     请返回JSON格式：
                     {
                         "name": "姓名",
@@ -534,12 +534,12 @@
                         "background": "身世背景",
                         "conditions": { "属性名(如威望)": 数值(如100), "关键道具": "名称", "攻略": "人名" }
                     }`;
-                    
-                    let data = !apiKey 
-                        ? { 
-                            name: "林萧", 
-                            age: "18", 
-                            gender: "男", 
+
+                    let data = !apiKey
+                        ? {
+                            name: "林萧",
+                            age: "18",
+                            gender: "男",
                             personality: "坚韧、热血",
                             appearance: "黑发如墨，眼神锐利",
                             talent: "剑道奇才",
@@ -547,7 +547,7 @@
                             conditions: { "武力": 90, "声望": 100, "击败": "魔王" }
                           }
                         : await callAI([{ role: "system", content: sys }, { role: "user", content: user }]);
-                    
+
                     if (data) {
                         setPlayerName(data.name);
                         setPlayerAge(data.age);
@@ -634,24 +634,24 @@
             };
 
             const handleGenerateWorld = async () => { if (!promptInput.trim()) return; setLoading(true); setError(''); const systemPromptText = `你是一个专业的RPG游戏策划。用户将输入一个题材。请生成一个JSON对象：title(标题), description(150字以内世界观), attributes(4-6个核心属性名), intro(200字以内开场剧情), npcs(3个主要NPC名，带简短括号描述), goals(3-4个推荐的游戏终极目标), locations(4-6个具体地名，如["藏经阁", "集市"])。返回纯JSON。`; let data = !apiKey ? MOCK_WORLD_DATA : await callAI([{ role: "system", content: systemPromptText }, { role: "user", content: `题材：${promptInput}` }]); if (data && !ElseRuntime.validWorld(data)) { setError('世界设定返回格式不完整，请重新生成。'); setLoading(false); return; } if (data) { setWorldData(data); const initRels = {}; const initAvatars = {}; data.npcs.forEach(npc => { const loc = data.locations ? data.locations[Math.floor(Math.random() * data.locations.length)] : "未知"; let personality = "普通"; if(npc.includes('(')) personality = npc.match(/\((.*?)\)/)?.[1] || '普通'; initRels[npc] = { favorability: 0, status: "陌生人", intent: "friendship", location: loc, personality: personality, mood: "平静" }; }); setNpcRelationships(initRels); setNpcAvatars(initAvatars); setPlayerAvatar(null); setSelectedGoal(''); setCustomGoalInput(''); setPlayerName(''); setPlayerAge(''); setPlayerGender(''); setPlayerPersonality(''); setPlayerAppearance(''); setPlayerTalent(''); setPlayerBackground(''); setVictoryConditions({}); setTempSelectedGoal(null); setPhase('WORLD_SETUP'); } setLoading(false); };
-            
+
             // Updated: Carry over the selected goal from world setup to char gen
-            const confirmWorldSetup = () => { 
-                const initialStats = {}; 
-                worldData.attributes.forEach(attr => initialStats[attr] = Math.floor(Math.random()*40)+10); 
-                setPlayerStats(initialStats); 
-                
+            const confirmWorldSetup = () => {
+                const initialStats = {};
+                worldData.attributes.forEach(attr => initialStats[attr] = Math.floor(Math.random()*40)+10);
+                setPlayerStats(initialStats);
+
                 // If a goal was selected in world setup, use it to auto-populate conditions
                 if (tempSelectedGoal) {
                     setVictoryConditions({ "终极目标": tempSelectedGoal });
                 }
-                
-                setPhase('CHAR_GEN'); 
+
+                setPhase('CHAR_GEN');
             };
-            
+
             const startGame = () => {
                 if (!playerName.trim()) { setError("请输入角色名字"); return; }
-                
+
                 // --- MODIFIED: Goal string generation ---
                 // Automatically generate goal description from conditions
                 let finalGoal = "自由探索";
@@ -659,7 +659,7 @@
                 if (conditions.length > 0) {
                     finalGoal = "达成条件: " + conditions.map(([k,v]) => `${k} ${v}`).join(', ');
                 }
-                
+
                 setSelectedGoal(finalGoal);
                 setStoryLog([{ type: 'narrative', text: worldData.intro }]);
                 setCurrentLocation(worldData.locations ? worldData.locations[0] : "初始之地");
@@ -722,7 +722,7 @@
             // UPDATED Generate Turn with Strict Logic
             const generateNextTurn = async (context, isFirst = false, goal = null, isRetry = false, historyOverride = null) => {
                 setLoading(true);
-                if (!isFirst && !isRetry) advanceTime(4); 
+                if (!isFirst && !isRetry) advanceTime(4);
 
                 const g = goal || selectedGoal;
                 const loc = currentLocation || (worldData.locations?.[0] || "未知");
@@ -730,10 +730,10 @@
                 // Modified condition string format
                 const conditionsStr = Object.entries(victoryConditions).map(([k,v]) => `${k}: ${v}`).join(', ');
                 const statsStr = Object.entries(playerStats).map(([k,v]) => `${k}: ${v}`).join(', ');
-                
+
                 // Inventory String for AI Context
-                const inventoryStr = playerInventory.length > 0 
-                    ? playerInventory.map(i => `${i.name}x${i.count}`).join(', ') 
+                const inventoryStr = playerInventory.length > 0
+                    ? playerInventory.map(i => `${i.name}x${i.count}`).join(', ')
                     : "空";
 
                 // Context for "Major Events"
@@ -768,27 +768,27 @@
 2. 如果剧情中玩家消耗、丢失或使用了物品（且该物品应被移除），请在 \`lost_items\` 字段返回物品名称数组：\`["物品名"]\`。
 
 JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变化}, "newNpcs": ["新NPC名"], "deadNpcs": ["死亡NPC名"], "gained_items": [], "lost_items": [], "choices": [{"text":"选项","action":"指令"}], "log": "事件日志" }`;
-                
+
                 // Use historyOverride if provided (for regeneration), otherwise use current storyLog
                 const currentHistory = historyOverride || storyLog;
                 const historyText = currentHistory.slice(-3).map(e=>e.text).join('\n');
-                
+
                 const usr = isFirst ? `开场:${context}` : `历史:${historyText}。新剧情:${context}`;
                 let data = !apiKey ? MOCK_SCENARIO_RESPONSE : await callAI([{role:"system", content:sys}, {role:"user", content:usr}]);
-                
+
                 if (data) {
                     // Update Stats
-                    if (data.changes) { 
-                        const ns = {...playerStats}; 
-                        Object.keys(data.changes).forEach(k => { 
+                    if (data.changes) {
+                        const ns = {...playerStats};
+                        Object.keys(data.changes).forEach(k => {
                             if(ns[k]!=undefined) {
                                 let delta = Number(data.changes[k]); if (!Number.isFinite(delta)) return;
-                                ns[k] = Math.min(100, Math.max(0, ns[k] + delta)); 
+                                ns[k] = Math.min(100, Math.max(0, ns[k] + delta));
                             }
-                        }); 
-                        setPlayerStats(ns); 
+                        });
+                        setPlayerStats(ns);
                     }
-                    
+
                     // Update Inventory - Gain Items
                     if (data.gained_items && Array.isArray(data.gained_items)) {
                         let newItemsList = [];
@@ -829,8 +829,8 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                         });
                     }
 
-                    if (data.newNpcs) { 
-                        const newSet = [...new Set([...worldData.npcs, ...data.newNpcs])]; 
+                    if (data.newNpcs) {
+                        const newSet = [...new Set([...worldData.npcs, ...data.newNpcs])];
                         setWorldData(p => ({...p, npcs: newSet}));
                         setNpcRelationships(prev => {
                             const next = {...prev};
@@ -855,7 +855,7 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                         const logContent = `${dateStr}：${data.log}`;
                         setEventLog(prev => [{ date: dateStr, content: data.log }, ...prev]);
                     }
-                    
+
                     if(!isFirst) setStoryLog(p => [...p, {type:'narrative', text:data.text}]);
                     setCurrentChoices(data.choices||[]);
                 }
@@ -864,19 +864,19 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
 
             const handleRegenerate = () => {
                 if (loading || storyLog.length === 0) return;
-                
+
                 // 1. Create a copy of the log
                 let newLog = [...storyLog];
-                
+
                 // 2. Remove the last narrative entry (AI's last response)
                 // We keep removing from the end until we hit a user action or empty
                 while (newLog.length > 0 && newLog[newLog.length - 1].type === 'narrative') {
                     newLog.pop();
                 }
-                
+
                 // 3. Update state immediately so UI reflects the removal
                 setStoryLog(newLog);
-                
+
                 // 4. Determine the context for regeneration
                 // If the log is now empty, it means we are at the very beginning (Intro)
                 let context = "";
@@ -893,34 +893,34 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                     context = lastUserAction.text;
                     isFirst = false;
                 }
-                
+
                 // 5. Call generation with isRetry=true to prevent time advancing
                 // We pass newLog explicitly because state update might not be flushed yet
                 generateNextTurn(context, isFirst, null, true, newLog);
             };
 
-            const handleNpcInteraction = async (actionType) => { 
-                if (!activeNpc) return; 
-                setChatLoading(true); 
-                advanceTime(1); 
-                const dateStr = formatDate(gameDate); 
-                const npcD = getNpcData(activeNpc); 
-                
+            const handleNpcInteraction = async (actionType) => {
+                if (!activeNpc) return;
+                setChatLoading(true);
+                advanceTime(1);
+                const dateStr = formatDate(gameDate);
+                const npcD = getNpcData(activeNpc);
+
                 // Context for "Major Events"
                 const recentEvents = eventLog.slice(0, 5).map(e => e.content).join('; ');
 
                 const sys = `${systemPrompt}
-                
+
                 【NPC互动模式】
                 时间：${dateStr}
                 近期大事：${recentEvents}
                 玩家对NPC ${activeNpc} 执行动作: "${actionType}"。
                 NPC数据: 好感${npcD.favorability}, 性格${npcD.personality}, 状态${npcD.mood}, 意图${npcD.intent}。
-                返回JSON: result(描述, 50字内), favorability_change(数值), new_mood(新状态), npc_died(boolean, 仅当NPC死亡时为true), log(可选,如果发生重大变化,请记录原因和结果,例如"因收到喜欢的礼物,心情变好")。`; 
-                
-                let res = !apiKey ? {result: `你${actionType}了${activeNpc}。`, favorability_change: 1, new_mood: "平淡", log: null} : await callAI([{role:"system", content:sys}, {role:"user", content:"执行判定"}]); 
-                
-                if (res) { 
+                返回JSON: result(描述, 50字内), favorability_change(数值), new_mood(新状态), npc_died(boolean, 仅当NPC死亡时为true), log(可选,如果发生重大变化,请记录原因和结果,例如"因收到喜欢的礼物,心情变好")。`;
+
+                let res = !apiKey ? {result: `你${actionType}了${activeNpc}。`, favorability_change: 1, new_mood: "平淡", log: null} : await callAI([{role:"system", content:sys}, {role:"user", content:"执行判定"}]);
+
+                if (res) {
                     if (res.npc_died) {
                         setWorldData(prev => ({
                             ...prev,
@@ -934,21 +934,21 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                         setStoryLog(p => [...p, {type:'narrative', text: `【系统】${activeNpc} 已死亡。`}]);
                         setActiveNpc(null); // Close chat window
                     } else {
-                        setNpcRelationships(p => { 
-                            const curr = p[activeNpc]; 
+                        setNpcRelationships(p => {
+                            const curr = p[activeNpc];
                             // Clamp fav changes
-                            const nf = Math.min(100, Math.max(-100, curr.favorability + (res.favorability_change||0))); 
-                            return {...p, [activeNpc]: {...curr, favorability: nf, mood: res.new_mood || curr.mood, status: getRelationshipStatus(nf, curr.intent)}}; 
-                        }); 
-                        setStoryLog(p => [...p, {type:'narrative', text: `【互动：${actionType}】${res.result}`}]); 
-                        setNpcChats(p => ({...p, [activeNpc]: [...(p[activeNpc]||[]), {sender:'system', text: `(你${actionType}。${res.result})`}]})); 
+                            const nf = Math.min(100, Math.max(-100, curr.favorability + (res.favorability_change||0)));
+                            return {...p, [activeNpc]: {...curr, favorability: nf, mood: res.new_mood || curr.mood, status: getRelationshipStatus(nf, curr.intent)}};
+                        });
+                        setStoryLog(p => [...p, {type:'narrative', text: `【互动：${actionType}】${res.result}`}]);
+                        setNpcChats(p => ({...p, [activeNpc]: [...(p[activeNpc]||[]), {sender:'system', text: `(你${actionType}。${res.result})`}]}));
                     }
 
-                    if (res.log) { 
-                        setEventLog(prev => [{ date: dateStr, content: res.log }, ...prev]); 
-                    } 
-                } 
-                setChatLoading(false); 
+                    if (res.log) {
+                        setEventLog(prev => [{ date: dateStr, content: res.log }, ...prev]);
+                    }
+                }
+                setChatLoading(false);
             };
 
             const handleSendChat = async () => { if (!chatInput.trim() || !activeNpc) return; const newLog = [...(npcChats[activeNpc]||[]), {sender:'user', text:chatInput}]; setNpcChats(p => ({...p, [activeNpc]: newLog})); setChatInput(''); setChatLoading(true); const npcD = getNpcData(activeNpc); const sys = `${systemPrompt} \n\n你正在扮演角色：${activeNpc}。所属世界：${worldData.title} (${worldData.description})。**核心指令**：你的所有言行必须完全符合该世界观的设定，**严禁出戏**。玩家：${playerName}(好感:${npcD.favorability}, 意图:${npcD.intent})。规则：如果好感度低，态度必须冷淡或敌对。返回JSON: reply, favorability_change。`; let res = !apiKey ? {reply:"(演示回复)", favorability_change:1} : await callAI([{role:"system", content:sys}, {role:"user", content:`历史:${newLog.slice(-3).map(m=>m.text).join('\n')}`}]); if (res) { setNpcChats(p => ({...p, [activeNpc]: [...newLog, {sender:'npc', text:res.reply, favChange:res.favorability_change}]})); setNpcRelationships(p => { const curr = p[activeNpc]; const nf = Math.min(100, Math.max(-100, curr.favorability + (res.favorability_change||0))); return {...p, [activeNpc]: {...curr, favorability: nf, status: getRelationshipStatus(nf, curr.intent)}}; }); } setChatLoading(false); };
@@ -958,25 +958,24 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
             const enterLocation = (loc) => { setCurrentLocation(loc); setShowMap(false); };
             const openNpcChat = (npc) => { setActiveNpc(npc); setShowNpcList(false); setShowMap(false); };
             const closeNpcChat = () => { setActiveNpc(null); };
-            
+
             // --- UPDATED: Save Game with Toast ---
-            const handleSaveGame = () => { 
-                const save = { id:Date.now(), date: new Date().toLocaleString(), title: worldData.title, playerName, state: { worldData, playerStats, playerName, storyLog, currentChoices, phase, npcChats, npcRelationships, selectedGoal, playerAvatar, npcAvatars, themeConfig, currentLocation, playerAge, playerGender, playerPersonality, playerAppearance, playerTalent, playerBackground, gameDate, eventLog, victoryConditions, playerInventory } }; 
-                try { localStorage.setItem('ai_sim_saves', JSON.stringify([save, ...ElseRuntime.saves()].slice(0,10))); } catch (e) { return showToastMsg('存档失败，存储空间不足，请导出当前进度。','error'); } 
+            const handleSaveGame = () => {
+                const save = { id:Date.now(), date: new Date().toLocaleString(), title: worldData.title, playerName, state: { worldData, playerStats, playerName, storyLog, currentChoices, phase, npcChats, npcRelationships, selectedGoal, playerAvatar, npcAvatars, themeConfig, currentLocation, playerAge, playerGender, playerPersonality, playerAppearance, playerTalent, playerBackground, gameDate, eventLog, victoryConditions, playerInventory } };
+                try { localStorage.setItem('ai_sim_saves', JSON.stringify([save, ...ElseRuntime.saves()].slice(0,10))); } catch (e) { return showToastMsg('存档失败，存储空间不足，请导出当前进度。','error'); }
                 showToastMsg("✅ 存档成功！");
             };
-            
-            const handleLoadGame = (s) => { if (!ElseRuntime.validSave(s)) return showToastMsg('存档格式不正确', 'error'); const st = s.state; setWorldData(st.worldData); setPlayerStats(st.playerStats); setPlayerName(st.playerName); setStoryLog(st.storyLog); setCurrentChoices(st.currentChoices); setNpcChats(st.npcChats||{}); setNpcRelationships(st.npcRelationships||{}); setSelectedGoal(st.selectedGoal||''); setPlayerAvatar(st.playerAvatar); setNpcAvatars(st.npcAvatars||{}); if(st.themeConfig) setThemeConfig(st.themeConfig); setCurrentLocation(st.currentLocation || (st.worldData.locations ? st.worldData.locations[0] : null)); setPlayerAge(st.playerAge||''); setPlayerGender(st.playerGender||''); setPlayerPersonality(st.playerPersonality||''); setPlayerAppearance(st.playerAppearance||''); setPlayerTalent(st.playerTalent||''); setPlayerBackground(st.playerBackground||''); 
+
+            const handleLoadGame = (s) => { if (!ElseRuntime.validSave(s)) return showToastMsg('存档格式不正确', 'error'); const st = s.state; setWorldData(st.worldData); setPlayerStats(st.playerStats); setPlayerName(st.playerName); setStoryLog(st.storyLog); setCurrentChoices(st.currentChoices); setNpcChats(st.npcChats||{}); setNpcRelationships(st.npcRelationships||{}); setSelectedGoal(st.selectedGoal||''); setPlayerAvatar(st.playerAvatar); setNpcAvatars(st.npcAvatars||{}); if(st.themeConfig) setThemeConfig(ElseRuntime.theme(st.themeConfig)); setCurrentLocation(st.currentLocation || (st.worldData.locations ? st.worldData.locations[0] : null)); setPlayerAge(st.playerAge||''); setPlayerGender(st.playerGender||''); setPlayerPersonality(st.playerPersonality||''); setPlayerAppearance(st.playerAppearance||''); setPlayerTalent(st.playerTalent||''); setPlayerBackground(st.playerBackground||'');
                 setGameDate(st.gameDate || { year: 1, month: 1, day: 1, hour: 8 }); setEventLog(st.eventLog || []); setVictoryConditions(st.victoryConditions || {}); setPlayerInventory(st.playerInventory || []);
-                setPhase('PLAYING'); setShowLoadMenu(false); 
+                setPhase('PLAYING'); setShowLoadMenu(false);
                 showToastMsg("读取存档成功");
             };
             const handleDeleteSave = (id, e) => { e.stopPropagation(); localStorage.setItem('ai_sim_saves', JSON.stringify(ElseRuntime.saves().filter(s=>s.id!==id))); setShowLoadMenu(false); setTimeout(()=>setShowLoadMenu(true),0); };
-            
+
             // --- FIX START: Export Logic ---
             const handleExportSaves = () => {
-                const draft = ElseRuntime.read('ai_sim_draft',null);
-                const saves = JSON.stringify([...(ElseRuntime.validSave(draft)?[draft]:[]),...ElseRuntime.saves()]);
+                const draft = ElseRuntime.read('ai_sim_draft',null); const saves = JSON.stringify([...(ElseRuntime.validSave(draft)?[draft]:[]),...ElseRuntime.saves()]);
                 if (!saves || saves === '[]') {
                     showToastMsg("暂无存档可导出", "error");
                     return;
@@ -1001,50 +1000,50 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
             // Removed copyExportToClipboard as requested
             // --- FIX END ---
 
-            const handleImportSaves = (e) => { 
-                const file = e.target.files[0]; 
-                if (!file) return; 
-                const reader = new FileReader(); 
-                reader.onload = (event) => { 
-                    try { 
-                        const imported = JSON.parse(event.target.result); 
-                        if (!Array.isArray(imported) || !imported.every(ElseRuntime.validSave)) throw new Error('格式错误'); 
-                        localStorage.setItem('ai_sim_saves', JSON.stringify(imported)); 
+            const handleImportSaves = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const imported = JSON.parse(event.target.result);
+                        if (!Array.isArray(imported) || !imported.every(ElseRuntime.validSave)) throw new Error('格式错误');
+                        localStorage.setItem('ai_sim_saves', JSON.stringify(imported));
                         showToastMsg("✅ 导入成功！");
-                        setShowLoadMenu(false); 
-                        setTimeout(() => setShowLoadMenu(true), 100); 
-                    } catch (err) { 
-                        alert("导入失败：文件格式不正确"); 
-                    } 
-                }; 
-                reader.readAsText(file); 
+                        setShowLoadMenu(false);
+                        setTimeout(() => setShowLoadMenu(true), 100);
+                    } catch (err) {
+                        alert("导入失败：文件格式不正确");
+                    }
+                };
+                reader.readAsText(file);
             };
 
             // Styles & Modal Helper (Same)
-            const appStyle = { backgroundImage: themeConfig.bgImage ? `url(${themeConfig.bgImage})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', fontFamily: themeConfig.font === 'serif' ? '"Noto Serif SC", serif' : '"Noto Sans SC", sans-serif', '--accent': themeConfig.primary, '--accent-dim': `${themeConfig.primary}40`, '--accent-glow': `${themeConfig.primary}80`, '--panel-bg': `rgba(255, 255, 255, ${themeConfig.bgOpacity})` };
-            
+            const appStyle = { backgroundImage: themeConfig.bgImage ? `url(${themeConfig.bgImage})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', fontFamily: themeConfig.font === 'serif' ? '"Noto Serif SC", serif' : '"Noto Sans SC", sans-serif', '--accent': themeConfig.primary, '--accent-dim': `${themeConfig.primary}40`, '--accent-glow': `${themeConfig.primary}80`, '--panel-bg': `rgba(20, 20, 25, ${themeConfig.bgOpacity})` };
+
             // --- Renders (Optimized for Mobile) ---
-            
+
             const renderHome = () => (
                 <div className={`h-screen-dvh flex flex-col items-center justify-center p-4 relative transition-all duration-700 ${!themeConfig.bgImage && 'bg-animated'}`} style={appStyle}>
-                    <div className="absolute inset-0 bg-slate-100/60 pointer-events-none"></div>
+                    <div className="absolute inset-0 bg-black/20 pointer-events-none"></div>
                     <div className="absolute top-safe right-4 top-4 flex gap-3 z-20">
-                        <button aria-label="界面美化" onClick={()=>setShowThemeModal(true)} className="glass-btn p-3 rounded-full text-slate-900/80 hover:text-slate-900 shadow-lg"><SvgIcon name="Palette"/></button>
-                        <button aria-label="模拟器设置" onClick={()=>setShowSettings(true)} className="glass-btn p-3 rounded-full text-slate-900/80 hover:text-slate-900 shadow-lg"><SvgIcon name="Settings"/></button>
+                        <button aria-label="界面美化" onClick={()=>setShowThemeModal(true)} className="glass-btn p-3 rounded-full text-white/80 hover:text-white shadow-lg"><SvgIcon name="Palette"/></button>
+                        <button aria-label="模拟器设置" onClick={()=>setShowSettings(true)} className="glass-btn p-3 rounded-full text-white/80 hover:text-white shadow-lg"><SvgIcon name="Settings"/></button>
                     </div>
                     <div className="text-center w-full max-w-xl z-10 animate-fade-in flex flex-col h-full justify-center">
-                        <h1 className="text-4xl md:text-6xl font-bold mb-2 tracking-wider text-slate-900" >Else</h1>
-                        <p className="text-slate-500 mb-6 tracking-[0.5em] text-xs uppercase opacity-80">剧情模拟器</p>
-                        
-                        {!apiKey && <p className="text-sm text-slate-500 mb-3">未连接 API · 示例模式</p>}<div className="glass-panel p-1 rounded-2xl shadow-2xl w-full flex-1 max-h-[60vh] md:h-auto flex flex-col">
-                            <div className="bg-slate-100/60 p-4 md:p-6 rounded-xl h-full flex flex-col">
-                                <textarea value={promptInput} onChange={(e)=>setPromptInput(e.target.value)} className="w-full flex-1 bg-transparent border-none text-slate-900 text-lg placeholder-gray-500 outline-none resize-none text-center p-2" placeholder="在此输入你想体验的任何人生题材..."></textarea>
+                        <h1 className="text-4xl md:text-6xl font-bold mb-2 tracking-wider text-transparent bg-clip-text bg-gradient-to-br from-white to-gray-400 drop-shadow-lg" style={{textShadow: `0 0 30px ${themeConfig.primary}50`}}>万界养成</h1>
+                        <p className="text-gray-400 mb-6 tracking-[0.5em] text-xs uppercase opacity-80">Infinite Life Simulator</p>
+
+                        <div className="glass-panel p-1 rounded-2xl shadow-2xl w-full flex-1 max-h-[60vh] md:h-auto flex flex-col">
+                            <div className="bg-black/20 p-4 md:p-6 rounded-xl h-full flex flex-col">
+                                <textarea value={promptInput} onChange={(e)=>setPromptInput(e.target.value)} className="w-full flex-1 bg-transparent border-none text-white text-lg placeholder-gray-500 outline-none resize-none text-center p-2" placeholder="在此输入你想体验的任何人生题材..."></textarea>
                                 <div className="h-px w-full bg-gradient-to-r from-transparent via-white/20 to-transparent my-4"></div>
                                 <div className="flex flex-col gap-3">
-                                    <button onClick={handleGenerateWorld} disabled={loading} className="w-full py-4 rounded-xl font-bold text-slate-900 shadow-lg transition-all flex justify-center items-center gap-2 relative overflow-hidden group" style={{background: `linear-gradient(135deg, ${themeConfig.primary}, ${themeConfig.primary}dd)`}}>
+                                    <button onClick={handleGenerateWorld} disabled={loading} className="w-full py-4 rounded-xl font-bold text-white shadow-lg transition-all flex justify-center items-center gap-2 relative overflow-hidden group" style={{background: `linear-gradient(135deg, ${themeConfig.primary}, ${themeConfig.primary}dd)`}}>
                                         {loading ? <span className="spin w-5 h-5 border-2 border-white/30 border-t-white rounded-full"></span> : <><SvgIcon name="Sparkles"/> 开始新的旅程</>}
                                     </button>
-                                    <button onClick={()=>setShowLoadMenu(true)} className="glass-btn w-full py-4 rounded-xl font-bold text-slate-900 flex justify-center items-center gap-2 hover:bg-slate-100/60"><SvgIcon name="FolderOpen"/> 继续旧的回忆</button>
+                                    <button onClick={()=>setShowLoadMenu(true)} className="glass-btn w-full py-4 rounded-xl font-bold text-white flex justify-center items-center gap-2 hover:bg-white/5"><SvgIcon name="FolderOpen"/> 继续旧的回忆</button>
                                 </div>
                             </div>
                         </div>
@@ -1053,30 +1052,30 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
             );
 
             const renderWorldSetup = () => (
-                <div className={`h-screen-dvh flex flex-col bg-cover bg-center ${!themeConfig.bgImage && 'bg-slate-50'}`} style={appStyle}>
-                    <div className="absolute inset-0 bg-white/95 pointer-events-none backdrop-blur-sm"></div>
+                <div className={`h-screen-dvh flex flex-col bg-cover bg-center ${!themeConfig.bgImage && 'bg-gray-900'}`} style={appStyle}>
+                    <div className="absolute inset-0 bg-black/60 pointer-events-none backdrop-blur-sm"></div>
                     <div className="w-full h-full glass-panel z-10 flex flex-col overflow-hidden animate-pop-in glass-panel-mobile-full">
-                        <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-100/60 shrink-0 pt-safe">
-                            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2"><SvgIcon name="Globe" className="text-[var(--accent)]"/> 世界观设定</h2>
-                            <button onClick={()=>setPhase('HOME')} className="text-slate-500 hover:text-slate-900"><SvgIcon name="X"/></button>
+                        <div className="p-4 border-b border-white/10 flex justify-between items-center bg-black/20 shrink-0 pt-safe">
+                            <h2 className="text-lg font-bold text-white flex items-center gap-2"><SvgIcon name="Globe" className="text-[var(--accent)]"/> 世界观设定</h2>
+                            <button onClick={()=>setPhase('HOME')} className="text-gray-400 hover:text-white"><SvgIcon name="X"/></button>
                         </div>
                         <div className="p-4 overflow-y-auto scroll-touch flex-1 space-y-6 pb-24">
                             <div className="space-y-4">
-                                <div><label className="text-slate-500 text-xs uppercase font-bold tracking-wider mb-1 block">世界名称</label><input value={worldData.title} onChange={(e)=>setWorldData(p=>({...p, title:e.target.value}))} className="glass-input w-full rounded-lg p-3 text-slate-900 font-bold text-lg"/></div>
-                                <div><label className="text-slate-500 text-xs uppercase font-bold tracking-wider mb-1 block">世界背景</label><textarea value={worldData.description} onChange={(e)=>setWorldData(p=>({...p, description:e.target.value}))} className="glass-input w-full rounded-lg p-3 text-slate-900 h-24 text-sm resize-none"/></div>
-                                <div><label className="text-slate-500 text-xs uppercase font-bold tracking-wider mb-1 block">开场剧情</label><textarea value={worldData.intro} onChange={(e)=>setWorldData(p=>({...p, intro:e.target.value}))} className="glass-input w-full rounded-lg p-3 text-slate-900 h-32 text-sm resize-none leading-relaxed"/></div>
+                                <div><label className="text-gray-400 text-xs uppercase font-bold tracking-wider mb-1 block">世界名称</label><input value={worldData.title} onChange={(e)=>setWorldData(p=>({...p, title:e.target.value}))} className="glass-input w-full rounded-lg p-3 text-white font-bold text-lg"/></div>
+                                <div><label className="text-gray-400 text-xs uppercase font-bold tracking-wider mb-1 block">世界背景</label><textarea value={worldData.description} onChange={(e)=>setWorldData(p=>({...p, description:e.target.value}))} className="glass-input w-full rounded-lg p-3 text-white h-24 text-sm resize-none"/></div>
+                                <div><label className="text-gray-400 text-xs uppercase font-bold tracking-wider mb-1 block">开场剧情</label><textarea value={worldData.intro} onChange={(e)=>setWorldData(p=>({...p, intro:e.target.value}))} className="glass-input w-full rounded-lg p-3 text-white h-32 text-sm resize-none leading-relaxed"/></div>
                             </div>
                             <div className="space-y-6">
                                 <div>
-                                    <div className="flex justify-between items-center mb-2"><label className="text-slate-500 text-xs uppercase font-bold tracking-wider">关键地点</label><div className="flex gap-1"><input value={newLocationName} onChange={(e)=>setNewLocationName(e.target.value)} placeholder="新地点..." className="glass-input w-24 px-2 py-1 text-xs rounded text-slate-900"/><button onClick={()=>{if(newLocationName){setWorldData(p=>({...p, locations:[...p.locations, newLocationName]}));setNewLocationName('')}}} className="glass-btn px-2 rounded text-emerald-400"><SvgIcon name="Plus" size={14}/></button></div></div>
-                                    <div className="flex flex-wrap gap-2">{(worldData.locations||[]).map((l,i)=>(<div key={i} className="glass-btn px-3 py-1.5 rounded-full text-sm text-slate-900 flex items-center gap-2 group"><SvgIcon name="Pin" size={12} className="text-[var(--accent)]"/> {l}<button onClick={()=>setWorldData(p=>({...p, locations:p.locations.filter(x=>x!==l)}))} className="text-gray-500 hover:text-red-400"><SvgIcon name="X" size={12}/></button></div>))}</div>
+                                    <div className="flex justify-between items-center mb-2"><label className="text-gray-400 text-xs uppercase font-bold tracking-wider">关键地点</label><div className="flex gap-1"><input value={newLocationName} onChange={(e)=>setNewLocationName(e.target.value)} placeholder="新地点..." className="glass-input w-24 px-2 py-1 text-xs rounded text-white"/><button onClick={()=>{if(newLocationName){setWorldData(p=>({...p, locations:[...p.locations, newLocationName]}));setNewLocationName('')}}} className="glass-btn px-2 rounded text-emerald-400"><SvgIcon name="Plus" size={14}/></button></div></div>
+                                    <div className="flex flex-wrap gap-2">{(worldData.locations||[]).map((l,i)=>(<div key={i} className="glass-btn px-3 py-1.5 rounded-full text-sm text-white flex items-center gap-2 group"><SvgIcon name="Pin" size={12} className="text-[var(--accent)]"/> {l}<button onClick={()=>setWorldData(p=>({...p, locations:p.locations.filter(x=>x!==l)}))} className="text-gray-500 hover:text-red-400"><SvgIcon name="X" size={12}/></button></div>))}</div>
                                 </div>
                                 <div>
                                     {/* CHANGE: Recommended Goals -> Ultimate Goals Title */}
-                                    <div className="flex justify-between items-center mb-2"><label className="text-slate-500 text-xs uppercase font-bold tracking-wider">终极目标 (点击选中作为结局)</label><div className="flex gap-1"><input value={newGoalName} onChange={(e)=>setNewGoalName(e.target.value)} onKeyDown={(e)=>{if(e.key==='Enter'&&newGoalName){setWorldData(p=>({...p, goals:[...p.goals, newGoalName]}));setNewGoalName('')}}} placeholder="新目标..." className="glass-input w-24 px-2 py-1 text-xs rounded text-slate-900"/><button onClick={()=>{if(newGoalName){setWorldData(p=>({...p, goals:[...p.goals, newGoalName]}));setNewGoalName('')}}} className="glass-btn px-2 rounded text-emerald-400"><SvgIcon name="Plus" size={14}/></button></div></div>
+                                    <div className="flex justify-between items-center mb-2"><label className="text-gray-400 text-xs uppercase font-bold tracking-wider">终极目标 (点击选中作为结局)</label><div className="flex gap-1"><input value={newGoalName} onChange={(e)=>setNewGoalName(e.target.value)} onKeyDown={(e)=>{if(e.key==='Enter'&&newGoalName){setWorldData(p=>({...p, goals:[...p.goals, newGoalName]}));setNewGoalName('')}}} placeholder="新目标..." className="glass-input w-24 px-2 py-1 text-xs rounded text-white"/><button onClick={()=>{if(newGoalName){setWorldData(p=>({...p, goals:[...p.goals, newGoalName]}));setNewGoalName('')}}} className="glass-btn px-2 rounded text-emerald-400"><SvgIcon name="Plus" size={14}/></button></div></div>
                                     <div className="flex flex-col gap-2">
                                         {(worldData.goals||[]).map((g,i)=>(
-                                            <div key={i} onClick={() => setTempSelectedGoal(g === tempSelectedGoal ? null : g)} className={`glass-btn px-3 py-2 rounded-lg text-sm text-slate-900 flex justify-between items-center cursor-pointer transition border ${g === tempSelectedGoal ? 'border-emerald-500 bg-emerald-500/10' : 'border-transparent'}`}>
+                                            <div key={i} onClick={() => setTempSelectedGoal(g === tempSelectedGoal ? null : g)} className={`glass-btn px-3 py-2 rounded-lg text-sm text-white flex justify-between items-center cursor-pointer transition border ${g === tempSelectedGoal ? 'border-emerald-500 bg-emerald-500/10' : 'border-transparent'}`}>
                                                 <span>{g}</span>
                                                 <button onClick={(e)=>{e.stopPropagation(); setWorldData(p=>({...p, goals:p.goals.filter(x=>x!==g)}))}} className="text-gray-500 hover:text-red-400"><SvgIcon name="X" size={12}/></button>
                                             </div>
@@ -1085,9 +1084,9 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                                 </div>
                             </div>
                         </div>
-                        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-200 flex gap-3 bg-white/80 backdrop-blur-md pb-safe z-20">
-                            <button onClick={()=>handleGenerateWorld()} className="glass-btn flex-1 py-3 rounded-xl text-slate-900 flex items-center justify-center gap-2"><SvgIcon name="Refresh"/> 重生</button>
-                            <button onClick={confirmWorldSetup} className="flex-[2] py-3 rounded-xl font-bold text-slate-900 shadow-lg flex items-center justify-center gap-2" style={{backgroundColor: themeConfig.primary}}>确认并创建角色 &rarr;</button>
+                        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10 flex gap-3 bg-black/40 backdrop-blur-md pb-safe z-20">
+                            <button onClick={()=>handleGenerateWorld()} className="glass-btn flex-1 py-3 rounded-xl text-white flex items-center justify-center gap-2"><SvgIcon name="Refresh"/> 重生</button>
+                            <button onClick={confirmWorldSetup} className="flex-[2] py-3 rounded-xl font-bold text-white shadow-lg flex items-center justify-center gap-2" style={{backgroundColor: themeConfig.primary}}>确认并创建角色 &rarr;</button>
                         </div>
                     </div>
                 </div>
@@ -1095,33 +1094,33 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
 
             // UPDATED CHAR GEN RENDER (Mobile First Layout)
             const renderCharGen = () => (
-                <div className={`h-screen-dvh flex flex-col bg-cover bg-center ${!themeConfig.bgImage && 'bg-slate-50'}`} style={appStyle}>
-                    <div className="absolute inset-0 bg-white/95 pointer-events-none backdrop-blur-sm"></div>
+                <div className={`h-screen-dvh flex flex-col bg-cover bg-center ${!themeConfig.bgImage && 'bg-gray-900'}`} style={appStyle}>
+                    <div className="absolute inset-0 bg-black/60 pointer-events-none backdrop-blur-sm"></div>
                     {showAiGenModal && <Modal title="AI 人设定制" onClose={() => setShowAiGenModal(false)}>
                         <div className="space-y-4">
                             <div>
-                                <label className="block text-slate-500 text-xs mb-2">有什么特别的要求吗？</label>
-                                <textarea 
-                                    className="glass-input w-full rounded-lg p-3 text-slate-900 text-base h-32 resize-none placeholder-gray-600"
+                                <label className="block text-gray-400 text-xs mb-2">有什么特别的要求吗？</label>
+                                <textarea
+                                    className="glass-input w-full rounded-lg p-3 text-white text-base h-32 resize-none placeholder-gray-600"
                                     placeholder="例如：我想做一个反派、身世要悲惨..."
                                     value={aiGenRequirements}
                                     onChange={(e) => setAiGenRequirements(e.target.value)}
                                 />
                             </div>
-                            <button 
-                                onClick={handleAICharacterGen} 
-                                className="w-full py-3 rounded-xl font-bold text-slate-900 transition hover:brightness-110" 
+                            <button
+                                onClick={handleAICharacterGen}
+                                className="w-full py-3 rounded-xl font-bold text-white transition hover:brightness-110"
                                 style={{backgroundColor: themeConfig.primary}}
                             >
                                 开始生成
                             </button>
                         </div>
                     </Modal>}
-                    
+
                     <div className="w-full h-full glass-panel z-10 flex flex-col overflow-hidden animate-pop-in glass-panel-mobile-full">
-                        <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-100/60 shrink-0 pt-safe">
-                             <button onClick={()=>setPhase('WORLD_SETUP')} className="text-slate-900/50 hover:text-slate-900 flex items-center gap-1 transition text-sm"><SvgIcon name="ArrowLeft" size={16}/> 返回</button>
-                             <h2 className="text-lg font-bold text-slate-900">角色创建</h2>
+                        <div className="p-4 border-b border-white/10 flex items-center justify-between bg-black/20 shrink-0 pt-safe">
+                             <button onClick={()=>setPhase('WORLD_SETUP')} className="text-white/50 hover:text-white flex items-center gap-1 transition text-sm"><SvgIcon name="ArrowLeft" size={16}/> 返回</button>
+                             <h2 className="text-lg font-bold text-white">角色创建</h2>
                              <div className="w-8"></div>
                         </div>
 
@@ -1129,13 +1128,13 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                         <div className="flex-1 overflow-y-auto scroll-touch p-4 pb-32">
                             {/* Avatar Section */}
                             <div className="flex flex-col items-center mb-6">
-                                <Avatar 
-                                    name={playerName} 
-                                    url={playerAvatar} 
-                                    size="w-24 h-24" 
-                                    onClick={() => openAvatarEditor('player')} 
-                                    canEdit={true} 
-                                    className="mb-4 shadow-2xl ring-4 ring-white/10" 
+                                <Avatar
+                                    name={playerName}
+                                    url={playerAvatar}
+                                    size="w-24 h-24"
+                                    onClick={() => openAvatarEditor('player')}
+                                    canEdit={true}
+                                    className="mb-4 shadow-2xl ring-4 ring-white/10"
                                 />
                                 <button onClick={() => setShowAiGenModal(true)} disabled={loading} className="glass-btn px-6 py-2 rounded-full text-xs text-emerald-400 flex items-center justify-center gap-2 font-bold border-emerald-500/30">
                                     {loading ? <span className="spin w-3 h-3 border-2 border-emerald-400/30 border-t-emerald-400 rounded-full"></span> : <><SvgIcon name="Sparkles" size={14}/> AI 一键生成</>}
@@ -1145,30 +1144,30 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                             {/* Basic Info Grid */}
                             <div className="grid grid-cols-1 gap-4 mb-6">
                                 <div>
-                                    <label className="text-slate-500 text-[10px] uppercase font-bold tracking-wider mb-1 block">姓名</label>
-                                    <input type="text" value={playerName} onChange={(e)=>setPlayerName(e.target.value)} className="glass-input w-full rounded-lg p-3 text-slate-900" placeholder="Name..."/>
+                                    <label className="text-gray-400 text-[10px] uppercase font-bold tracking-wider mb-1 block">姓名</label>
+                                    <input type="text" value={playerName} onChange={(e)=>setPlayerName(e.target.value)} className="glass-input w-full rounded-lg p-3 text-white" placeholder="Name..."/>
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
-                                    <div><label className="text-slate-500 text-[10px] uppercase font-bold tracking-wider mb-1 block">年龄</label><input type="text" value={playerAge} onChange={(e)=>setPlayerAge(e.target.value)} className="glass-input w-full rounded-lg p-3 text-slate-900" placeholder="18"/></div>
-                                    <div><label className="text-slate-500 text-[10px] uppercase font-bold tracking-wider mb-1 block">性别</label><input type="text" value={playerGender} onChange={(e)=>setPlayerGender(e.target.value)} className="glass-input w-full rounded-lg p-3 text-slate-900" placeholder="未知"/></div>
+                                    <div><label className="text-gray-400 text-[10px] uppercase font-bold tracking-wider mb-1 block">年龄</label><input type="text" value={playerAge} onChange={(e)=>setPlayerAge(e.target.value)} className="glass-input w-full rounded-lg p-3 text-white" placeholder="18"/></div>
+                                    <div><label className="text-gray-400 text-[10px] uppercase font-bold tracking-wider mb-1 block">性别</label><input type="text" value={playerGender} onChange={(e)=>setPlayerGender(e.target.value)} className="glass-input w-full rounded-lg p-3 text-white" placeholder="未知"/></div>
                                 </div>
                                 <div className="relative">
-                                    <label className="text-slate-500 text-[10px] uppercase font-bold tracking-wider mb-1 block flex justify-between"><span>性格</span><button onClick={()=>handleRandomizeField('personality')}><SvgIcon name="Dice" size={12}/></button></label>
-                                    <input type="text" value={playerPersonality} onChange={(e)=>setPlayerPersonality(e.target.value)} className="glass-input w-full rounded-lg p-3 text-slate-900" placeholder="如：冷静"/>
+                                    <label className="text-gray-400 text-[10px] uppercase font-bold tracking-wider mb-1 block flex justify-between"><span>性格</span><button onClick={()=>handleRandomizeField('personality')}><SvgIcon name="Dice" size={12}/></button></label>
+                                    <input type="text" value={playerPersonality} onChange={(e)=>setPlayerPersonality(e.target.value)} className="glass-input w-full rounded-lg p-3 text-white" placeholder="如：冷静"/>
                                 </div>
                                 <div className="relative">
-                                    <label className="text-slate-500 text-[10px] uppercase font-bold tracking-wider mb-1 block flex justify-between"><span>天赋</span><button onClick={()=>handleRandomizeField('talent')}><SvgIcon name="Dice" size={12}/></button></label>
-                                    <input type="text" value={playerTalent} onChange={(e)=>setPlayerTalent(e.target.value)} className="glass-input w-full rounded-lg p-3 text-slate-900" placeholder="如：剑道"/>
+                                    <label className="text-gray-400 text-[10px] uppercase font-bold tracking-wider mb-1 block flex justify-between"><span>天赋</span><button onClick={()=>handleRandomizeField('talent')}><SvgIcon name="Dice" size={12}/></button></label>
+                                    <input type="text" value={playerTalent} onChange={(e)=>setPlayerTalent(e.target.value)} className="glass-input w-full rounded-lg p-3 text-white" placeholder="如：剑道"/>
                                 </div>
                             </div>
 
                             {/* Goal & Details & Victory Conditions */}
                             <div className="space-y-6">
-                                <div className="bg-slate-100/60 p-4 rounded-xl border border-slate-200">
-                                    
+                                <div className="bg-white/5 p-4 rounded-xl border border-white/5">
+
                                     {/* NEW: Victory Conditions UI (Replaced Goal Section) */}
                                     <div className="">
-                                        <label className="text-slate-500 text-xs uppercase font-bold tracking-wider flex items-center justify-between mb-2">
+                                        <label className="text-gray-400 text-xs uppercase font-bold tracking-wider flex items-center justify-between mb-2">
                                             <span><SvgIcon name="Target" size={14} className="text-[var(--accent)] mr-2"/> 达成条件 (属性/事件)</span>
                                             <span className="text-[10px] opacity-50">例: 威望100 或 攻略摄政王</span>
                                         </label>
@@ -1176,14 +1175,14 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                                             {Object.entries(victoryConditions).map(([k, v]) => (
                                                 <div key={k} className="bg-emerald-500/20 border border-emerald-500/30 text-emerald-200 px-3 py-1 rounded-full text-xs flex items-center gap-2">
                                                     <span>{k}: {v}</span>
-                                                    <button onClick={() => handleDeleteCondition(k)} className="hover:text-slate-900"><SvgIcon name="X" size={10}/></button>
+                                                    <button onClick={() => handleDeleteCondition(k)} className="hover:text-white"><SvgIcon name="X" size={10}/></button>
                                                 </div>
                                             ))}
                                             {Object.keys(victoryConditions).length === 0 && <span className="text-gray-500 text-xs italic py-1">暂无具体条件，请添加或使用AI生成</span>}
                                         </div>
                                         <div className="flex gap-2">
-                                            <input value={newConditionKey} onChange={(e)=>setNewConditionKey(e.target.value)} placeholder="条件 (如: 武力)" className="glass-input flex-1 px-3 py-1.5 rounded-lg text-xs text-slate-900"/>
-                                            <input value={newConditionValue} onChange={(e)=>setNewConditionValue(e.target.value)} placeholder="数值/内容" className="glass-input w-24 px-3 py-1.5 rounded-lg text-xs text-slate-900"/>
+                                            <input value={newConditionKey} onChange={(e)=>setNewConditionKey(e.target.value)} placeholder="条件 (如: 武力)" className="glass-input flex-1 px-3 py-1.5 rounded-lg text-xs text-white"/>
+                                            <input value={newConditionValue} onChange={(e)=>setNewConditionValue(e.target.value)} placeholder="数值/内容" className="glass-input w-24 px-3 py-1.5 rounded-lg text-xs text-white"/>
                                             <button onClick={handleAddCondition} className="glass-btn px-3 rounded-lg text-emerald-400"><SvgIcon name="Plus" size={16}/></button>
                                         </div>
                                     </div>
@@ -1191,28 +1190,28 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
 
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="text-slate-500 text-xs uppercase font-bold tracking-wider mb-1 block">身世背景</label>
-                                        <textarea value={playerBackground} onChange={(e)=>setPlayerBackground(e.target.value)} className="glass-input w-full rounded-xl p-3 text-slate-900 h-24 resize-none leading-relaxed" placeholder="你出生在..."></textarea>
+                                        <label className="text-gray-400 text-xs uppercase font-bold tracking-wider mb-1 block">身世背景</label>
+                                        <textarea value={playerBackground} onChange={(e)=>setPlayerBackground(e.target.value)} className="glass-input w-full rounded-xl p-3 text-white h-24 resize-none leading-relaxed" placeholder="你出生在..."></textarea>
                                     </div>
-                                    <div className="pt-2 border-t border-slate-200">
-                                        <div className="flex justify-between items-center mb-2"><label className="text-slate-500 text-xs uppercase font-bold tracking-wider">初始属性 (点击修改)</label><button onClick={rerollStats} className="text-emerald-400 text-xs flex items-center gap-1"><SvgIcon name="Refresh" size={12}/> 重置</button></div>
+                                    <div className="pt-2 border-t border-white/10">
+                                        <div className="flex justify-between items-center mb-2"><label className="text-gray-400 text-xs uppercase font-bold tracking-wider">初始属性 (点击修改)</label><button onClick={rerollStats} className="text-emerald-400 text-xs flex items-center gap-1"><SvgIcon name="Refresh" size={12}/> 重置</button></div>
                                         <div className="grid grid-cols-2 gap-2">
                                             {Object.entries(playerStats).map(([k,v])=>(
                                                 <div key={k} className="glass-input p-2 rounded-lg flex items-center justify-between group relative">
-                                                    <span className="text-slate-500 text-xs uppercase tracking-wider font-bold">{k}</span>
-                                                    <input 
-                                                        type="number" 
-                                                        value={v} 
+                                                    <span className="text-gray-400 text-xs uppercase tracking-wider font-bold">{k}</span>
+                                                    <input
+                                                        type="number"
+                                                        value={v}
                                                         onChange={(e)=>handleStatChange(k, e.target.value)}
-                                                        className="bg-transparent text-right text-slate-900 font-bold w-16 outline-none focus:text-emerald-400"
+                                                        className="bg-transparent text-right text-white font-bold w-16 outline-none focus:text-emerald-400"
                                                     />
-                                                    <button onClick={()=>handleDeleteStat(k)} className="absolute -top-1 -right-1 bg-red-500/80 text-slate-900 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition"><SvgIcon name="X" size={10}/></button>
+                                                    <button onClick={()=>handleDeleteStat(k)} className="absolute -top-1 -right-1 bg-red-500/80 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition"><SvgIcon name="X" size={10}/></button>
                                                 </div>
                                             ))}
                                         </div>
                                         <div className="mt-3 flex gap-2">
-                                            <input value={newStatName} onChange={(e)=>setNewStatName(e.target.value)} placeholder="新属性名" className="glass-input flex-1 px-3 py-2 rounded-lg text-xs text-slate-900"/>
-                                            <input type="number" value={newStatValue} onChange={(e)=>setNewStatValue(e.target.value)} placeholder="值" className="glass-input w-20 px-3 py-2 rounded-lg text-xs text-slate-900"/>
+                                            <input value={newStatName} onChange={(e)=>setNewStatName(e.target.value)} placeholder="新属性名" className="glass-input flex-1 px-3 py-2 rounded-lg text-xs text-white"/>
+                                            <input type="number" value={newStatValue} onChange={(e)=>setNewStatValue(e.target.value)} placeholder="值" className="glass-input w-20 px-3 py-2 rounded-lg text-xs text-white"/>
                                             <button onClick={handleAddStat} className="glass-btn px-3 rounded-lg text-emerald-400"><SvgIcon name="Plus" size={16}/></button>
                                         </div>
                                     </div>
@@ -1221,73 +1220,73 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                         </div>
 
                         {/* Sticky Footer */}
-                        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-200 bg-slate-900/25 backdrop-blur-md pb-safe z-20">
-                            <button onClick={startGame} disabled={!playerName.trim()} className="w-full py-4 rounded-xl font-bold text-slate-900 shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2" style={{backgroundColor: themeConfig.primary}}>开启人生 <SvgIcon name="Feather" size={16}/></button>
+                        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10 bg-black/80 backdrop-blur-md pb-safe z-20">
+                            <button onClick={startGame} disabled={!playerName.trim()} className="w-full py-4 rounded-xl font-bold text-white shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2" style={{backgroundColor: themeConfig.primary}}>开启人生 <SvgIcon name="Feather" size={16}/></button>
                         </div>
                     </div>
                 </div>
             );
 
             // UPDATED PLAY RENDER
-            const renderPlay = () => ( 
-                <div className={`h-screen-dvh flex flex-col relative bg-cover bg-center ${!themeConfig.bgImage && 'bg-slate-50'}`} style={appStyle}> 
-                    <div className="absolute inset-0 bg-slate-100 pointer-events-none"></div> 
-                    
+            const renderPlay = () => (
+                <div className={`h-screen-dvh flex flex-col relative bg-cover bg-center ${!themeConfig.bgImage && 'bg-gray-900'}`} style={appStyle}>
+                    <div className="absolute inset-0 bg-black/30 pointer-events-none"></div>
+
                     {/* Top Bar - Compact */}
-                    <div className="glass-panel border-x-0 border-t-0 z-20 flex flex-col relative pt-safe bg-white/80 backdrop-blur-md">
+                    <div className="glass-panel border-x-0 border-t-0 z-20 flex flex-col relative pt-safe bg-black/40 backdrop-blur-md">
                         <div className="flex justify-between items-center px-4 pt-2">
                             <div className="text-xs font-mono text-emerald-400">{formatDate(gameDate)}</div>
-                            <div className="flex gap-2"> 
+                            <div className="flex gap-2">
                                 <button onClick={()=>setShowEventLog(true)} className="glass-btn p-1.5 rounded-lg text-amber-400 text-[10px] flex items-center gap-1"><SvgIcon name="Scroll" size={14}/> 编年史</button>
-                                <button aria-label="地图" onClick={()=>openMap()} className="glass-btn p-1.5 rounded-lg text-slate-600"><SvgIcon name="Map" size={16}/></button> 
-                                <button aria-label="角色列表" onClick={()=>setShowNpcList(true)} className="glass-btn p-1.5 rounded-lg text-slate-600"><SvgIcon name="Message" size={16}/></button>
+                                <button aria-label="地图" onClick={()=>openMap()} className="glass-btn p-1.5 rounded-lg text-gray-300"><SvgIcon name="Map" size={16}/></button>
+                                <button aria-label="角色列表" onClick={()=>setShowNpcList(true)} className="glass-btn p-1.5 rounded-lg text-gray-300"><SvgIcon name="Message" size={16}/></button>
                                 {/* NEW: Inventory Button */}
                                 <button aria-label="背包" onClick={()=>setShowInventory(true)} className="glass-btn p-1.5 rounded-lg text-blue-300 relative">
                                     <SvgIcon name="Backpack" size={16}/>
                                     {playerInventory.length > 0 && <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>}
                                 </button>
-                                <button aria-label="保存进度" onClick={handleSaveGame} className="glass-btn p-1.5 rounded-lg text-emerald-400"><SvgIcon name="Save" size={16}/></button> 
-                            </div> 
+                                <button aria-label="保存进度" onClick={handleSaveGame} className="glass-btn p-1.5 rounded-lg text-emerald-400"><SvgIcon name="Save" size={16}/></button>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-3 p-3 pt-1"> 
-                            <button aria-label="返回模拟器首页" onClick={()=>setShowExitConfirm(true)} className="text-slate-500 hover:text-slate-900"><SvgIcon name="ArrowLeft"/></button> 
-                            <Avatar name={playerName} url={playerAvatar} size="w-8 h-8" ringColor="ring-1 ring-white/20" /> 
+                        <div className="flex items-center gap-3 p-3 pt-1">
+                            <button aria-label="返回模拟器首页" onClick={()=>setShowExitConfirm(true)} className="text-gray-400 hover:text-white"><SvgIcon name="ArrowLeft"/></button>
+                            <Avatar name={playerName} url={playerAvatar} size="w-8 h-8" ringColor="ring-1 ring-white/20" />
                             <div className="flex flex-col">
-                                <span className="font-bold text-slate-900 text-sm leading-none">{playerName}</span>
-                                <span className="text-[10px] text-slate-500 truncate max-w-[100px] mt-1">{currentLocation}</span>
+                                <span className="font-bold text-white text-sm leading-none">{playerName}</span>
+                                <span className="text-[10px] text-gray-400 truncate max-w-[100px] mt-1">{currentLocation}</span>
                             </div>
                         </div>
                         {/* Stats Scroller */}
-                        <div className="flex gap-4 overflow-x-auto scrollbar-hide px-4 pb-2"> 
-                            {Object.entries(playerStats).map(([k,v])=>( <div key={k} className="flex flex-col items-center min-w-[40px]"> <span className="text-[9px] uppercase text-gray-500 font-bold">{k}</span> <span className="font-mono text-slate-900 font-bold text-xs">{v}</span> </div> ))} 
-                        </div> 
-                    </div> 
+                        <div className="flex gap-4 overflow-x-auto scrollbar-hide px-4 pb-2">
+                            {Object.entries(playerStats).map(([k,v])=>( <div key={k} className="flex flex-col items-center min-w-[40px]"> <span className="text-[9px] uppercase text-gray-500 font-bold">{k}</span> <span className="font-mono text-white font-bold text-xs">{v}</span> </div> ))}
+                        </div>
+                    </div>
 
                     {/* Main Story Log */}
-                    <div className="flex-1 overflow-hidden relative flex flex-col"> 
-                        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-6 relative z-0 scroll-touch pb-4"> 
-                            {storyLog.map((log, i)=>( <div key={i} className={`flex ${log.type==='user'?'justify-end':'justify-start'} animate-fade-in`}> {log.type!=='user' && <div className="w-8 flex-shrink-0 mr-2"></div>} <div className={`max-w-[85%] p-4 rounded-2xl text-base leading-relaxed shadow-lg backdrop-blur-md border ${ log.type==='user' ? 'text-slate-900 rounded-tr-sm border-slate-200' : 'text-gray-100 rounded-tl-sm border-slate-200 glass-panel' }`} style={log.type==='user'?{background: `linear-gradient(135deg, ${themeConfig.primary}aa, ${themeConfig.primary}66)`}:{}}> <div style={{whiteSpace:'pre-wrap'}}>{log.text}</div> </div> {log.type==='user' && <Avatar name={playerName} url={playerAvatar} size="w-8 h-8 ml-2 mt-auto" />} </div> ))} {loading && <div className="flex justify-start animate-fade-in"><div className="ml-10 glass-panel px-4 py-3 rounded-full flex gap-1.5"><span className="w-1.5 h-1.5 bg-white rounded-full animate-bounce"></span><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-75"></span><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-150"></span></div></div>} 
-                        </div> 
-                    </div> 
+                    <div className="flex-1 overflow-hidden relative flex flex-col">
+                        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-6 relative z-0 scroll-touch pb-4">
+                            {storyLog.map((log, i)=>( <div key={i} className={`flex ${log.type==='user'?'justify-end':'justify-start'} animate-fade-in`}> {log.type!=='user' && <div className="w-8 flex-shrink-0 mr-2"></div>} <div className={`max-w-[85%] p-4 rounded-2xl text-base leading-relaxed shadow-lg backdrop-blur-md border ${ log.type==='user' ? 'text-white rounded-tr-sm border-white/20' : 'text-gray-100 rounded-tl-sm border-white/10 glass-panel' }`} style={log.type==='user'?{background: `linear-gradient(135deg, ${themeConfig.primary}aa, ${themeConfig.primary}66)`}:{}}> <div style={{whiteSpace:'pre-wrap'}}>{log.text}</div> </div> {log.type==='user' && <Avatar name={playerName} url={playerAvatar} size="w-8 h-8 ml-2 mt-auto" />} </div> ))} {loading && <div className="flex justify-start animate-fade-in"><div className="ml-10 glass-panel px-4 py-3 rounded-full flex gap-1.5"><span className="w-1.5 h-1.5 bg-white rounded-full animate-bounce"></span><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-75"></span><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-150"></span></div></div>}
+                        </div>
+                    </div>
 
                     {/* Bottom Interactions - Fixed */}
-                    <div className="glass-panel border-x-0 border-b-0 p-3 z-20 backdrop-blur-xl pb-safe"> 
-                        <div className="max-w-4xl mx-auto space-y-3"> 
-                            <div className="flex gap-2 overflow-x-auto scrollbar-hide py-1"> 
-                                {currentChoices.length>0 ? currentChoices.map((c,i)=>( <button key={i} onClick={()=>handleChoice(c)} disabled={loading} className="whitespace-nowrap flex-shrink-0 px-4 py-2 rounded-full border border-slate-200 bg-slate-100/60 hover:bg-slate-100 text-sm text-slate-900 active:scale-95 transition-all"> {c.text.length > 15 ? c.text.substring(0,15)+'...' : c.text} </button> )) : (!loading && <div className="text-center text-gray-500 w-full text-xs">剧情暂告一段落</div>)} 
-                            </div> 
-                            <div className="flex gap-2"> 
+                    <div className="glass-panel border-x-0 border-b-0 p-3 z-20 backdrop-blur-xl pb-safe">
+                        <div className="max-w-4xl mx-auto space-y-3">
+                            <div className="flex gap-2 overflow-x-auto scrollbar-hide py-1">
+                                {currentChoices.length>0 ? currentChoices.map((c,i)=>( <button key={i} onClick={()=>handleChoice(c)} disabled={loading} className="whitespace-nowrap flex-shrink-0 px-4 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 text-sm text-white active:scale-95 transition-all"> {c.text.length > 15 ? c.text.substring(0,15)+'...' : c.text} </button> )) : (!loading && <div className="text-center text-gray-500 w-full text-xs">剧情暂告一段落</div>)}
+                            </div>
+                            <div className="flex gap-2">
                                 <button onClick={handleRegenerate} disabled={loading||storyLog.length===0} className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-400 hover:bg-amber-500/30 active:bg-amber-500/40 transition disabled:opacity-30 disabled:cursor-not-allowed flex-shrink-0" title="重新生成">
                                     {loading ? <span className="spin block w-5 h-5 border-2 border-white/30 border-t-white rounded-full"></span> : <SvgIcon name="Refresh" size={20}/>}
                                 </button>
                                 <div className="relative flex-1 flex gap-2">
-                                    <input value={customAction} onChange={(e)=>setCustomAction(e.target.value)} onKeyDown={(e)=>e.key==='Enter'&&handleCustomAction()} placeholder="输入你想做的..." className="glass-input w-full rounded-xl px-4 py-3 text-slate-900 outline-none placeholder-gray-500" disabled={loading}/> 
-                                    <button onClick={handleCustomAction} disabled={loading||!customAction.trim()} className="absolute right-1 top-1 bottom-1 p-2 rounded-lg font-bold text-slate-900 transition active:scale-90 shadow-lg disabled:opacity-50 flex items-center justify-center aspect-square" style={{backgroundColor: themeConfig.primary}}><SvgIcon name="Send" size={18}/></button> 
+                                    <input value={customAction} onChange={(e)=>setCustomAction(e.target.value)} onKeyDown={(e)=>e.key==='Enter'&&handleCustomAction()} placeholder="输入你想做的..." className="glass-input w-full rounded-xl px-4 py-3 text-white outline-none placeholder-gray-500" disabled={loading}/>
+                                    <button onClick={handleCustomAction} disabled={loading||!customAction.trim()} className="absolute right-1 top-1 bottom-1 p-2 rounded-lg font-bold text-white transition active:scale-90 shadow-lg disabled:opacity-50 flex items-center justify-center aspect-square" style={{backgroundColor: themeConfig.primary}}><SvgIcon name="Send" size={18}/></button>
                                 </div>
-                            </div> 
-                        </div> 
-                    </div> 
-                </div> 
+                            </div>
+                        </div>
+                    </div>
+                </div>
             );
 
             // Re-use logic for handleChoice (was missing in previous snippets but implied)
@@ -1303,150 +1302,150 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                     {phase==='WORLD_SETUP' && renderWorldSetup()}
                     {phase==='CHAR_GEN' && renderCharGen()}
                     {phase==='PLAYING' && renderPlay()}
-                    
+
                     {/* NEW: Global Toast Notification (Fixed at top) */}
                     <div className={`fixed top-6 left-1/2 transform -translate-x-1/2 z-[200] transition-all duration-300 pointer-events-none ${toast.show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
-                        <div className="glass-panel px-6 py-3 rounded-full flex items-center gap-2 shadow-2xl border border-slate-200 bg-white/95 backdrop-blur-xl">
+                        <div className="glass-panel px-6 py-3 rounded-full flex items-center gap-2 shadow-2xl border border-white/20 bg-black/60 backdrop-blur-xl">
                             <SvgIcon name={toast.type === 'error' ? 'Warning' : 'Check'} size={20} className={toast.type === 'error' ? 'text-red-400' : 'text-emerald-400'} />
-                            <span className="font-bold text-slate-900 text-sm tracking-wide">{toast.message}</span>
+                            <span className="font-bold text-white text-sm tracking-wide">{toast.message}</span>
                         </div>
                     </div>
 
                     {/* Settings Modal */}
-                    {showSettings && <Modal title={<><SvgIcon name="Settings" /> 设置</>} onClose={()=>setShowSettings(false)}> <div className="space-y-4"> <div className="space-y-1"><button onClick={()=>{localStorage.removeItem('ai_sim_api_override');localStorage.removeItem('ai_sim_key');if(window.parent!==window)window.parent.postMessage({type:'else:ready'},location.origin);showToastMsg('已使用小手机 API 设置')}} className="glass-btn w-full p-3 rounded-xl mb-3">使用小手机 API 设置</button><label className="text-xs text-slate-500 uppercase font-bold">API 地址</label><input type="text" value={baseUrl} onChange={(e)=>setBaseUrl(e.target.value)} className="glass-input w-full p-3 rounded-lg text-slate-900"/></div> <div className="space-y-1"><label className="text-xs text-slate-500 uppercase font-bold">API Key</label><input type="password" value={apiKey} onChange={(e)=>setApiKey(e.target.value)} className="glass-input w-full p-3 rounded-lg text-slate-900"/></div> <div className="space-y-1"><label className="text-xs text-slate-500 uppercase font-bold">模型名称</label><div className="flex gap-2"><input type="text" value={model} onChange={(e)=>setModel(e.target.value)} className="glass-input flex-1 p-3 rounded-lg text-slate-900"/><button onClick={fetchModels} disabled={fetchingModels} className="glass-btn p-3 rounded-lg text-slate-900">{fetchingModels?<span className="spin block w-4 h-4 border-2 border-white/30 border-t-white rounded-full"></span>:<SvgIcon name="Refresh" size={18}/>}</button></div>{modelList.length>0&&<select onChange={(e)=>e.target.value&&setModel(e.target.value)} className="glass-input w-full mt-2 p-3 rounded-lg text-slate-900 bg-slate-50"><option>-- 选择模型 --</option>{modelList.map(m=><option key={m.id} value={m.id}>{m.id}</option>)}</select>}</div> <div className="space-y-1"><label className="text-xs text-slate-500 uppercase font-bold">AI 设定 (System Prompt)</label><textarea value={systemPrompt} onChange={(e)=>setSystemPrompt(e.target.value)} className="glass-input w-full p-3 rounded-lg text-slate-900 text-xs h-32 resize-none" placeholder="自定义 AI 的行为逻辑..."></textarea></div> <div className="pt-2 flex gap-2"><button onClick={saveSettings} className="flex-1 py-3 rounded-xl font-bold text-slate-900" style={{backgroundColor:themeConfig.primary}}>保存</button></div> </div> </Modal>}
-                    
+                    {showSettings && <Modal title={<><SvgIcon name="Settings" /> 设置</>} onClose={()=>setShowSettings(false)}> <div className="space-y-4"> <div className="space-y-1"><button onClick={()=>{localStorage.removeItem('ai_sim_api_override');localStorage.removeItem('ai_sim_key');if(window.parent!==window)window.parent.postMessage({type:'else:ready'},location.origin);showToastMsg('已使用小手机 API 设置')}} className="glass-btn w-full p-3 rounded-xl mb-3">使用小手机 API 设置</button><label className="text-xs text-gray-400 uppercase font-bold">API 地址</label><input type="text" value={baseUrl} onChange={(e)=>setBaseUrl(e.target.value)} className="glass-input w-full p-3 rounded-lg text-white"/></div> <div className="space-y-1"><label className="text-xs text-gray-400 uppercase font-bold">API Key</label><input type="password" value={apiKey} onChange={(e)=>setApiKey(e.target.value)} className="glass-input w-full p-3 rounded-lg text-white"/></div> <div className="space-y-1"><label className="text-xs text-gray-400 uppercase font-bold">模型名称</label><div className="flex gap-2"><input type="text" value={model} onChange={(e)=>setModel(e.target.value)} className="glass-input flex-1 p-3 rounded-lg text-white"/><button onClick={fetchModels} disabled={fetchingModels} className="glass-btn p-3 rounded-lg text-white">{fetchingModels?<span className="spin block w-4 h-4 border-2 border-white/30 border-t-white rounded-full"></span>:<SvgIcon name="Refresh" size={18}/>}</button></div>{modelList.length>0&&<select onChange={(e)=>e.target.value&&setModel(e.target.value)} className="glass-input w-full mt-2 p-3 rounded-lg text-white bg-gray-900"><option>-- 选择模型 --</option>{modelList.map(m=><option key={m.id} value={m.id}>{m.id}</option>)}</select>}</div> <div className="space-y-1"><label className="text-xs text-gray-400 uppercase font-bold">AI 设定 (System Prompt)</label><textarea value={systemPrompt} onChange={(e)=>setSystemPrompt(e.target.value)} className="glass-input w-full p-3 rounded-lg text-white text-xs h-32 resize-none" placeholder="自定义 AI 的行为逻辑..."></textarea></div> <div className="pt-2 flex gap-2"><button onClick={saveSettings} className="flex-1 py-3 rounded-xl font-bold text-white" style={{backgroundColor:themeConfig.primary}}>保存</button></div> </div> </Modal>}
+
                     {/* Theme Modal */}
-                    {showThemeModal && <Modal title={<><SvgIcon name="Palette"/> 界面美化</>} onClose={()=>setShowThemeModal(false)}> <div className="space-y-6"> <div className="space-y-2"><label className="text-xs text-slate-500 uppercase font-bold">主题色调</label><div className="flex flex-wrap gap-4">{Object.entries(ThemeColors).map(([name,color])=><button key={name} onClick={()=>setThemeConfig(p=>({...p,primary:color}))} className={`w-10 h-10 rounded-full border-2 transition-transform active:scale-95 ${themeConfig.primary===color?'border-white shadow-[0_0_10px_currentColor]':'border-transparent'}`} style={{backgroundColor:color,color:color}} title={name}></button>)}</div></div> <div className="space-y-2"><label className="text-xs text-slate-500 uppercase font-bold">背景设置</label><button onClick={()=>{setShowThemeModal(false);openAvatarEditor('bg')}} className="glass-btn w-full py-3 rounded-xl text-slate-900 flex justify-center gap-2 mb-2"><SvgIcon name="FolderOpen" size={16}/> {themeConfig.bgImage?'更换背景图片':'设置背景图片'}</button><div className="flex items-center justify-between text-xs text-slate-500"><span>面板不透明度</span><span>{Math.round(themeConfig.bgOpacity*100)}%</span></div><input type="range" min="0.2" max="1" step="0.05" value={themeConfig.bgOpacity} onChange={(e)=>setThemeConfig(p=>({...p,bgOpacity:parseFloat(e.target.value)}))} className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-white"/></div> <div className="space-y-2"><label className="text-xs text-slate-500 uppercase font-bold">字体风格</label><div className="flex bg-slate-100/60 rounded-lg p-1"><button onClick={()=>setThemeConfig(p=>({...p,font:'serif'}))} className={`flex-1 py-2 rounded-md text-xs transition ${themeConfig.font==='serif'?'bg-slate-100 text-slate-900':'text-gray-500'}`}>宋体 (Serif)</button><button onClick={()=>setThemeConfig(p=>({...p,font:'sans'}))} className={`flex-1 py-2 rounded-md text-xs transition ${themeConfig.font==='sans'?'bg-slate-100 text-slate-900':'text-gray-500'}`}>黑体 (Sans)</button></div></div> </div> </Modal>}
-                    
+                    {showThemeModal && <Modal title={<><SvgIcon name="Palette"/> 界面美化</>} onClose={()=>setShowThemeModal(false)}> <div className="space-y-6"> <div className="space-y-2"><label className="text-xs text-gray-400 uppercase font-bold">主题色调</label><div className="flex flex-wrap gap-4">{Object.entries(ThemeColors).map(([name,color])=><button key={name} onClick={()=>setThemeConfig(p=>({...p,primary:color}))} className={`w-10 h-10 rounded-full border-2 transition-transform active:scale-95 ${themeConfig.primary===color?'border-white shadow-[0_0_10px_currentColor]':'border-transparent'}`} style={{backgroundColor:color,color:color}} title={name}></button>)}</div></div> <div className="space-y-2"><label className="text-xs text-gray-400 uppercase font-bold">背景设置</label><button onClick={()=>{setShowThemeModal(false);openAvatarEditor('bg')}} className="glass-btn w-full py-3 rounded-xl text-white flex justify-center gap-2 mb-2"><SvgIcon name="FolderOpen" size={16}/> {themeConfig.bgImage?'更换背景图片':'设置背景图片'}</button><div className="flex items-center justify-between text-xs text-gray-400"><span>面板不透明度</span><span>{Math.round(themeConfig.bgOpacity*100)}%</span></div><input type="range" min="0.2" max="1" step="0.05" value={themeConfig.bgOpacity} onChange={(e)=>setThemeConfig(p=>({...p,bgOpacity:parseFloat(e.target.value)}))} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-white"/></div> <div className="space-y-2"><label className="text-xs text-gray-400 uppercase font-bold">字体风格</label><div className="flex bg-black/20 rounded-lg p-1"><button onClick={()=>setThemeConfig(p=>({...p,font:'serif'}))} className={`flex-1 py-2 rounded-md text-xs transition ${themeConfig.font==='serif'?'bg-white/10 text-white':'text-gray-500'}`}>宋体 (Serif)</button><button onClick={()=>setThemeConfig(p=>({...p,font:'sans'}))} className={`flex-1 py-2 rounded-md text-xs transition ${themeConfig.font==='sans'?'bg-white/10 text-white':'text-gray-500'}`}>黑体 (Sans)</button></div></div> </div> </Modal>}
+
                     {/* Avatar Editor Modal */}
-                    {showAvatarEditor && <Modal title={<><SvgIcon name="Camera"/> {editingTarget==='bg'?'背景图片':`设置头像`}</>} onClose={()=>setShowAvatarEditor(false)}> <div className="space-y-6"> <label className="block glass-btn py-8 rounded-xl cursor-pointer border-dashed border-2 border-slate-200 hover:border-slate-2000 text-center active:scale-95 transition"><div className="flex flex-col items-center gap-2 text-slate-600"><SvgIcon name="FolderOpen" size={32} className="opacity-50"/><span>点击上传本地图片</span></div><input type="file" accept="image/*" onChange={(e)=>handleFileUpload(e)} className="hidden"/></label> <div className="flex items-center gap-4 text-xs text-gray-500"><div className="h-px bg-slate-100 flex-1"></div>OR<div className="h-px bg-slate-100 flex-1"></div></div> <div className="flex gap-2"><input type="text" id="urlInput" placeholder="输入图片 URL..." className="glass-input flex-1 p-3 rounded-lg text-slate-900 outline-none"/><button onClick={()=>handleUrlSubmit(document.getElementById('urlInput').value)} className="glass-btn px-4 rounded-lg text-slate-900"><SvgIcon name="Send"/></button></div> {editingTarget==='bg' && <button onClick={()=>{setThemeConfig(p=>({...p,bgImage:''}));setShowAvatarEditor(false)}} className="w-full text-xs text-red-400 hover:text-red-300 py-3 mt-2">移除当前背景</button>} </div> </Modal>}
-                    
+                    {showAvatarEditor && <Modal title={<><SvgIcon name="Camera"/> {editingTarget==='bg'?'背景图片':`设置头像`}</>} onClose={()=>setShowAvatarEditor(false)}> <div className="space-y-6"> <label className="block glass-btn py-8 rounded-xl cursor-pointer border-dashed border-2 border-white/20 hover:border-white/50 text-center active:scale-95 transition"><div className="flex flex-col items-center gap-2 text-gray-300"><SvgIcon name="FolderOpen" size={32} className="opacity-50"/><span>点击上传本地图片</span></div><input type="file" accept="image/*" onChange={(e)=>handleFileUpload(e)} className="hidden"/></label> <div className="flex items-center gap-4 text-xs text-gray-500"><div className="h-px bg-white/10 flex-1"></div>OR<div className="h-px bg-white/10 flex-1"></div></div> <div className="flex gap-2"><input type="text" id="urlInput" placeholder="输入图片 URL..." className="glass-input flex-1 p-3 rounded-lg text-white outline-none"/><button onClick={()=>handleUrlSubmit(document.getElementById('urlInput').value)} className="glass-btn px-4 rounded-lg text-white"><SvgIcon name="Send"/></button></div> {editingTarget==='bg' && <button onClick={()=>{setThemeConfig(p=>({...p,bgImage:''}));setShowAvatarEditor(false)}} className="w-full text-xs text-red-400 hover:text-red-300 py-3 mt-2">移除当前背景</button>} </div> </Modal>}
+
                     {/* NPC Editor Modal - UPDATED WITH AI & DETAILS */}
-                    {showNpcEditor && <Modal title="编辑 NPC" onClose={()=>setShowNpcEditor(false)}> 
-                        <div className="space-y-4"> 
-                            <div className="flex justify-center mb-4"> 
-                                <Avatar name={editingTarget} url={npcAvatars[editingTarget]} size="w-24 h-24" onClick={()=>{setShowNpcEditor(false);openAvatarEditor(editingTarget);}} canEdit={true} /> 
-                            </div> 
-                            
+                    {showNpcEditor && <Modal title="编辑 NPC" onClose={()=>setShowNpcEditor(false)}>
+                        <div className="space-y-4">
+                            <div className="flex justify-center mb-4">
+                                <Avatar name={editingTarget} url={npcAvatars[editingTarget]} size="w-24 h-24" onClick={()=>{setShowNpcEditor(false);openAvatarEditor(editingTarget);}} canEdit={true} />
+                            </div>
+
                             <button onClick={handleAiRefineNpc} disabled={npcGenLoading} className="w-full py-2 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center justify-center gap-2 text-xs font-bold hover:bg-indigo-500/30 transition">
                                 {npcGenLoading ? <span className="spin block w-3 h-3 border-2 border-indigo-400/30 border-t-indigo-400 rounded-full"></span> : <><SvgIcon name="Sparkles" size={14}/> AI 一键完善人设</>}
                             </button>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                    <label className="text-xs text-slate-500 font-bold">姓名</label>
-                                    <input value={editingNpcData.name} onChange={(e)=>setEditingNpcData(p=>({...p,name:e.target.value}))} className="glass-input w-full p-3 rounded-lg text-slate-900"/>
-                                </div> 
+                                    <label className="text-xs text-gray-400 font-bold">姓名</label>
+                                    <input value={editingNpcData.name} onChange={(e)=>setEditingNpcData(p=>({...p,name:e.target.value}))} className="glass-input w-full p-3 rounded-lg text-white"/>
+                                </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs text-slate-500 font-bold">性格</label>
-                                    <input value={editingNpcData.personality} onChange={(e)=>setEditingNpcData(p=>({...p,personality:e.target.value}))} className="glass-input w-full p-3 rounded-lg text-slate-900"/>
-                                </div> 
+                                    <label className="text-xs text-gray-400 font-bold">性格</label>
+                                    <input value={editingNpcData.personality} onChange={(e)=>setEditingNpcData(p=>({...p,personality:e.target.value}))} className="glass-input w-full p-3 rounded-lg text-white"/>
+                                </div>
                             </div>
-                            
+
                             <div className="space-y-1">
-                                <label className="text-xs text-slate-500 font-bold">外貌描写</label>
-                                <textarea 
-                                    value={editingNpcData.appearance} 
-                                    onChange={(e)=>setEditingNpcData(p=>({...p, appearance:e.target.value}))} 
-                                    className="glass-input w-full p-3 rounded-lg text-slate-900 text-sm h-20 resize-none"
+                                <label className="text-xs text-gray-400 font-bold">外貌描写</label>
+                                <textarea
+                                    value={editingNpcData.appearance}
+                                    onChange={(e)=>setEditingNpcData(p=>({...p, appearance:e.target.value}))}
+                                    className="glass-input w-full p-3 rounded-lg text-white text-sm h-20 resize-none"
                                     placeholder="如：面如冠玉，目若朗星..."
                                 />
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-xs text-slate-500 font-bold">背景故事</label>
-                                <textarea 
-                                    value={editingNpcData.background} 
-                                    onChange={(e)=>setEditingNpcData(p=>({...p, background:e.target.value}))} 
-                                    className="glass-input w-full p-3 rounded-lg text-slate-900 text-sm h-24 resize-none leading-relaxed"
+                                <label className="text-xs text-gray-400 font-bold">背景故事</label>
+                                <textarea
+                                    value={editingNpcData.background}
+                                    onChange={(e)=>setEditingNpcData(p=>({...p, background:e.target.value}))}
+                                    className="glass-input w-full p-3 rounded-lg text-white text-sm h-24 resize-none leading-relaxed"
                                     placeholder="如：本是前朝太子..."
                                 />
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                    <label className="text-xs text-slate-500 font-bold">当前状态</label>
-                                    <input value={editingNpcData.status} onChange={(e)=>setEditingNpcData(p=>({...p,status:e.target.value}))} className="glass-input w-full p-3 rounded-lg text-slate-900"/>
-                                </div> 
+                                    <label className="text-xs text-gray-400 font-bold">当前状态</label>
+                                    <input value={editingNpcData.status} onChange={(e)=>setEditingNpcData(p=>({...p,status:e.target.value}))} className="glass-input w-full p-3 rounded-lg text-white"/>
+                                </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs text-slate-500 font-bold">所在位置</label>
-                                    <select value={editingNpcData.location} onChange={(e)=>setEditingNpcData(p=>({...p,location:e.target.value}))} className="glass-input w-full p-3 rounded-lg text-slate-900 bg-slate-50">{(worldData.locations||[]).map(l=><option key={l} value={l} className="bg-slate-50">{l}</option>)}</select>
-                                </div> 
+                                    <label className="text-xs text-gray-400 font-bold">所在位置</label>
+                                    <select value={editingNpcData.location} onChange={(e)=>setEditingNpcData(p=>({...p,location:e.target.value}))} className="glass-input w-full p-3 rounded-lg text-white bg-gray-900">{(worldData.locations||[]).map(l=><option key={l} value={l} className="bg-gray-900">{l}</option>)}</select>
+                                </div>
                             </div>
 
                             {/* NPC Stats Section */}
-                            <div className="pt-2 border-t border-slate-200 mt-2">
-                                <label className="text-xs text-slate-500 font-bold mb-2 block">属性面板 (0-100)</label>
+                            <div className="pt-2 border-t border-white/10 mt-2">
+                                <label className="text-xs text-gray-400 font-bold mb-2 block">属性面板 (0-100)</label>
                                 <div className="grid grid-cols-2 gap-2 mb-2">
                                     {Object.entries(editingNpcData.stats || {}).map(([k,v])=>(
                                         <div key={k} className="glass-input p-2 rounded-lg flex items-center justify-between group relative">
-                                            <span className="text-slate-500 text-xs uppercase tracking-wider font-bold truncate max-w-[60px]" title={k}>{k}</span>
-                                            <input 
-                                                type="number" 
-                                                value={v} 
+                                            <span className="text-gray-400 text-xs uppercase tracking-wider font-bold truncate max-w-[60px]" title={k}>{k}</span>
+                                            <input
+                                                type="number"
+                                                value={v}
                                                 onChange={(e)=>handleNpcStatChange(k, e.target.value)}
-                                                className="bg-transparent text-right text-slate-900 font-bold w-16 outline-none focus:text-emerald-400 text-sm"
+                                                className="bg-transparent text-right text-white font-bold w-16 outline-none focus:text-emerald-400 text-sm"
                                             />
-                                            <button onClick={()=>handleNpcDeleteStat(k)} className="absolute -top-1 -right-1 bg-red-500/80 text-slate-900 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition"><SvgIcon name="X" size={10}/></button>
+                                            <button onClick={()=>handleNpcDeleteStat(k)} className="absolute -top-1 -right-1 bg-red-500/80 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition"><SvgIcon name="X" size={10}/></button>
                                         </div>
                                     ))}
                                 </div>
                                 <div className="flex gap-2">
-                                    <input value={npcNewStatName} onChange={(e)=>setNpcNewStatName(e.target.value)} placeholder="新属性" className="glass-input flex-1 px-3 py-2 rounded-lg text-xs text-slate-900"/>
-                                    <input type="number" value={npcNewStatValue} onChange={(e)=>setNpcNewStatValue(e.target.value)} placeholder="值" className="glass-input w-16 px-3 py-2 rounded-lg text-xs text-slate-900"/>
+                                    <input value={npcNewStatName} onChange={(e)=>setNpcNewStatName(e.target.value)} placeholder="新属性" className="glass-input flex-1 px-3 py-2 rounded-lg text-xs text-white"/>
+                                    <input type="number" value={npcNewStatValue} onChange={(e)=>setNpcNewStatValue(e.target.value)} placeholder="值" className="glass-input w-16 px-3 py-2 rounded-lg text-xs text-white"/>
                                     <button onClick={handleNpcAddStat} className="glass-btn px-3 rounded-lg text-emerald-400"><SvgIcon name="Plus" size={16}/></button>
                                 </div>
                             </div>
 
-                            <button onClick={saveNpcEditor} className="w-full py-3 rounded-xl font-bold text-slate-900 mt-4" style={{backgroundColor:themeConfig.primary}}>保存修改</button> 
-                        </div> 
+                            <button onClick={saveNpcEditor} className="w-full py-3 rounded-xl font-bold text-white mt-4" style={{backgroundColor:themeConfig.primary}}>保存修改</button>
+                        </div>
                     </Modal>}
-                    
+
                     {/* Exit Confirm Modal */}
-                    {showExitConfirm && <Modal title="确认退出" onClose={()=>setShowExitConfirm(false)}> <div className="text-center py-4"><div className="w-16 h-16 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-4 text-yellow-500"><SvgIcon name="Warning" size={32}/></div><h3 className="text-xl font-bold text-slate-900 mb-2">确定要返回主菜单吗？</h3><p className="text-slate-500 text-sm mb-6">未保存的进度将会丢失。</p><div className="flex gap-3"><button onClick={()=>{setPhase('HOME');setStoryLog([]);setPlayerName('');setWorldData(null);setShowExitConfirm(false)}} className="flex-1 bg-red-500/80 hover:bg-red-600 text-slate-900 py-3 rounded-xl transition">确认退出</button><button onClick={()=>setShowExitConfirm(false)} className="flex-1 glass-btn text-slate-900 py-3 rounded-xl">取消</button></div></div> </Modal>}
-                    
+                    {showExitConfirm && <Modal title="确认退出" onClose={()=>setShowExitConfirm(false)}> <div className="text-center py-4"><div className="w-16 h-16 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-4 text-yellow-500"><SvgIcon name="Warning" size={32}/></div><h3 className="text-xl font-bold text-white mb-2">确定要返回主菜单吗？</h3><p className="text-gray-400 text-sm mb-6">未保存的进度将会丢失。</p><div className="flex gap-3"><button onClick={()=>{setPhase('HOME');setStoryLog([]);setPlayerName('');setWorldData(null);setShowExitConfirm(false)}} className="flex-1 bg-red-500/80 hover:bg-red-600 text-white py-3 rounded-xl transition">确认退出</button><button onClick={()=>setShowExitConfirm(false)} className="flex-1 glass-btn text-white py-3 rounded-xl">取消</button></div></div> </Modal>}
+
                     {/* Map Modal - Full Screen on Mobile */}
-                    {showMap && <Modal title={<><SvgIcon name="Map"/> 世界地图</>} onClose={()=>setShowMap(false)} type="full"> 
+                    {showMap && <Modal title={<><SvgIcon name="Map"/> 世界地图</>} onClose={()=>setShowMap(false)} type="full">
                         <div className="flex-1 overflow-y-auto pb-safe">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-4"> 
-                                {(worldData.locations || []).map((loc, i) => { 
-                                    const presentNpcs = worldData.npcs.filter(npc => getNpcData(npc).location === loc); 
-                                    const isCurrent = currentLocation === loc; 
-                                    return ( 
-                                        <div key={i} onClick={() => enterLocation(loc)} className={`p-4 rounded-xl border cursor-pointer transition flex flex-col justify-between h-32 relative overflow-hidden group active:scale-95 ${isCurrent ? 'bg-[var(--accent)] border-transparent text-slate-900' : 'glass-btn'}`} style={isCurrent ? {backgroundColor: themeConfig.primary} : {}}> 
-                                            <div className="font-bold text-lg z-10 relative">{loc}</div> 
-                                            <div className="flex -space-x-2 z-10 relative mt-2 flex-wrap"> 
-                                                {presentNpcs.map((npc, idx) => ( 
-                                                    <div key={idx} onClick={(e)=>{e.stopPropagation(); openNpcChat(npc);}} className="w-8 h-8 rounded-full border-2 border-gray-800 bg-slate-200 overflow-hidden cursor-pointer hover:scale-110 hover:z-20 transition z-20" title={`${npc} (${getNpcData(npc).status})`}> 
-                                                        {npcAvatars[npc] ? <img src={npcAvatars[npc]} className="w-full h-full object-cover"/> : <span className="flex items-center justify-center h-full w-full text-xs text-slate-900">{npc[0]}</span>} 
-                                                    </div> 
-                                                ))} 
-                                                {presentNpcs.length === 0 && <span className="text-xs opacity-50 italic mt-auto">暂无故人</span>} 
-                                            </div> 
-                                            <div className="absolute -bottom-4 -right-4 opacity-10 group-hover:opacity-20 transition transform group-hover:scale-110"><SvgIcon name="Map" size={80} /></div> 
-                                            {isCurrent && <div className="absolute top-2 right-2 text-xs bg-slate-200 px-2 py-0.5 rounded-full">当前位置</div>} 
-                                        </div> 
-                                    ) 
-                                })} 
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-4">
+                                {(worldData.locations || []).map((loc, i) => {
+                                    const presentNpcs = worldData.npcs.filter(npc => getNpcData(npc).location === loc);
+                                    const isCurrent = currentLocation === loc;
+                                    return (
+                                        <div key={i} onClick={() => enterLocation(loc)} className={`p-4 rounded-xl border cursor-pointer transition flex flex-col justify-between h-32 relative overflow-hidden group active:scale-95 ${isCurrent ? 'bg-[var(--accent)] border-transparent text-white' : 'glass-btn'}`} style={isCurrent ? {backgroundColor: themeConfig.primary} : {}}>
+                                            <div className="font-bold text-lg z-10 relative">{loc}</div>
+                                            <div className="flex -space-x-2 z-10 relative mt-2 flex-wrap">
+                                                {presentNpcs.map((npc, idx) => (
+                                                    <div key={idx} onClick={(e)=>{e.stopPropagation(); openNpcChat(npc);}} className="w-8 h-8 rounded-full border-2 border-gray-800 bg-gray-700 overflow-hidden cursor-pointer hover:scale-110 hover:z-20 transition z-20" title={`${npc} (${getNpcData(npc).status})`}>
+                                                        {npcAvatars[npc] ? <img src={npcAvatars[npc]} className="w-full h-full object-cover"/> : <span className="flex items-center justify-center h-full w-full text-xs text-white">{npc[0]}</span>}
+                                                    </div>
+                                                ))}
+                                                {presentNpcs.length === 0 && <span className="text-xs opacity-50 italic mt-auto">暂无故人</span>}
+                                            </div>
+                                            <div className="absolute -bottom-4 -right-4 opacity-10 group-hover:opacity-20 transition transform group-hover:scale-110"><SvgIcon name="Map" size={80} /></div>
+                                            {isCurrent && <div className="absolute top-2 right-2 text-xs bg-white/20 px-2 py-0.5 rounded-full">当前位置</div>}
+                                        </div>
+                                    )
+                                })}
                             </div>
-                            
+
                             {/* World Expansion Section */}
-                            <div className="mt-6 pt-6 border-t border-slate-200">
-                                <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                                    <SvgIcon name="Sparkles" size={16} className="text-amber-400"/> 
+                            <div className="mt-6 pt-6 border-t border-white/10">
+                                <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                                    <SvgIcon name="Sparkles" size={16} className="text-amber-400"/>
                                     世界扩张 (创造新内容)
                                 </h3>
-                                
+
                                 <div className="space-y-4">
                                     {/* Add Location */}
-                                    <div className="glass-panel p-3 rounded-xl bg-slate-100/60">
-                                        <label className="text-xs text-slate-500 mb-2 block">新增地点</label>
+                                    <div className="glass-panel p-3 rounded-xl bg-white/5">
+                                        <label className="text-xs text-gray-400 mb-2 block">新增地点</label>
                                         <div className="flex gap-2">
-                                            <input 
-                                                value={mapInputLocation} 
-                                                onChange={(e)=>setMapInputLocation(e.target.value)} 
-                                                placeholder="输入地点名称..." 
-                                                className="glass-input flex-1 px-3 py-2 rounded-lg text-sm text-slate-900"
+                                            <input
+                                                value={mapInputLocation}
+                                                onChange={(e)=>setMapInputLocation(e.target.value)}
+                                                placeholder="输入地点名称..."
+                                                className="glass-input flex-1 px-3 py-2 rounded-lg text-sm text-white"
                                             />
                                             <button onClick={handleManualAddLocation} disabled={!mapInputLocation.trim()} className="glass-btn px-3 rounded-lg text-emerald-400 disabled:opacity-50"><SvgIcon name="Plus"/></button>
                                             <button onClick={handleAiAddLocation} disabled={isGeneratingMap} className="glass-btn px-3 rounded-lg text-amber-400 disabled:opacity-50 relative">
@@ -1456,14 +1455,14 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                                     </div>
 
                                     {/* Add NPC */}
-                                    <div className="glass-panel p-3 rounded-xl bg-slate-100/60">
-                                        <label className="text-xs text-slate-500 mb-2 block">新增 NPC</label>
+                                    <div className="glass-panel p-3 rounded-xl bg-white/5">
+                                        <label className="text-xs text-gray-400 mb-2 block">新增 NPC</label>
                                         <div className="flex gap-2">
-                                            <input 
-                                                value={mapInputNpc} 
-                                                onChange={(e)=>setMapInputNpc(e.target.value)} 
-                                                placeholder="输入 NPC 姓名..." 
-                                                className="glass-input flex-1 px-3 py-2 rounded-lg text-sm text-slate-900"
+                                            <input
+                                                value={mapInputNpc}
+                                                onChange={(e)=>setMapInputNpc(e.target.value)}
+                                                placeholder="输入 NPC 姓名..."
+                                                className="glass-input flex-1 px-3 py-2 rounded-lg text-sm text-white"
                                             />
                                             <button onClick={handleManualAddNpc} disabled={!mapInputNpc.trim()} className="glass-btn px-3 rounded-lg text-emerald-400 disabled:opacity-50"><SvgIcon name="Plus"/></button>
                                             <button onClick={handleAiAddNpc} disabled={isGeneratingMap} className="glass-btn px-3 rounded-lg text-amber-400 disabled:opacity-50 relative">
@@ -1476,25 +1475,25 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                             </div>
                         </div>
                     </Modal>}
-                    
+
                     {/* Load Menu Modal */}
                     {showLoadMenu && <Modal title={<><SvgIcon name="FolderOpen"/> 读取存档</>} onClose={()=>setShowLoadMenu(false)}>
                         <div className="space-y-4">
-                            <div className="flex gap-2 pb-2 border-b border-slate-200">
-                                <button onClick={handleExportSaves} className="flex-1 glass-btn py-3 rounded-xl text-xs text-slate-900 flex justify-center items-center gap-1 active:bg-slate-100"><SvgIcon name="Download" size={16}/> 导出存档</button>
-                                <label className="flex-1 glass-btn py-3 rounded-xl text-xs text-slate-900 flex justify-center items-center gap-1 active:bg-slate-100 cursor-pointer">
+                            <div className="flex gap-2 pb-2 border-b border-white/10">
+                                <button onClick={handleExportSaves} className="flex-1 glass-btn py-3 rounded-xl text-xs text-white flex justify-center items-center gap-1 active:bg-white/10"><SvgIcon name="Download" size={16}/> 导出存档</button>
+                                <label className="flex-1 glass-btn py-3 rounded-xl text-xs text-white flex justify-center items-center gap-1 active:bg-white/10 cursor-pointer">
                                     <SvgIcon name="Upload" size={16}/> 导入存档
                                     <input type="file" accept=".json" onChange={handleImportSaves} className="hidden" ref={fileInputRef}/>
                                 </label>
                             </div>
                             <div className="space-y-3">
-                                {ElseRuntime.validSave(ElseRuntime.read('ai_sim_draft',null)) && <button onClick={()=>handleLoadGame(ElseRuntime.read('ai_sim_draft',null))} className="glass-btn p-4 rounded-xl text-left w-full"><strong className="block text-base">继续上次进度</strong><span className="text-xs text-slate-500">{ElseRuntime.read('ai_sim_draft',{}).title} · 自动保存</span></button>}
-                                {ElseRuntime.saves().length === 0 ? <p className="text-gray-500 text-center py-4">暂无存档记录</p> : 
+                                {ElseRuntime.validSave(ElseRuntime.read('ai_sim_draft',null)) && <button onClick={()=>handleLoadGame(ElseRuntime.read('ai_sim_draft',null))} className="glass-btn p-4 rounded-xl text-left w-full text-white"><strong className="block text-base">继续上次进度</strong><span className="text-xs text-gray-400">{ElseRuntime.read('ai_sim_draft',{}).title} · 自动保存</span></button>}
+                                {ElseRuntime.saves().length === 0 ? <p className="text-gray-500 text-center py-4">暂无存档记录</p> :
                                     ElseRuntime.saves().map(save => (
-                                        <div key={save.id} onClick={() => handleLoadGame(save)} className="bg-slate-50 p-4 rounded-xl cursor-pointer border border-gray-700 hover:border-emerald-500 text-slate-900 flex justify-between items-center group active:scale-[0.98] transition">
+                                        <div key={save.id} onClick={() => handleLoadGame(save)} className="bg-gray-900 p-4 rounded-xl cursor-pointer border border-gray-700 hover:border-emerald-500 text-white flex justify-between items-center group active:scale-[0.98] transition">
                                             <div>
                                                 <div className="font-bold text-base" style={{color: themeConfig.primary}}>{save.title}</div>
-                                                <div className="text-xs text-slate-500 mt-1">{save.playerName} - {save.date}</div>
+                                                <div className="text-xs text-gray-400 mt-1">{save.playerName} - {save.date}</div>
                                             </div>
                                             <button onClick={(e) => handleDeleteSave(save.id, e)} className="p-3 text-gray-600 hover:text-red-500 transition"><SvgIcon name="Trash" size={18}/></button>
                                         </div>
@@ -1511,30 +1510,30 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                                 <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto text-emerald-400 mb-4">
                                     <SvgIcon name="Download" size={32}/>
                                 </div>
-                                <p className="text-base text-slate-900 font-bold">准备导出存档</p>
-                                <p className="text-xs text-slate-500">将当前的进度保存为 JSON 文件到您的设备中。</p>
+                                <p className="text-base text-white font-bold">准备导出存档</p>
+                                <p className="text-xs text-gray-400">将当前的进度保存为 JSON 文件到您的设备中。</p>
                             </div>
-                            
-                            <button onClick={executeDownload} className="w-full py-4 rounded-xl font-bold text-slate-900 shadow-lg flex items-center justify-center gap-2 hover:brightness-110 transition" style={{backgroundColor: themeConfig.primary}}>
+
+                            <button onClick={executeDownload} className="w-full py-4 rounded-xl font-bold text-white shadow-lg flex items-center justify-center gap-2 hover:brightness-110 transition" style={{backgroundColor: themeConfig.primary}}>
                                 <SvgIcon name="Download" size={20}/> 立即下载
                             </button>
-                            
+
                         </div>
                     </Modal>}
-                    
+
                     {/* NEW: Inventory Modal (Updated) */}
                     {showInventory && <Modal title={<><SvgIcon name="Backpack"/> 背包</>} onClose={()=>setShowInventory(false)}>
                         <div className="flex gap-2 mb-4">
-                            <button 
-                                onClick={handleAiGetItem} 
+                            <button
+                                onClick={handleAiGetItem}
                                 disabled={itemGenLoading}
                                 className="flex-1 py-2 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-bold flex items-center justify-center gap-1 hover:bg-amber-500/30 transition"
                             >
                                 {itemGenLoading ? <span className="spin w-3 h-3 border-2 border-amber-300/30 border-t-amber-300 rounded-full"></span> : <><SvgIcon name="Sparkles" size={14}/> AI 赐物</>}
                             </button>
-                            <button 
-                                onClick={() => openItemEditor()} 
-                                className="flex-1 py-2 bg-slate-100/60 text-slate-900 border border-slate-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1 hover:bg-slate-100 transition"
+                            <button
+                                onClick={() => openItemEditor()}
+                                className="flex-1 py-2 bg-white/5 text-white border border-white/10 rounded-lg text-xs font-bold flex items-center justify-center gap-1 hover:bg-white/10 transition"
                             >
                                 <SvgIcon name="Plus" size={14}/> 自定义
                             </button>
@@ -1548,16 +1547,16 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                         ) : (
                             <div className="grid grid-cols-1 gap-3">
                                 {playerInventory.map((item, idx) => (
-                                    <div key={item.id || idx} className="glass-panel p-3 rounded-xl flex items-center gap-3 border border-slate-200 group">
-                                        <div className="w-12 h-12 bg-slate-100/60 rounded-lg flex items-center justify-center text-emerald-400 shrink-0 border border-slate-200">
+                                    <div key={item.id || idx} className="glass-panel p-3 rounded-xl flex items-center gap-3 border border-white/5 group">
+                                        <div className="w-12 h-12 bg-white/5 rounded-lg flex items-center justify-center text-emerald-400 shrink-0 border border-white/10">
                                             <SvgIcon name="Sparkles" size={20}/>
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex justify-between items-center mb-1">
-                                                <h4 className="font-bold text-slate-900 text-sm truncate">{item.name}</h4>
-                                                <span className="text-xs bg-slate-100 px-2 py-0.5 rounded-full text-slate-600">x{item.count}</span>
+                                                <h4 className="font-bold text-white text-sm truncate">{item.name}</h4>
+                                                <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full text-gray-300">x{item.count}</span>
                                             </div>
-                                            <p className="text-xs text-slate-500 truncate">{item.desc}</p>
+                                            <p className="text-xs text-gray-400 truncate">{item.desc}</p>
                                         </div>
                                         <div className="flex gap-1 shrink-0">
                                             <button onClick={() => handleUseItem(item)} className="p-2 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 rounded-lg transition" title="使用"><SvgIcon name="Check" size={16}/></button>
@@ -1574,83 +1573,83 @@ JSON返回格式：{ "text": "剧情文本", "changes": {"属性名": 数值变�
                     {showItemEditor && <Modal title={editingItem?.id ? "编辑物品" : "创造物品"} onClose={()=>setShowItemEditor(false)}>
                         <div className="space-y-4">
                             <div>
-                                <label className="text-xs text-slate-500 font-bold mb-1 block">物品名称</label>
-                                <input 
-                                    value={editingItem.name} 
-                                    onChange={(e) => setEditingItem(p => ({...p, name: e.target.value}))} 
-                                    className="glass-input w-full p-3 rounded-lg text-slate-900" 
+                                <label className="text-xs text-gray-400 font-bold mb-1 block">物品名称</label>
+                                <input
+                                    value={editingItem.name}
+                                    onChange={(e) => setEditingItem(p => ({...p, name: e.target.value}))}
+                                    className="glass-input w-full p-3 rounded-lg text-white"
                                     placeholder="例如：屠龙宝刀"
                                 />
                             </div>
                             <div className="flex gap-3">
                                 <div className="flex-1">
-                                    <label className="text-xs text-slate-500 font-bold mb-1 block">数量</label>
-                                    <input 
+                                    <label className="text-xs text-gray-400 font-bold mb-1 block">数量</label>
+                                    <input
                                         type="number"
-                                        value={editingItem.count} 
-                                        onChange={(e) => setEditingItem(p => ({...p, count: Number(e.target.value)}))} 
-                                        className="glass-input w-full p-3 rounded-lg text-slate-900" 
+                                        value={editingItem.count}
+                                        onChange={(e) => setEditingItem(p => ({...p, count: Number(e.target.value)}))}
+                                        className="glass-input w-full p-3 rounded-lg text-white"
                                     />
                                 </div>
                                 <div className="flex-1">
-                                    <label className="text-xs text-slate-500 font-bold mb-1 block">类型</label>
-                                    <input 
-                                        value={editingItem.type} 
-                                        onChange={(e) => setEditingItem(p => ({...p, type: e.target.value}))} 
-                                        className="glass-input w-full p-3 rounded-lg text-slate-900" 
+                                    <label className="text-xs text-gray-400 font-bold mb-1 block">类型</label>
+                                    <input
+                                        value={editingItem.type}
+                                        onChange={(e) => setEditingItem(p => ({...p, type: e.target.value}))}
+                                        className="glass-input w-full p-3 rounded-lg text-white"
                                         placeholder="例如：武器"
                                     />
                                 </div>
                             </div>
                             <div>
-                                <label className="text-xs text-slate-500 font-bold mb-1 block">物品描述</label>
-                                <textarea 
-                                    value={editingItem.desc} 
-                                    onChange={(e) => setEditingItem(p => ({...p, desc: e.target.value}))} 
-                                    className="glass-input w-full p-3 rounded-lg text-slate-900 h-24 resize-none" 
+                                <label className="text-xs text-gray-400 font-bold mb-1 block">物品描述</label>
+                                <textarea
+                                    value={editingItem.desc}
+                                    onChange={(e) => setEditingItem(p => ({...p, desc: e.target.value}))}
+                                    className="glass-input w-full p-3 rounded-lg text-white h-24 resize-none"
                                     placeholder="这件物品的来历和作用..."
                                 />
                             </div>
-                            <button 
-                                onClick={handleSaveItemEditor} 
-                                className="w-full py-3 rounded-xl font-bold text-slate-900 mt-2" 
+                            <button
+                                onClick={handleSaveItemEditor}
+                                className="w-full py-3 rounded-xl font-bold text-white mt-2"
                                 style={{backgroundColor: themeConfig.primary}}
                             >
                                 保存物品
                             </button>
                         </div>
                     </Modal>}
-                    
+
                     {/* NPC List Modal - Full on Mobile */}
-                    {showNpcList && <Modal title={<><SvgIcon name="Message"/> 角色列表</>} onClose={()=>setShowNpcList(false)} type="full"> <div className="space-y-3 pb-24"> {worldData.npcs.map((npc,i)=>{ const rel=getNpcData(npc); const isRomance=rel.intent==='romance'; const isHigh=rel.favorability>=80; return ( <div key={i} className={`p-3 rounded-xl border flex items-center gap-4 transition active:scale-[0.98] ${isRomance&&isHigh?'bg-slate-500/10 border-slate-500/30':'bg-slate-100/60 border-slate-200'}`}> <Avatar name={npc} url={npcAvatars[npc]} size="w-12 h-12" /> <div className="flex-1 cursor-pointer" onClick={()=>{setActiveNpc(npc);setShowNpcList(false)}}> <div className="font-bold text-slate-900 text-base">{npc.split(' ')[0]}</div> <div className="flex items-center gap-2 text-xs mt-1" style={{color:isRomance?'#64748b':'#fbbf24'}}> {isRomance?<SvgIcon name="Heart" size={12} filled={isHigh}/>:<SvgIcon name="Star" size={12} filled={isHigh}/>} <span>{rel.favorability} ({rel.status})</span> </div> <div className="text-[10px] text-slate-500 mt-0.5 truncate">状态: {rel.status} | 性格: {rel.personality}</div> </div> <button onClick={()=>openNpcEditor(npc)} className="p-2 text-gray-500 hover:text-slate-900"><SvgIcon name="Edit" size={18}/></button> <button onClick={()=>{setActiveNpc(npc);setShowNpcList(false)}} className="p-2 text-emerald-400"><SvgIcon name="Message" size={22}/></button> </div> ) })} </div> </Modal>}
-                    
+                    {showNpcList && <Modal title={<><SvgIcon name="Message"/> 角色列表</>} onClose={()=>setShowNpcList(false)} type="full"> <div className="space-y-3 pb-24"> {worldData.npcs.map((npc,i)=>{ const rel=getNpcData(npc); const isRomance=rel.intent==='romance'; const isHigh=rel.favorability>=80; return ( <div key={i} className={`p-3 rounded-xl border flex items-center gap-4 transition active:scale-[0.98] ${isRomance&&isHigh?'bg-pink-500/10 border-pink-500/30':'bg-white/5 border-white/5'}`}> <Avatar name={npc} url={npcAvatars[npc]} size="w-12 h-12" /> <div className="flex-1 cursor-pointer" onClick={()=>{setActiveNpc(npc);setShowNpcList(false)}}> <div className="font-bold text-white text-base">{npc.split(' ')[0]}</div> <div className="flex items-center gap-2 text-xs mt-1" style={{color:isRomance?'#f472b6':'#fbbf24'}}> {isRomance?<SvgIcon name="Heart" size={12} filled={isHigh}/>:<SvgIcon name="Star" size={12} filled={isHigh}/>} <span>{rel.favorability} ({rel.status})</span> </div> <div className="text-[10px] text-gray-400 mt-0.5 truncate">状态: {rel.status} | 性格: {rel.personality}</div> </div> <button onClick={()=>openNpcEditor(npc)} className="p-2 text-gray-500 hover:text-white"><SvgIcon name="Edit" size={18}/></button> <button onClick={()=>{setActiveNpc(npc);setShowNpcList(false)}} className="p-2 text-emerald-400"><SvgIcon name="Message" size={22}/></button> </div> ) })} </div> </Modal>}
+
                     {/* Active NPC Chat Modal - Fixed Layout */}
-                    {activeNpc && <div className="fixed inset-0 bg-black/90 z-50 flex flex-col animate-fade-in safe-area-modal"> 
-                        <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-white/80 backdrop-blur-md pt-safe shrink-0"> 
-                            <div className="flex items-center gap-3"> 
-                                <div className="relative"> <Avatar name={activeNpc} url={npcAvatars[activeNpc]} size="w-10 h-10" /> {getNpcData(activeNpc).favorability>=100 && <div className="absolute -top-1 -right-1 text-slate-500 heart-beat"><SvgIcon name="Heart" size={14} filled/></div>} </div> 
-                                <div> <div className="font-bold text-slate-900">{activeNpc.split(' ')[0]}</div> 
-                                <div onClick={()=>toggleIntent(activeNpc)} className="text-[10px] flex items-center gap-1 cursor-pointer hover:underline opacity-80 mt-0.5" style={{color:getNpcData(activeNpc).intent==='romance'?'#64748b':'#fbbf24'}}> {getNpcData(activeNpc).intent==='romance'?'♥ 恋人':'★ 挚友'} ({getNpcData(activeNpc).favorability}) </div> </div> 
-                            </div> 
-                            <button onClick={()=>setActiveNpc(null)} className="p-2 rounded-full hover:bg-slate-100 text-slate-500 hover:text-slate-900"><SvgIcon name="X"/></button> 
-                        </div> 
-                        <div className="flex p-2 gap-2 bg-slate-100/60 border-b border-slate-200 overflow-x-auto scrollbar-hide shrink-0"> <button onClick={()=>handleNpcInteraction("赠送礼物")} className="px-4 py-1.5 rounded-full bg-slate-100 text-xs text-slate-900 flex items-center gap-1 flex-shrink-0 active:bg-slate-200"><SvgIcon name="Gift" size={14}/> 送礼</button> <button onClick={()=>handleNpcInteraction("调情")} className="px-4 py-1.5 rounded-full bg-slate-500/20 text-xs text-slate-300 flex items-center gap-1 flex-shrink-0 active:bg-slate-500/30">♥ 调情</button> <button onClick={()=>handleNpcInteraction("询问情报")} className="px-4 py-1.5 rounded-full bg-blue-500/20 text-xs text-blue-300 flex items-center gap-1 flex-shrink-0 active:bg-blue-500/30">? 询问</button></div> 
-                        
-                        <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 scroll-touch bg-black/10 pb-4"> 
-                            {(npcChats[activeNpc]||[]).map((m,i)=>( <div key={i} className={`flex flex-col ${m.sender==='user'?'items-end':(m.sender==='system'?'items-center':'items-start')}`}> {m.sender === 'system' ? ( <div className="text-[10px] text-gray-500 italic bg-slate-100/60 px-3 py-1 rounded-full my-2">{m.text}</div> ) : ( <> <div className={`max-w-[80%] p-3 rounded-2xl text-sm leading-relaxed shadow-sm ${m.sender==='user'?'text-slate-900 rounded-tr-sm':'bg-slate-100 text-slate-700 rounded-tl-sm'}`} style={m.sender==='user'?{backgroundColor:themeConfig.primary,color:'#fff'}:{}}>{m.text}</div> {m.favChange!=0 && m.favChange!=undefined && <span className={`text-[10px] mt-1 px-1 ${m.favChange>0?'text-slate-400':'text-blue-400'}`}>{m.favChange>0?`+${m.favChange}`:m.favChange} 好感</span>} </> )} </div> ))} {chatLoading && <div className="flex justify-start"><div className="bg-slate-100 p-3 rounded-2xl rounded-tl-sm flex gap-1"><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></span><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-75"></span><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-150"></span></div></div>} 
-                        </div> 
-                        <div className="p-3 border-t border-slate-200 bg-slate-900/25 backdrop-blur-md flex gap-2 pb-safe"> 
-                            <input value={chatInput} onChange={(e)=>setChatInput(e.target.value)} onKeyDown={(e)=>e.key==='Enter'&&handleSendChat()} placeholder="说点什么..." className="glass-input flex-1 rounded-full px-4 py-2.5 text-slate-900 text-sm outline-none" disabled={chatLoading}/> 
-                            <button onClick={handleSendChat} disabled={!chatInput.trim()||chatLoading} className="p-2.5 rounded-full text-slate-900 transition active:scale-90 disabled:opacity-50" style={{backgroundColor:themeConfig.primary}}><SvgIcon name="Send" size={20}/></button> 
-                        </div> 
+                    {activeNpc && <div className="fixed inset-0 bg-black/90 z-50 flex flex-col animate-fade-in safe-area-modal">
+                        <div className="p-4 border-b border-white/10 flex justify-between items-center bg-black/40 backdrop-blur-md pt-safe shrink-0">
+                            <div className="flex items-center gap-3">
+                                <div className="relative"> <Avatar name={activeNpc} url={npcAvatars[activeNpc]} size="w-10 h-10" /> {getNpcData(activeNpc).favorability>=100 && <div className="absolute -top-1 -right-1 text-pink-500 heart-beat"><SvgIcon name="Heart" size={14} filled/></div>} </div>
+                                <div> <div className="font-bold text-white">{activeNpc.split(' ')[0]}</div>
+                                <div onClick={()=>toggleIntent(activeNpc)} className="text-[10px] flex items-center gap-1 cursor-pointer hover:underline opacity-80 mt-0.5" style={{color:getNpcData(activeNpc).intent==='romance'?'#f472b6':'#fbbf24'}}> {getNpcData(activeNpc).intent==='romance'?'♥ 恋人':'★ 挚友'} ({getNpcData(activeNpc).favorability}) </div> </div>
+                            </div>
+                            <button onClick={()=>setActiveNpc(null)} className="p-2 rounded-full hover:bg-white/10 text-gray-400 hover:text-white"><SvgIcon name="X"/></button>
+                        </div>
+                        <div className="flex p-2 gap-2 bg-white/5 border-b border-white/5 overflow-x-auto scrollbar-hide shrink-0"> <button onClick={()=>handleNpcInteraction("赠送礼物")} className="px-4 py-1.5 rounded-full bg-white/10 text-xs text-white flex items-center gap-1 flex-shrink-0 active:bg-white/20"><SvgIcon name="Gift" size={14}/> 送礼</button> <button onClick={()=>handleNpcInteraction("调情")} className="px-4 py-1.5 rounded-full bg-pink-500/20 text-xs text-pink-300 flex items-center gap-1 flex-shrink-0 active:bg-pink-500/30">♥ 调情</button> <button onClick={()=>handleNpcInteraction("询问情报")} className="px-4 py-1.5 rounded-full bg-blue-500/20 text-xs text-blue-300 flex items-center gap-1 flex-shrink-0 active:bg-blue-500/30">? 询问</button></div>
+
+                        <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 scroll-touch bg-black/10 pb-4">
+                            {(npcChats[activeNpc]||[]).map((m,i)=>( <div key={i} className={`flex flex-col ${m.sender==='user'?'items-end':(m.sender==='system'?'items-center':'items-start')}`}> {m.sender === 'system' ? ( <div className="text-[10px] text-gray-500 italic bg-black/20 px-3 py-1 rounded-full my-2">{m.text}</div> ) : ( <> <div className={`max-w-[80%] p-3 rounded-2xl text-sm leading-relaxed shadow-sm ${m.sender==='user'?'text-white rounded-tr-sm':'bg-white/10 text-gray-200 rounded-tl-sm'}`} style={m.sender==='user'?{backgroundColor:themeConfig.primary}:{}}>{m.text}</div> {m.favChange!=0 && m.favChange!=undefined && <span className={`text-[10px] mt-1 px-1 ${m.favChange>0?'text-pink-400':'text-blue-400'}`}>{m.favChange>0?`+${m.favChange}`:m.favChange} 好感</span>} </> )} </div> ))} {chatLoading && <div className="flex justify-start"><div className="bg-white/10 p-3 rounded-2xl rounded-tl-sm flex gap-1"><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></span><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-75"></span><span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-150"></span></div></div>}
+                        </div>
+                        <div className="p-3 border-t border-white/10 bg-black/80 backdrop-blur-md flex gap-2 pb-safe">
+                            <input value={chatInput} onChange={(e)=>setChatInput(e.target.value)} onKeyDown={(e)=>e.key==='Enter'&&handleSendChat()} placeholder="说点什么..." className="glass-input flex-1 rounded-full px-4 py-2.5 text-white text-sm outline-none" disabled={chatLoading}/>
+                            <button onClick={handleSendChat} disabled={!chatInput.trim()||chatLoading} className="p-2.5 rounded-full text-white transition active:scale-90 disabled:opacity-50" style={{backgroundColor:themeConfig.primary}}><SvgIcon name="Send" size={20}/></button>
+                        </div>
                     </div>}
-                    
+
                     {/* Event Log Modal */}
-                    {showEventLog && <Modal title={<><SvgIcon name="Scroll"/> 编年史</>} onClose={()=>setShowEventLog(false)}> <div className="space-y-6 pl-4 relative"> <div className="timeline-line"></div> {eventLog.length === 0 && <div className="text-gray-500 text-center text-sm">暂无重大记事</div>} {eventLog.map((ev, i) => ( <div key={i} className="relative z-10"> <div className="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow"></div> <div className="text-xs text-amber-400 font-mono mb-1">{ev.date}</div> <div className="glass-panel p-3 rounded-lg text-sm text-slate-700 border border-slate-200">{ev.content}</div> </div> ))} </div> </Modal>}
+                    {showEventLog && <Modal title={<><SvgIcon name="Scroll"/> 编年史</>} onClose={()=>setShowEventLog(false)}> <div className="space-y-6 pl-4 relative"> <div className="timeline-line"></div> {eventLog.length === 0 && <div className="text-gray-500 text-center text-sm">暂无重大记事</div>} {eventLog.map((ev, i) => ( <div key={i} className="relative z-10"> <div className="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-amber-500 border-2 border-gray-900 shadow"></div> <div className="text-xs text-amber-400 font-mono mb-1">{ev.date}</div> <div className="glass-panel p-3 rounded-lg text-sm text-gray-200 border border-white/5">{ev.content}</div> </div> ))} </div> </Modal>}
                 </>
             );
         }
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
-    
+

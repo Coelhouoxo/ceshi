@@ -4,6 +4,12 @@
     try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; }
     catch (_) { return fallback; }
   }
+  function theme(value = read('ai_sim_theme', null)) {
+    const defaults = {primary:'#10b981', bgImage:'', bgOpacity:0.75, font:'serif'};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return defaults;
+    if (value.primary === '#24262b' && value.bgOpacity === 0.96 && value.font === 'sans' && !value.bgImage) return defaults;
+    return {...defaults, ...value};
+  }
   function validWorld(world) {
     return !!(world && typeof world.title === 'string' && typeof world.description === 'string'
       && typeof world.intro === 'string' && ['attributes','npcs','goals','locations'].every(key =>
@@ -29,7 +35,7 @@
     catch (error) { if (error.name === 'AbortError') throw new Error('请求超时，请重试或检查 API 设置'); throw error; }
     finally { clearTimeout(timeout); }
   }
-  const api = {read, validWorld, validSave, saves, apiRoot, request};
+  const api = {read, theme, validWorld, validSave, saves, apiRoot, request};
   if (typeof module !== 'undefined') module.exports = api;
   root.ElseRuntime = api;
 })(typeof window !== 'undefined' ? window : globalThis);
