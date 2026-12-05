@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="check_phone.css">
     <link rel="stylesheet" href="check-phone-retro.css?v=7">
     <link rel="stylesheet" href="gallery_app.css">
+    <link rel="stylesheet" href="else-app.css?v=1">
     <link rel="stylesheet" href="home.css?v=18">
     <link rel="stylesheet" href="api-settings.css?v=4">
     <link rel="stylesheet" href="personal-settings.css?v=3">
@@ -114,8 +115,8 @@
                             </div>
                         </div>
                         <div class="miu-app" data-home-item="cloud" style="--column:2">
-                            <button type="button" class="miu-tile" data-home-pick-image aria-label="更换 Else 图标"><img id="miuIcon-cloud" alt="" draggable="false" data-home-image></button>
-                            <div class="miu-app-name"><span data-home-text="app-name-else">Else</span></div>
+                            <button type="button" class="miu-tile" data-home-edit-icon onclick="MiuElse.open()" aria-label="Else 剧情模拟器"><img id="miuIcon-cloud" alt="" draggable="false" data-home-image></button>
+                            <button type="button" class="miu-app-name" data-home-launch-label onclick="MiuElse.open()"><span data-home-text="app-name-else">Else</span></button>
                         </div>
                         <div class="miu-app" data-home-item="beautify" style="--column:4">
                             <button type="button" class="miu-tile" data-home-edit-icon onclick="openDesktopSettings('beautify')" aria-label="个性设置"><img id="miuIcon-beautify" alt="" draggable="false" data-home-image></button>
@@ -1396,6 +1397,7 @@
     <script data-cfasync="false" src="wallet.js"></script>
     <script data-cfasync="false" src="forum_app.js"></script>
     <script src="gallery_app.js"></script>
+    <script src="else-app.js?v=1"></script>
     <script data-cfasync="false" src="conversation.js?v=11"></script>
     <script defer src="kiss-liquid.js?v=2"></script>
     <script defer src="chat-options.js?v=1"></script>

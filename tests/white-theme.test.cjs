@@ -11,5 +11,5 @@ test('semantic danger colors, neutral colors, photos and URL fragments retain th
 test('desktop and dock have disjoint app entries and named launchers replace the placeholders',()=>{
  const html=fs.readFileSync(require.resolve('../index.html'),'utf8');const page=html.slice(html.indexOf('id="miuPages"'),html.indexOf('<form id="miuEditor"'));
  const items=[...page.matchAll(/data-home-item="([^"]+)"/g)].map(x=>x[1]);assert.equal(items.filter(x=>x==='chat'||x==='couple').length,0);for(const k of ['dock-chat','dock-couple','dock-wallet','cloud','star'])assert.equal(items.filter(x=>x===k).length,1);
- assert(!page.includes('MiuDesktop.openElse()'));assert(!page.includes('MiuDesktop.openMusic()'));assert(page.includes('>Else</span>'));assert(page.includes('>Music</span>'));assert(page.includes('更换 Else 图标'));assert(page.includes('更换 Music 图标'));assert(!page.includes('(˶ᵔ ᵕ ᵔ˶)'));assert(!page.includes('(づ˘⌣˘)づ'));
+ assert(!page.includes('MiuDesktop.openElse()'));assert(!page.includes('MiuDesktop.openMusic()'));assert(page.includes('>Else</span>'));assert(page.includes('>Music</span>'));assert(page.includes('aria-label="Else 剧情模拟器"'));assert(page.includes('MiuElse.open()'));assert(page.includes('更换 Music 图标'));assert(!page.includes('(˶ᵔ ᵕ ᵔ˶)'));assert(!page.includes('(づ˘⌣˘)づ'));
 });
