@@ -1,43 +1,20 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const R=require('../else/runtime.js');
-const valid={id:1,state:{worldData:{title:'世界',npcs:[]},storyLog:[],playerStats:{}}};
-test('Else normalizes both API roots and completion URLs without duplicating paths',()=>{
- for(const url of ['https://example.com/v1','https://example.com/v1/','https://example.com/v1/chat/completions/'])assert.equal(R.apiRoot(url),'https://example.com/v1');
- assert.throws(()=>R.apiRoot('javascript:bad'));assert.throws(()=>R.apiRoot(''));
-});
-test('simulator saves are validated before loading or importing',()=>{
- assert(R.validSave(valid));for(const bad of [null,{},[],{state:{}},{state:{worldData:{title:'bad'},storyLog:[],playerStats:{}}}])assert(!R.validSave(bad));
-});
-test('corrupt storage falls back without erasing original saved bytes',()=>{
- const data=new Map([['ai_sim_saves','not JSON']]),storage={getItem:k=>data.get(k)};
- const ctx=vm.createContext({localStorage:storage});vm.runInContext(fs.readFileSync(require.resolve('../else/runtime.js'),'utf8'),ctx);
- assert.equal(ctx.ElseRuntime.saves().length,0);assert.equal(data.get('ai_sim_saves'),'not JSON');
- data.set('ai_sim_saves',JSON.stringify([valid,{}]));assert.equal(ctx.ElseRuntime.saves().length,1);
-});
-test('desktop icon and label launch Else while Music remains a placeholder',()=>{
- const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
- const elseTile=html.slice(html.indexOf('data-home-item="cloud"'),html.indexOf('data-home-item="beautify"',html.indexOf('data-home-item="cloud"')));
- assert.equal((elseTile.match(/MiuElse.open\(\)/g)||[]).length,2);assert(!elseTile.includes('data-home-pick-image'));
- assert(html.includes('src="else-app.js?v=2"'));assert(html.includes('更换 Music 图标'));
-});
-test('parent bridge accepts messages only from the simulator frame on the same origin',()=>{
- const s=fs.readFileSync(require.resolve('../else-app.js'),'utf8');assert(s.includes('event.origin !== location.origin'));assert(s.includes('event.source !== frame?.contentWindow'));assert(s.includes('if (page) return'));assert(s.includes('page.hidden = true'));
- const child=fs.readFileSync(require.resolve('../else/source.jsx'),'utf8');assert(child.includes('event.source !== window.parent'));assert(child.includes('event.origin !== location.origin'));assert(child.includes("'ai_sim_draft'"));
-});
-test('runtime ships local compiled assets and no CDN/Babel execution dependencies',()=>{
- const html=fs.readFileSync(require.resolve('../else/index.html'),'utf8');assert(!/https?:|text\/babel/.test(html));
- for(const file of ['app.js','app.css','base.css','runtime.js','vendor/react.production.min.js','vendor/react-dom.production.min.js'])assert(fs.statSync(require.resolve('../else/'+file)).size>100);
-});
-test('generated worlds must contain usable typed lists before entering character creation',()=>{
- const world={title:'书店',description:'街角书店',intro:'开门营业',attributes:['经营'],npcs:['邻居'],goals:['盈利'],locations:['店内']};assert(R.validWorld(world));assert(!R.validWorld({...world,npcs:null}));assert(!R.validWorld({...world,attributes:[{}]}));
-});
-test('default theme restores only the former automatic white preset and preserves custom themes',()=>{
- assert.deepEqual(R.theme(null),{primary:'#10b981',bgImage:'',bgOpacity:0.75,font:'serif'});
- assert.equal(R.theme({primary:'#24262b',bgImage:'',bgOpacity:0.96,font:'sans'}).primary,'#10b981');
- const custom={primary:'#3b82f6',bgImage:'https://example.com/bg.jpg',bgOpacity:0.8,font:'sans'};assert.deepEqual(R.theme(custom),custom);
-});
-test('the simulator retains its supplied dark glass visual styles',()=>{
- const css=fs.readFileSync(require.resolve('../else/base.css'),'utf8'),jsx=fs.readFileSync(require.resolve('../else/source.jsx'),'utf8');
- assert(css.includes('background-color: #0f0f13'));assert(css.includes('--glass-bg: rgba(20, 20, 25, 0.75)'));assert(css.includes('linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #0f172a)'));
- assert(jsx.includes("Emerald: '#10b981'"));assert(jsx.includes('>万界养成</h1>'));assert(jsx.includes('from-white to-gray-400'));assert(jsx.includes('text-white'));
-});
+const E=require('../else/engine.js'),R=require('../else/runtime.js');
+const w={title:'测试世界',description:'背景',intro:'开场',attributes:['精力','心境'],npcs:[],goals:['目标'],locations:['书店','码头']};
+const make=()=>E.create(w,{name:'旅人',age:23,stats:{精力:82,心境:76}},[{name:'林予',sourceId:'chat1',persona:'克制',identity:'故人'}]);
+test('API route normalization remains compatible',()=>{for(const s of ['https://a.com/v1/','https://a.com/v1/chat/completions/'])assert.equal(R.apiRoot(s),'https://a.com/v1');assert.throws(()=>R.apiRoot('javascript:bad'));});
+test('chat cast is a copy; source and template are not mutated',()=>{const source={name:'林予',sourceId:'chat1',persona:'克制',tags:['年上']},g=E.create(w,{name:'旅人'},[source]);g.npcRelationships.林予.tags.push('重逢');assert.deepEqual(source.tags,['年上']);assert.deepEqual(w.npcs,[]);assert.equal(g.npcRelationships.林予.sourceId,'chat1');});
+test('atomic turn applies costs, quantities, relationships and date together',()=>{const g=make();g.playerInventory=[{id:'coffee',name:'咖啡',type:'消耗品',count:1}];const n=E.apply(g,{text:'你到达码头',minutes:30,changes:{心境:2},relationships:[{name:'林予',change:3}],gained_items:[{name:'信',count:1}],choices:[{text:'阅读',action:'阅读信'}]},'前往码头',{cost:5,itemId:'coffee',location:'码头'});assert.equal(g.playerStats.精力,82);assert.equal(n.playerStats.精力,77);assert.equal(n.playerStats.心境,78);assert.equal(n.npcRelationships.林予.favorability,3);assert(!n.playerInventory.some(i=>i.id==='coffee'));assert.equal(n.currentLocation,'码头');assert.equal(n.gameDate.minute,30);assert.equal(n.nodes.length,1);});
+test('invalid response or insufficient cost cannot change input state',()=>{const g=make(),original=JSON.stringify(g);assert.throws(()=>E.apply(g,{text:''},'行动'));assert.throws(()=>E.apply(g,{text:'x'},'行动',{cost:99}));assert.throws(()=>E.apply(g,{text:'x',choices:{}},'行动'));assert.equal(JSON.stringify(g),original);});
+test('retry from action-before snapshot never compounds rewards or consumes twice',()=>{const g=make();g.playerInventory=[{id:'a',name:'咖啡',count:1}];const first=E.apply(g,{text:'第一次',changes:{心境:3}},'喝咖啡',{itemId:'a',cost:5});const retry=E.apply(first.nodes[0].before,{text:'重试',changes:{心境:2}},'喝咖啡',{itemId:'a',cost:5});assert.equal(retry.playerStats.精力,77);assert.equal(retry.playerStats.心境,78);assert.equal(retry.playerInventory.length,0);});
+test('branch restores full state rather than retaining future items and relations',()=>{const g=make();const n=E.apply(g,{text:'获得信',gained_items:[{name:'信',count:1}],relationships:[{name:'林予',change:20}]},'打开抽屉',{cost:5});const b=E.branch(n,n.nodes[0].id);assert.equal(b.playerStats.精力,82);assert.equal(b.playerInventory.length,0);assert.equal(b.npcRelationships.林予.favorability,0);assert.equal(b.nodes.length,0);assert.notEqual(b.branchId,n.branchId);assert.equal(n.playerInventory.length,1);});
+test('legacy saves load with modern defaults without losing original fields',()=>{const g=make();delete g.nodes;delete g.tasks;delete g.branchId;g.customField='original';const n=E.normalize(g);assert.deepEqual(n.nodes,[]);assert.deepEqual(n.tasks,[]);assert.equal(n.customField,'original');assert.equal(n.playerName,'旅人');});
+test('imports validate the entire file before applying and use new identities',()=>{const g=make();assert.throws(()=>E.importSaves([{state:g},{state:{}}]));const a=E.importSaves([{id:1,state:g}]),b=E.importSaves({format:'else-archive',version:2,saves:[{id:1,state:g}]});assert.notEqual(a[0].id,b[0].id);assert.equal(a[0].state.worldData.title,'测试世界');});
+test('numeric changes cannot create NaN and deleted NPC history survives',()=>{const g=make();const n=E.apply(g,{text:'结束',changes:{精力:'bad',心境:200},deadNpcs:['林予']},'行动');assert.equal(n.playerStats.精力,82);assert.equal(n.playerStats.心境,100);assert.equal(n.npcRelationships.林予.status,'已死亡');assert.equal(n.worldData.npcs.length,0);});
+test('time advancement crosses calendar boundaries accurately',()=>{assert.deepEqual(E.advance({year:1,month:12,day:30,hour:23,minute:45},30),{year:2,month:1,day:1,hour:0,minute:15});});
+test('image URLs reject executable schemes',()=>{assert.equal(E.safeUrl('javascript:alert(1)'),'');assert.equal(E.safeUrl('https://example.com/a.jpg'),'https://example.com/a.jpg');});
+test('launcher synchronizes only personas, not conversations, and checks sender origin',()=>{const s=fs.readFileSync(require.resolve('../else-app.js'),'utf8');assert(s.includes("type:'else:roles'"));assert(s.includes('c.charPersona'));assert(!s.includes('c.messages'));assert(s.includes('event.origin !== location.origin'));assert(s.includes('event.source !== frame?.contentWindow'));});
+test('local compiled runtime includes engine and approved artwork',()=>{const html=fs.readFileSync(require.resolve('../else/index.html'),'utf8');assert(html.includes('engine.js?v=3'));assert(!/https?:|text\/babel/.test(html));assert(fs.statSync(require.resolve('../else/assets/editorial-art.png')).size>1000);});
+
+test('shared settings receiver accepts only the parent with matching origin',()=>{const source=fs.readFileSync(require.resolve('../else/source.jsx'),'utf8');const receiver=source.match(/const receive=e=>([\s\S]*?);window.addEventListener\('message',receive\)/)[1];const parent={},seen=[],scope={window:{location:{origin:'https://phone.example'},parent},location:'旧书店',shared:true,setApi:x=>seen.push(['api',x]),setCatalog:x=>seen.push(['roles',x]),Array};const receive=vm.runInNewContext('(e)=>'+receiver,scope);receive({origin:'https://bad.example',source:parent,data:{type:'else:api',settings:{}}});receive({origin:'https://phone.example',source:{},data:{type:'else:api',settings:{}}});assert.equal(seen.length,0);receive({origin:'https://phone.example',source:parent,data:{type:'else:roles',roles:[{name:'林予'}]}});receive({origin:'https://phone.example',source:parent,data:{type:'else:api',settings:{model:'test'}}});assert.equal(seen.length,2);assert.equal(seen[0][1][0].name,'林予');assert.equal(seen[1][1].model,'test');});
+test('legacy NPCs without relation records remain usable after migration',()=>{const g=make();g.npcRelationships={};g.npcChats={林予:null};const n=E.normalize(g);assert.equal(n.npcRelationships.林予.status,'陌生人');assert.deepEqual(n.npcChats.林予,[]);});

@@ -1,7 +1,1 @@
-#elseAppPage{position:absolute;inset:0;z-index:4000;display:flex;flex-direction:column;background:#0f0f13;color:#e5e5e5;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
-#elseAppPage[hidden]{display:none!important}
-.else-shell-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0;min-height:48px;padding:calc(7px + env(safe-area-inset-top,0px)) 14px 7px;border-bottom:1px solid #ffffff14;background:#0f0f13f2;backdrop-filter:blur(20px)}
-.else-shell-header>span{font-size:15px;font-weight:600;letter-spacing:.2px}
-.else-shell-header button{border:0;background:none;display:flex;align-items:center;gap:2px;min-height:34px;padding:0;color:#e5e5e5;font:inherit;font-size:14px;cursor:pointer}
-.else-shell-header svg{width:20px;height:20px}.else-shell-space{width:50px}
-#elseAppPage iframe{border:0;display:block;width:100%;flex:1;min-height:0;background:#0f0f13}
+#elseAppPage{position:absolute;inset:0;z-index:4000;display:flex;flex-direction:column;background:#f6f8fc;color:#313b48;overflow:hidden}#elseAppPage[hidden]{display:none!important}.else-shell-header{display:none}#elseAppPage iframe{border:0;width:100%;height:100%;flex:1;min-height:0;background:#f6f8fc}
