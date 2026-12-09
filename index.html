@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="chat-details.css?v=3">
     <link rel="stylesheet" href="heart-voice.css?v=5">
 <link rel="stylesheet" href="mcp/ios.css?v=3">
-<link rel="stylesheet" href="couple-pages.css?v=9"><link rel="stylesheet" href="wallet-native.css?v=4"><link rel="stylesheet" href="commerce.css?v=3"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=1"></head>
+<link rel="stylesheet" href="couple-pages.css?v=9"><link rel="stylesheet" href="wallet-native.css?v=4"><link rel="stylesheet" href="commerce.css?v=3"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=2"><link rel="stylesheet" href="chat-surfaces.css?v=1"></head>
 <body>
     <div class="phone-frame" id="phoneFrame">
         <main class="miu-home" aria-label="小手机桌面">
@@ -1131,12 +1131,12 @@
             <section class="wb26 wb26-detail" id="wbDetailPage" hidden aria-label="世界书详情">
                 <header class="wb26-nav"><button class="wb26-glass wb26-circle" aria-label="返回世界书" onclick="closeWbDetail()"><i class="fas fa-chevron-left" aria-hidden="true"></i></button><span>世界书</span><button class="wb26-glass wb26-circle" aria-label="编辑世界书" onclick="editCurrentWorldBook()"><i class="fas fa-pen" aria-hidden="true"></i></button></header>
                 <div class="wb26-scroll"><h1 id="wbDetailName"></h1><p class="wb26-muted" id="wbDetailGroup"></p><div class="wb26-paper" id="wbDetailSettings"></div><h2>内容</h2><div class="wb26-paper wb26-prose" id="wbDetailContent"></div></div>
-                <footer class="wb26-detail-footer"><button class="wb26-glass" onclick="editCurrentWorldBook()"><i class="fas fa-pen" aria-hidden="true"></i> 编辑世界书</button></footer>
+
             </section>
             <section class="wb-create-modal wb26" id="wbCreateModal" role="dialog" aria-modal="true" aria-labelledby="wbEditorTitle">
               <div class="wb-create-card"><div class="wb26-handle" aria-hidden="true"></div><header class="wb26-nav"><button class="wb26-glass wb26-circle" aria-label="取消编辑" onclick="closeCreateWBModal()"><i class="fas fa-times" aria-hidden="true"></i></button><h2 class="wb-create-title" id="wbEditorTitle">新建世界书</h2><button class="wb26-glass wb26-circle wb26-blue" id="wbSaveButton" aria-label="保存世界书" onclick="saveWorldBook()"><i class="fas fa-check" aria-hidden="true"></i></button></header>
               <div class="wb26-editor-scroll"><label class="wb26-field" for="wbCreateName">名称<input id="wbCreateName" placeholder="世界书名称" maxlength="200"></label>
-              <div class="wb26-paper"><label class="wb26-row" for="wbCreateGroup"><span>分组</span><select id="wbCreateGroup"></select></label><div class="wb26-row"><span>管理分组</span><button class="wb26-link" onclick="openGroupManager()">管理</button></div></div>
+              <div class="wb26-paper"><label class="wb26-row" for="wbCreateGroup"><span>分组</span><select id="wbCreateGroup"></select></label></div>
               <label class="wb26-field" for="wbBodyContent">内容<textarea id="wbBodyContent" placeholder="填写完整的世界书内容…" oninput="updateWbWordCount()"></textarea></label><p class="wb26-wordcount" id="wbWordCount">0 字</p>
               <h2>注入设置</h2><div class="wb26-paper"><label class="wb26-row" for="wbInjectionPosition"><span>注入位置</span><select id="wbInjectionPosition" onchange="updateWbPositionHelp()"><option value="front">前</option><option value="middle">中</option><option value="back">后</option></select></label><label class="wb26-row" for="wbInjectionDepth"><span>注入深度</span><input id="wbInjectionDepth" type="number" min="0" step="1" value="100" required></label><div class="wb26-row"><span id="wbEnabledLabel">启用世界书</span><button class="wb26-switch checked" id="wbEnabledToggle" role="switch" aria-checked="true" aria-labelledby="wbEnabledLabel" onclick="toggleSwitch(this)"><span></span></button></div></div><p class="wb26-muted wb26-hint">同一位置内，深度数值越小，注入顺序越靠前。</p><p class="wb26-muted wb26-hint" id="wbPositionHelp"></p>
               <button class="wb26-delete" id="wbDeleteButton" onclick="deleteCurrentWorldBook()">删除世界书</button></div></div>
@@ -1239,29 +1239,13 @@
         </div>
     </dialog>
 </div>
-<div class="modal-overlay" id="addCharModal">
-    <div class="modal-box">
-        <div class="modal-title">创建新角色</div>
-        <img src="https://placehold.co/100/e0e0e0/888?text=+" class="modal-avatar" id="newCharAvatar" onclick="showMenu(event, 'newCharAvatar')">
-        <div class="modal-avatar-hint">点击更换头像</div>
-        <div class="modal-input-group"><label class="modal-label">真实姓名</label><input type="text" class="modal-input" id="newCharRealName" placeholder="例如：林晚晚"></div>
-        <div class="modal-input-group"><label class="modal-label">备注 / 显示名</label><input type="text" class="modal-input" id="newCharName" placeholder="例如：晚晚"></div>
+<div class="modal-overlay" id="addCharModal" role="dialog" aria-modal="true" aria-labelledby="characterSheetTitle">
+    <div class="modal-box chat26-character-card"><div class="chat26-grabber" aria-hidden="true"></div>
+        <header class="chat26-character-nav"><button type="button" class="chat26-round btn-cancel-modal" aria-label="取消" onclick="closeAddCharModal()"><i class="fas fa-times" aria-hidden="true"></i></button><h2 class="modal-title" id="characterSheetTitle">新建角色</h2><button type="button" class="chat26-save btn-confirm-modal" onclick="confirmAddChar()">添加</button></header>
+        <div class="chat26-character-scroll"><div class="chat26-avatar-area"><button type="button" class="chat26-avatar-button" aria-label="更换角色头像" onclick="showMenu(event, 'newCharAvatar')"><img src="assets/default-avatar.svg" class="modal-avatar" id="newCharAvatar" alt="角色头像"><span><i class="fas fa-camera" aria-hidden="true"></i></span></button><p>添加头像</p></div>
+        <div class="chat26-group"><label class="chat26-form-row" for="newCharRealName"><span>真实姓名</span><input type="text" id="newCharRealName" placeholder="角色的真实姓名" autocomplete="off"></label><label class="chat26-form-row" for="newCharName"><span>备注名</span><input type="text" id="newCharName" placeholder="显示在聊天列表中的名字" autocomplete="off" required></label></div>
         <input type="hidden" id="newCharSetting" value="">
-        
-        <div class="modal-input-group">
-            <label class="modal-label">绑定世界书</label>
-            <div class="world-book-selector" id="wbSelector" onclick="openWorldBookModal()"><span id="wbSelectedText">点击选择世界书...</span><i class="fas fa-chevron-right"></i></div>
-        </div>
-        <div class="modal-input-group">
-            <label class="modal-label">预设面具 (可选)</label>
-            <div class="world-book-selector" onclick="openMaskSelectorForChar()">
-                <span id="charMaskSelectedText">默认 (不使用面具)</span>
-                <i class="fas fa-chevron-right"></i>
-            </div>
-        </div>
-        <div class="modal-btns">
-            <button class="modal-btn btn-cancel-modal" onclick="closeAddCharModal()">取消</button>
-            <button class="modal-btn btn-confirm-modal" onclick="confirmAddChar()">确认添加</button>
+        <h3 class="chat26-caption">对话资料</h3><div class="chat26-group"><button type="button" class="world-book-selector chat26-selector" id="wbSelector" onclick="openWorldBookModal()"><span class="chat26-row-label">世界书</span><span id="wbSelectedText">未选择</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="world-book-selector chat26-selector" onclick="openMaskSelectorForChar()"><span class="chat26-row-label">我的面具</span><span id="charMaskSelectedText">不使用面具</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button></div><p class="chat26-form-note">创建后，可在聊天设置的“资料”里补充人设、调整世界书和切换预设。</p>
         </div>
     </div>
 </div>
@@ -1280,7 +1264,7 @@
 
 <div id="voice-overlay">
     <div class="glass-box">
-        <h3 style="text-align:center; font-size:17px; font-weight:600; color:#333; margin-top:0;">Voice Input</h3>
+        <h3 style="text-align:center; font-size:17px; font-weight:600; color:#333; margin-top:0;">发送语音</h3>
         <textarea id="voice-text-area" placeholder="在此输入你想说的语音内容..."></textarea>
         <div class="btn-row">
             <button class="v-btn btn-cancel" onclick="closeVoicePopup()">取消</button>
@@ -1322,7 +1306,7 @@
     <script data-cfasync="false" src="wallet.js"></script>
     <script data-cfasync="false" src="forum_app.js"></script>
     <script src="gallery_app.js"></script>
-    <script src="else-app.js?v=5"></script>
+    <script src="else-app.js?v=6"></script>
     <script data-cfasync="false" src="conversation.js?v=11"></script>
     <script defer src="kiss-liquid.js?v=2"></script>
     <script defer src="chat-options.js?v=1"></script>
@@ -1333,7 +1317,7 @@
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
     <script src="worldbook-model.js?v=2"></script>
-    <script data-cfasync="false" src="script.js?v=bindings-2"></script>
+    <script data-cfasync="false" src="script.js?v=surfaces-3"></script>
     <script data-cfasync="false" src="api-settings.js?v=worldbook-1" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="desktop-icons.js?v=4" defer></script>
@@ -1348,7 +1332,7 @@
     <script src="masks.js?v=1" defer></script>
     <script src="diary.js?v=2" defer></script>
     <script src="moments.js?v=3" defer></script>
-    <script src="chat-details.js?v=6" defer></script>
+    <script src="chat-details.js?v=7" defer></script>
 <div class="glass-popup-overlay" id="glassPopup">
     <div class="glass-popup-box">
         <div class="glass-popup-title" id="glassTitle">标题</div>
@@ -2471,7 +2455,7 @@
 <script src="mcp/view-base.js?v=3"></script>
 <script src="mcp/view.js?v=4"></script>
 <script src="mcp/app.js?v=4"></script>
-<script src="account-flow.js?v=3"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=1"></script></body>
+<script src="account-flow.js?v=3"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=1"></script><script src="chat-surfaces.js?v=1"></script></body>
 </html>
 
 

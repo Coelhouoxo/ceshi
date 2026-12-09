@@ -14,11 +14,13 @@
     page.id = 'elseAppPage';
     page.setAttribute('aria-label', 'Else 剧情模拟器');
     page.hidden = true;
-    page.innerHTML = '<header class="else-shell-header"><button type="button" id="elseBack" aria-label="返回桌面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>桌面</span></button><span>Else</span><span class="else-shell-space" aria-hidden="true"></span></header><iframe title="Else 剧情模拟器" src="else/index.html?v=5" allow="clipboard-write" referrerpolicy="same-origin"></iframe>';
+    page.innerHTML = '<header class="else-shell-header"><button type="button" id="elseBack" aria-label="返回桌面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>桌面</span></button><span id="elseBrand" role="button" tabindex="0" aria-label="返回桌面">Else</span><span class="else-shell-space" aria-hidden="true"></span></header><iframe title="Else 剧情模拟器" src="else/index.html?v=6" allow="clipboard-write" referrerpolicy="same-origin"></iframe>';
     document.querySelector('.phone-frame').appendChild(page);
     frame = page.querySelector('iframe');
     frame.addEventListener('load', sendApi);
     page.querySelector('#elseBack').addEventListener('click', close);
+    page.querySelector('#elseBrand').addEventListener('click',close);
+    page.querySelector('#elseBrand').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();close();}});
   }
   function open() {
     previousFocus = document.activeElement;

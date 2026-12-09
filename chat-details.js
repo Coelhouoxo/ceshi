@@ -59,12 +59,11 @@
   catch(e){toast('世界书保存失败，请重试');return false;}finally{bindingSaving=false;}
  }
  function worldbooksPage(main){
-  main.append(el('p','cs-note cs-books-intro','勾选这个角色要使用的世界书，再保存绑定。可以把不同组合存成预设，之后一键切换。'));
+  main.append(el('p','cs-note cs-books-intro','勾选世界书后，点右上角“完成”保存。不同组合可以存成预设，点“使用”立即切换。'));
   let g=group(main,'绑定世界书');
   const selected=draft.worldBooks||[];
   for(const book of worldBooks){const label=el('label','cs-row cs-book-check');const text=el('span','cs-label',book.name);const check=el('input');check.type='checkbox';check.checked=selected.some(id=>String(id)===String(book.id));check.setAttribute('aria-label','绑定'+book.name);check.onchange=()=>{draft.worldBooks=check.checked?[...new Set([...(draft.worldBooks||[]),book.id])]:(draft.worldBooks||[]).filter(id=>String(id)!==String(book.id));};label.append(text,check);g.append(label);}
   if(!worldBooks.length)g.append(el('p','cs-note','先回桌面的“世界书”新建内容，再来这里绑定。'));
-  const saveButton=button('保存绑定',async()=>{if(await persistBooks())toast('此角色的世界书已保存');},'cs-books-primary');g.append(saveButton);
   g=group(main,'此角色的预设');
   const presets=draft.worldBookPresets||[];
   for(const preset of presets){const wrap=el('div','cs-book-preset');const info=el('div');info.append(el('strong','',preset.name),el('small','',(preset.bookIds||[]).length+' 本'+(draft.activeWorldBookPresetId===preset.id?' · 当前预设':'')));const use=button('使用',async()=>{try{const next=MiuWorldBook.usePreset(bookState(),preset.id,worldBooks);if(await persistBooks(next)){toast('已切换到“'+preset.name+'”');render();}}catch(e){toast(e.message);}},'cs-books-use');wrap.append(info,use);g.append(wrap);}

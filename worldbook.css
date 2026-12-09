@@ -76,3 +76,5 @@
 #wbGroupOverlay button, #wbCharOverlay button { color:#007aff!important; background:white!important; min-height:44px; }
 @media (prefers-reduced-motion:reduce) { .wb26, .wb26 * { transition:none!important; } }
 @media (max-width:360px) { .wb26 .wb26-scroll, .wb26 .wb26-editor-scroll { padding-left:16px; padding-right:16px; } .wb26 .wb26-segments button { font-size:11px; } }
+
+#wbDetailPage .wb26-scroll{padding-bottom:32px}

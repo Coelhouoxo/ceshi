@@ -2874,13 +2874,13 @@ const wbSelectorText = document.getElementById('wbSelectedText');
 function openAddCharModal() {
     // ★★★ 新增：重置编辑状态 ★★★
     editingCharId = null; 
-    document.querySelector('#addCharModal .modal-title').innerText = "创建新角色";
-    document.querySelector('#addCharModal .btn-confirm-modal').innerText = "确认添加";
+    document.querySelector('#addCharModal .modal-title').innerText = "新建角色";
+    document.querySelector('#addCharModal .btn-confirm-modal').innerText = "添加";
     // ---------------------------
 
     document.getElementById('plusMenu').style.display = 'none';
     
-    document.getElementById('newCharAvatar').src = 'https://placehold.co/100/e0e0e0/888?text=+';
+    document.getElementById('newCharAvatar').src = 'assets/default-avatar.svg';
     document.getElementById('newCharRealName').value = '';
     document.getElementById('newCharName').value = '';
     document.getElementById('newCharSetting').value = '';
@@ -2905,7 +2905,7 @@ function closeAddCharModal() {
 function openWorldBookModal() { 
     wbList.innerHTML = ''; 
     if(worldBooks.length === 0) {
-        wbList.innerHTML = '<div style="text-align:center;color:#999;margin-top:20px;">暂无世界书<br>请在“我的”页面添加</div>';
+        wbList.innerHTML = '<div style="text-align:center;color:#999;margin-top:20px;">暂无世界书<br>请先回桌面打开“世界书”添加内容</div>';
     } else {
         worldBooks.forEach(wb => { 
             const item = document.createElement('div'); 
@@ -2916,7 +2916,8 @@ function openWorldBookModal() {
             const isChecked = tempSelectedWb.some(val => val == wb.id || val === wb.name) ? 'checked' : ''; 
             
             // ★★★ 修改 2：value 存 wb.id，而不是 wb.name
-            item.innerHTML = `<input type="checkbox" class="wb-checkbox" value="${wb.id}" ${isChecked}><span>${wb.name}</span>`; 
+            item.innerHTML = `<input type="checkbox" class="wb-checkbox" value="${wb.id}" ${isChecked}><span></span>`;
+            item.querySelector('span').textContent = wb.name;
             
             item.onclick = (e) => { 
                 if(e.target.tagName !== 'INPUT') { 
@@ -2954,7 +2955,7 @@ function editChat(id) {
 
     // 5. 修改弹窗标题和按钮文字，让用户知道是在编辑
     document.querySelector('#addCharModal .modal-title').innerText = "编辑角色资料";
-    document.querySelector('#addCharModal .btn-confirm-modal').innerText = "保存修改";
+    document.querySelector('#addCharModal .btn-confirm-modal').innerText = "保存";
 
     // 6. 显示弹窗
     const modal = document.getElementById('addCharModal');
