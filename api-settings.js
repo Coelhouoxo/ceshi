@@ -301,11 +301,7 @@ const MiuApi = (() => {
         const content = [suite().speechRules];
         for (const book of worldBooks) {
             if (!speechBookMatches(book, chat)) continue;
-            if (book.triggerType === 'keyword') {
-                const keywords = String(book.keywords || '').split(/[,，]/).map(word => word.trim()).filter(Boolean);
-                if (!keywords.some(word => text.includes(word))) continue;
-            }
-            for (const entry of book.entries || []) {
+            for (const entry of MiuWorldBook.entries(book)) {
                 if (entry.enabled !== false && entry.content?.trim()) {
                     content.push((entry.title ? entry.title + '：' : '') + entry.content.trim());
                 }

@@ -145,6 +145,7 @@ const PageNav = {
             'worldBookSettingsPage': 'closeWorldBookSettings',
             'addCharModal': 'closeAddCharModal',
             'wbCreateModal': 'closeCreateWBModal',
+            'wbDetailPage': 'closeWbDetail',
             'voice-overlay': 'closeVoicePopup',
             'chatToolsPanel': 'toggleChatTools'
         };
@@ -358,7 +359,7 @@ if (streamToggle) {
                 if(mmDisplay) mmDisplay.innerText = globalData.minimaxTemp;
             }
 
-            worldBooks = globalData.worldBooksObj || []; 
+            worldBooks = (globalData.worldBooksObj || []).map(book => ({...book, triggerType:'always'}));
             savedFonts = globalData.savedFonts || [];
 
             // ★★★ 恢复 NovelAI 设置 ★★★
@@ -907,275 +908,136 @@ function deleteFontScheme(index) {
     }
 }
 
-function openWbFilterSheet() { document.getElementById('wbFilterOverlay').classList.add('active'); }
-function closeWbFilterSheet() { document.getElementById('wbFilterOverlay').classList.remove('active'); }
-function selectWbFilter(type, el) {
-    document.querySelectorAll('.sheet-option').forEach(opt => opt.classList.remove('selected'));
-    el.classList.add('selected');
-    currentWbFilter = type;
-    const textMap = { 'all': '全部类型', 'always': '始终触发', 'keyword': '关键词触发' };
-    document.getElementById('wbFilterText').innerText = textMap[type];
-    closeWbFilterSheet();
-    renderWorldBookPage(); 
-}
-
+let wbPositionFilter = 'all';
+let wbDetailId = null;
 function openWorldBookSettings() {
     document.getElementById('worldBookSettingsPage').classList.add('active');
     renderWorldBookPage();
 }
 function closeWorldBookSettings() {
+    closeCreateWBModal(); closeWbDetail(); closeGroupManager(); closeCharBinder();
     document.getElementById('worldBookSettingsPage').classList.remove('active');
-    document.getElementById('wbPopMenu').style.display = 'none';
+    isWbManageMode = false;
     leaveDesktopSettings('books');
 }
-function toggleWbMenu(e) {
-    e.stopPropagation();
-    if (isWbManageMode) {
-        toggleWbManageMode();
-        return;
-    }
-    const m = document.getElementById('wbPopMenu');
-    m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+function setWbPositionFilter(value, button) {
+    wbPositionFilter = value;
+    document.querySelectorAll('.wb26-segments button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    renderWorldBookPage();
 }
-
 function toggleWbManageMode() {
     isWbManageMode = !isWbManageMode;
-    document.getElementById('wbPopMenu').style.display = 'none';
     const btn = document.getElementById('wbHeaderBtn');
-    if(isWbManageMode) {
-        btn.innerHTML = '<span style="font-size:14px; font-weight:bold; color:#000;">完成</span>';
-    } else {
-        btn.innerHTML = '<i class="fas fa-plus"></i>';
-    }
+    btn.textContent = isWbManageMode ? '完成' : '•••';
+    btn.setAttribute('aria-label', isWbManageMode ? '完成管理' : '管理世界书');
     renderWorldBookPage();
 }
-
+function wbSync() { window.worldBooks = worldBooks; window.worldbooks = worldBooks; }
 function renderWorldBookPage() {
     const area = document.getElementById('wbContentArea');
-    area.innerHTML = '';
-    let filteredBooks = worldBooks;
-    if (currentWbFilter !== 'all') {
-        filteredBooks = worldBooks.filter(wb => wb.triggerType === currentWbFilter);
-    }
-    const grouped = {};
-    wbGroups.forEach(g => grouped[g] = []);
-    filteredBooks.forEach(wb => {
-        if(!grouped[wb.group]) grouped[wb.group] = []; 
-        grouped[wb.group].push(wb);
+    area.replaceChildren();
+    document.getElementById('wbBookCount').textContent = worldBooks.length + ' 本世界书';
+    const query = document.getElementById('wbSearchInput').value.trim().toLocaleLowerCase();
+    const books = worldBooks.filter(book => {
+        const d = MiuWorldBook.draft(book);
+        return (wbPositionFilter === 'all' || d.position === wbPositionFilter) && (!query || [book.name, book.group, d.content].join(' ').toLocaleLowerCase().includes(query));
     });
-
-    for (const [groupName, books] of Object.entries(grouped)) {
-        if (books.length === 0) continue; 
-        const card = document.createElement('div');
-        card.className = 'wb-group-card';
-        if (isWbManageMode) {
-            card.classList.add('shaking');
-            const badge = document.createElement('div');
-            badge.className = 'wb-del-badge';
-            badge.onclick = (e) => {
-                e.stopPropagation();
-                if(confirm(`确认删除世界书分组 “${groupName}” 吗？\n\n删除后世界书内包裹的所有条目也将一起删除`)) {
-                    worldBooks = worldBooks.filter(b => b.group !== groupName);
-                    saveData();
-                    renderWorldBookPage();
-                }
-            };
-            card.appendChild(badge);
-        } else {
-            card.classList.remove('shaking');
+    const groups = [...new Set([...wbGroups, ...books.map(b => b.group || '默认分组')])];
+    for (const group of groups) {
+        const list = books.filter(b => (b.group || '默认分组') === group);
+        if (!list.length) continue;
+        const heading = document.createElement('h2'); heading.className = 'wb26-group-heading';
+        const icon = document.createElement('i'); icon.className = 'far fa-folder'; icon.setAttribute('aria-hidden','true');
+        const title = document.createElement('span'); title.textContent = group;
+        const count = document.createElement('small'); count.textContent = list.length;
+        heading.append(icon, title, count); area.append(heading);
+        const panel = document.createElement('div'); panel.className = 'wb26-paper wb26-book-list';
+        for (const book of list) {
+            const d = MiuWorldBook.draft(book);
+            const row = document.createElement('div'); row.className = 'wb26-book-row';
+            const button = document.createElement('button'); button.className = 'wb26-book';
+            const mark = document.createElement('i'); mark.className = 'fas fa-book-open'; mark.setAttribute('aria-hidden','true');
+            const lines = document.createElement('span'); const name = document.createElement('strong'); name.textContent = book.name;
+            const info = document.createElement('small'); info.textContent = MiuWorldBook.positions[d.position] + ' · 深度 ' + d.depth + (d.enabled ? '' : ' · 已停用');
+            lines.append(name,info); const arrow=document.createElement('i'); arrow.className='fas fa-chevron-right'; arrow.setAttribute('aria-hidden','true');
+            button.append(mark,lines,arrow); button.onclick=()=>openEditWBModal(book); row.append(button);
+            if(isWbManageMode) { const del=document.createElement('button'); del.className='wb26-remove'; del.textContent='删除'; del.setAttribute('aria-label','删除'+book.name); del.onclick=()=>deleteWorldBookById(book.id); row.append(del); }
+            panel.append(row);
         }
-        const gTitle = document.createElement('div');
-        gTitle.className = 'wb-group-title';
-        gTitle.innerText = groupName;
-        card.appendChild(gTitle);
-        books.forEach(b => {
-            const item = document.createElement('div');
-            item.className = 'wb-book-item';
-            item.innerHTML = `<span>${b.name}</span><span style="font-size:12px;color:#ccc;">${b.entries.length}条目</span>`;
-            item.onclick = (e) => {
-                if(isWbManageMode) return; 
-                openEditWBModal(b);
-            };
-            card.appendChild(item);
-        });
-        area.appendChild(card);
+        area.append(panel);
     }
-    if(filteredBooks.length === 0) {
-            area.innerHTML = '<div style="text-align:center;color:#999;margin-top:20px;">暂无符合条件的世界书</div>';
+    if(!books.length) { const empty=document.createElement('div'); empty.className='wb26-empty'; empty.textContent=query || wbPositionFilter !== 'all' ? '没有符合条件的世界书' : '还没有世界书'; const hint=document.createElement('p'); hint.textContent='点击右下角 + 新建，或从文档导入'; empty.append(hint); area.append(empty); }
+}
+function openEditWBModal(book) {
+    wbDetailId = book.id;
+    const d=MiuWorldBook.draft(book);
+    document.getElementById('wbDetailName').textContent=book.name;
+    document.getElementById('wbDetailGroup').textContent=book.group || '默认分组';
+    document.getElementById('wbDetailContent').textContent=d.content || '暂无内容';
+    const panel=document.getElementById('wbDetailSettings'); panel.replaceChildren();
+    for(const [label,value] of [['注入位置',MiuWorldBook.positions[d.position]],['注入深度',String(d.depth)],['角色世界书',book.isCharBook?'已开启':'未开启'],['启用世界书',d.enabled?'已启用':'已停用']]) {
+        const row=document.createElement('div'); row.className='wb26-row'; const l=document.createElement('span'); l.textContent=label; const v=document.createElement('span'); v.className='wb26-muted'; v.textContent=value; row.append(l,v); panel.append(row);
     }
+    document.getElementById('wbDetailPage').hidden=false;
+    document.getElementById('wbDetailPage').classList.add('active');
+    document.getElementById('wbDetailPage').querySelector('button').focus();
 }
-
-function openCreateWBModal() {
-    editingWbId = null; 
-    document.querySelector('.wb-create-title').innerText = "新建世界书";
-    _setupModalFields();
-}
-
-function openEditWBModal(wbData) {
-    editingWbId = wbData.id; 
-    document.querySelector('.wb-create-title').innerText = "修改世界书";
-    _setupModalFields(wbData);
-}
-
-// 1. 替换 addEntryRow，恢复原版 UI，将设置移到下方
-function addEntryRow(titleVal = '', contentVal = '', enabledVal = true, depthVal = 100) {
-    const list = document.getElementById('wbEntriesList');
-    const row = document.createElement('div');
-    row.className = 'wb-entry-row';
-    
-    // 视觉反馈：禁用的条目半透明
-    const isChecked = enabledVal ? 'checked' : '';
-    row.style.opacity = enabledVal ? '1' : '0.5';
-    row.dataset.enabled = enabledVal;
-
-    // 恢复原版的头部结构，并在底部追加深度和方形开关
-    row.innerHTML = `
-        <input type="text" class="wb-entry-input wb-entry-title" placeholder="条目标题 (可选)" value="${titleVal}">
-        <textarea class="wb-entry-input wb-entry-content" placeholder="输入内容...">${contentVal}</textarea>
-        <i class="fas fa-times wb-del-entry" onclick="this.parentElement.remove()"></i>
-        
-        <!-- 按照你的要求，在红框位置追加深度和方形开关 -->
-        <div style="display: flex; justify-content: flex-start; align-items: center; gap: 20px; margin-top: 8px; padding-left: 4px;">
-            <!-- 深度 -->
-            <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-size: 12px; color: #888; font-weight: bold;">深度</span>
-                <input type="number" class="wb-entry-depth" value="${depthVal}" min="0" max="100" style="width: 50px; height: 24px; text-align: center; border: 1px solid #ddd; border-radius: 4px; font-size: 12px; outline: none; background: #fff; color: #333;">
-            </div>
-
-            <!-- 方形开关 -->
-            <div style="display: flex; align-items: center; gap: 6px; cursor: pointer;" onclick="const cb = this.querySelector('.wb-entry-enabled'); cb.checked = !cb.checked; const r = this.closest('.wb-entry-row'); r.dataset.enabled = cb.checked; r.style.opacity = cb.checked ? '1' : '0.5';">
-                <span style="font-size: 12px; color: #888; font-weight: bold;">启用</span>
-                <input type="checkbox" class="wb-entry-enabled" ${isChecked} style="width: 16px; height: 16px; accent-color: #000; pointer-events: none; margin: 0;">
-            </div>
-        </div>
-    `;
-    list.appendChild(row);
-}
-
-// 2. 替换 _setupModalFields，让它读取数据时支持深度和开关
-function _setupModalFields(data = null) {
-    document.getElementById('wbPopMenu').style.display = 'none';
-    document.getElementById('wbCreateName').value = data ? data.name : '';
-    const grpSel = document.getElementById('wbCreateGroup');
-    grpSel.innerHTML = '';
-    wbGroups.forEach(g => {
-        const opt = document.createElement('option');
-        opt.value = g; opt.innerText = g;
-        grpSel.appendChild(opt);
-    });
-    if (data) grpSel.value = data.group;
-    const toggle = document.getElementById('wbCharToggle');
-    const isChar = data ? data.isCharBook : false;
-    if (isChar) toggle.classList.add('checked'); else toggle.classList.remove('checked');
-    checkCharBind();
-    tempBoundCharId = data ? data.boundCharId : null;
-    if (tempBoundCharId) {
-        const char = chatList.find(c => c.id === tempBoundCharId);
-        document.getElementById('wbBoundCharName').innerText = char ? char.name : '未知角色';
-    } else {
-        document.getElementById('wbBoundCharName').innerText = '无';
-    }
-    document.getElementById('wbTriggerType').value = data ? data.triggerType : 'always';
-    checkKeywords();
-    document.getElementById('wbCreateKeywords').value = data ? data.keywords : '';
-    
-    const list = document.getElementById('wbEntriesList');
-    list.innerHTML = '';
-    if (data && data.entries && data.entries.length > 0) {
-        // ★ 核心：读取数据时，传入 enabled 和 depth
-        data.entries.forEach(entry => addEntryRow(
-            entry.title, 
-            entry.content, 
-            entry.enabled !== false, // 兼容老数据，默认 true
-            entry.depth !== undefined ? entry.depth : 100 // 兼容老数据，默认 100
-        ));
-    } else {
-        addEntryRow(); 
-    }
+function closeWbDetail() { const page=document.getElementById('wbDetailPage'); page.hidden=true; page.classList.remove('active'); wbDetailId=null; }
+function editCurrentWorldBook() { const book=worldBooks.find(b=>b.id===wbDetailId); if(book) { editingWbId=book.id; _setupModalFields(book); } }
+function openCreateWBModal() { editingWbId=null; _setupModalFields(); }
+function setWbSwitch(id, checked) { const el=document.getElementById(id); el.classList.toggle('checked',checked); el.setAttribute('aria-checked',String(checked)); }
+function _setupModalFields(book = null) {
+    const d=MiuWorldBook.draft(book || {});
+    document.getElementById('wbEditorTitle').textContent=book?'编辑世界书':'新建世界书';
+    document.getElementById('wbCreateName').value=book?.name || '';
+    const select=document.getElementById('wbCreateGroup'); select.replaceChildren();
+    [...new Set([...wbGroups,book?.group || '默认分组'])].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;select.append(o);});
+    select.value=book?.group || '默认分组';
+    document.getElementById('wbBodyContent').value=d.content;
+    document.getElementById('wbInjectionPosition').value=d.position;
+    document.getElementById('wbInjectionDepth').value=d.depth;
+    setWbSwitch('wbCharToggle',book?.isCharBook === true); setWbSwitch('wbEnabledToggle',d.enabled);
+    tempBoundCharId=book?.boundCharId ?? null;
+    const char=chatList.find(c=>c.id===tempBoundCharId);
+    document.getElementById('wbBoundCharName').textContent=char?.name || '无';
+    checkCharBind(); updateWbWordCount(); updateWbPositionHelp();
+    document.getElementById('wbDeleteButton').hidden=!book;
     document.getElementById('wbCreateModal').classList.add('show');
+    document.querySelector('.wb26-editor-scroll').scrollTop=0;
+    document.getElementById('wbCreateName').focus();
 }
-
-// 3. 替换 saveWorldBook，保存时存入深度和开关状态
-function saveWorldBook() {
-    const name = document.getElementById('wbCreateName').value.trim();
-    if(!name) { alert('请输入世界书名称'); return; }
-    const group = document.getElementById('wbCreateGroup').value;
-    const isCharBook = document.getElementById('wbCharToggle').classList.contains('checked');
-    const triggerType = document.getElementById('wbTriggerType').value;
-    const keywords = document.getElementById('wbCreateKeywords').value.trim();
-    
-    const entries = [];
-    document.querySelectorAll('.wb-entry-row').forEach(row => {
-        const t = row.querySelector('.wb-entry-title').value.trim();
-        const c = row.querySelector('.wb-entry-content').value.trim();
-        const d = parseInt(row.querySelector('.wb-entry-depth').value);
-        const e = row.dataset.enabled === 'true';
-        
-        // ★ 核心：保存时存入 depth 和 enabled
-        if(c) entries.push({ 
-            title: t, 
-            content: c, 
-            depth: isNaN(d) ? 100 : d, 
-            enabled: e 
-        });
+function updateWbPositionHelp() {
+    const help={break:'放在基础提示词之前。',before:'放在基础提示词之后、角色设定之前。',after:'放在角色设定之后。',chat:'放在聊天记录之后，作为本轮补充规范。'};
+    document.getElementById('wbPositionHelp').textContent=help[document.getElementById('wbInjectionPosition').value];
+}
+function updateWbWordCount() { document.getElementById('wbWordCount').textContent=Array.from(document.getElementById('wbBodyContent').value).length+' 字'; }
+async function saveWorldBook() {
+    const name=document.getElementById('wbCreateName').value.trim();
+    if(!name) { document.getElementById('wbCreateName').focus(); alert('请输入世界书名称'); return; }
+    const input=document.getElementById('wbInjectionDepth');
+    if(!input.reportValidity()) return;
+    const old=worldBooks.find(b=>b.id===editingWbId);
+    const book=MiuWorldBook.save(old || {id:Date.now()}, {
+        name, group:document.getElementById('wbCreateGroup').value, content:document.getElementById('wbBodyContent').value,
+        position:document.getElementById('wbInjectionPosition').value, depth:Number(input.value),
+        enabled:document.getElementById('wbEnabledToggle').classList.contains('checked'),
+        isCharBook:document.getElementById('wbCharToggle').classList.contains('checked'),
+        boundCharId:document.getElementById('wbCharToggle').classList.contains('checked')?tempBoundCharId:null
     });
-    
-    if (editingWbId) {
-        const index = worldBooks.findIndex(b => b.id === editingWbId);
-        if (index !== -1) {
-            worldBooks[index] = {
-                ...worldBooks[index], 
-                name, group, isCharBook, boundCharId: tempBoundCharId, triggerType, keywords, entries
-            };
-        }
-    } else {
-        const newBook = {
-            id: Date.now(),
-            name, group, isCharBook, boundCharId: tempBoundCharId, triggerType, keywords, entries
-        };
-        worldBooks.push(newBook);
-    }
-    saveData();
-    
-    window.worldBooks = worldBooks;
-    window.worldbooks = worldBooks;
-    
-    closeCreateWBModal();
-    renderWorldBookPage();
+    const index=worldBooks.findIndex(b=>b.id===book.id);
+    if(index<0) worldBooks.push(book); else worldBooks[index]=book;
+    wbSync(); await saveData(); closeCreateWBModal(); renderWorldBookPage();
+    openEditWBModal(book);
 }
-
-
-// 1. 切换开关 UI 逻辑
-function toggleSwitch(el) {
-    el.classList.toggle('checked');
+function deleteWorldBookById(id) {
+    const book=worldBooks.find(b=>b.id===id); if(!book || !confirm('删除世界书“'+book.name+'”？')) return;
+    worldBooks=worldBooks.filter(b=>b.id!==id); wbSync(); saveData();
+    if(wbDetailId===id) closeWbDetail(); closeCreateWBModal(); renderWorldBookPage();
 }
-
-// 2. 检查是否显示“绑定角色”区域
-function checkCharBind() {
-    const toggle = document.getElementById('wbCharToggle');
-    const div = document.getElementById('wbBindCharDiv');
-    if (toggle.classList.contains('checked')) {
-        div.style.display = 'block';
-    } else {
-        div.style.display = 'none';
-    }
-}
-
-// 3. 检查是否显示“关键词”输入框
-function checkKeywords() {
-    const type = document.getElementById('wbTriggerType').value;
-    const field = document.getElementById('wbKeywordField');
-    if (type === 'keyword') {
-        field.style.display = 'flex';
-    } else {
-        field.style.display = 'none';
-    }
-}
-
-// 4. 关闭新建/编辑弹窗
-function closeCreateWBModal() {
-    document.getElementById('wbCreateModal').classList.remove('show');
-}
+function deleteCurrentWorldBook() { deleteWorldBookById(editingWbId); }
+function toggleSwitch(el) { el.classList.toggle('checked'); if(el.getAttribute('role')==='switch') el.setAttribute('aria-checked',String(el.classList.contains('checked'))); }
+function checkCharBind() { document.getElementById('wbBindCharDiv').style.display=document.getElementById('wbCharToggle').classList.contains('checked')?'flex':'none'; }
+function closeCreateWBModal() { document.getElementById('wbCreateModal').classList.remove('show'); }
 
 /* --- 分组管理逻辑 --- */
 function openGroupManager() {
@@ -1185,6 +1047,7 @@ function openGroupManager() {
 
 function closeGroupManager() {
     document.getElementById('wbGroupOverlay').style.display = 'none';
+    if(document.getElementById('worldBookSettingsPage').classList.contains('active')) renderWorldBookPage();
     // 更新主弹窗里的下拉框
     const grpSel = document.getElementById('wbCreateGroup');
     const currentVal = grpSel.value; // 记住当前选的值
@@ -1208,7 +1071,8 @@ function renderGroupList() {
         item.className = 'wb-mini-item';
         // 默认分组不允许删除
         const delBtn = (g === '默认分组') ? '' : `<span class="wb-mini-del" onclick="deleteGroup(${index})">删除</span>`;
-        item.innerHTML = `<span>${g}</span>${delBtn}`;
+        item.innerHTML = `<span></span>${delBtn}`;
+        item.querySelector('span').textContent=g;
         list.appendChild(item);
     });
 }
@@ -2505,7 +2369,6 @@ function togglePlusMenu(e) { e.stopPropagation(); const m = document.getElementB
 document.addEventListener('click', () => { 
     menu.style.display = 'none'; 
     document.getElementById('plusMenu').style.display='none'; 
-    document.getElementById('wbPopMenu').style.display='none'; 
     hideMaskAvatarMenu();
 });
 
@@ -3708,8 +3571,8 @@ function updateMemStats(chat) {
         worldBooks.forEach(wb => {
             const isBound = boundList.some(ref => ref == wb.id || ref === wb.name) || wb.boundCharId === chat.id;
             
-            if (isBound && wb.triggerType === 'always') {
-                wb.entries.forEach(entry => {
+            if (isBound) {
+                MiuWorldBook.entries(wb).forEach(entry => {
                     if (entry.enabled !== false) { // 剔除被关闭的条目
                         totalText += (entry.title || "") + (entry.content || "");
                     }
@@ -4053,55 +3916,12 @@ function toggleAvatarSwitch(el, type) {
 
 // 兼容旧版调用的包装函数 (供日记等模块使用)
 function getWorldBookContext(chat, checkText = "", includeSpeechBooks = false) {
-    const data = extractWorldBookContext(chat, checkText, includeSpeechBooks);
-    let combined = data.topContext;
-    data.depthEntries.forEach(e => combined += e.text);
-    return combined;
+    return MiuWorldBook.context(extractWorldBookContext(chat, checkText, includeSpeechBooks).slots);
 }
-
-// ★ 全新的核心提取器：将全局条目和深度条目分离
 function extractWorldBookContext(chat, checkText = "", includeSpeechBooks = false) {
-    let topContext = "";
-    let depthEntries = [];
-
-    if (!chat || !worldBooks) return { topContext, depthEntries };
-
-    const boundList = chat.worldBooks || [];
-
-    worldBooks.forEach(wb => {
-        if (includeSpeechBooks && MiuApi.speechBookMatches(wb, chat)) return;
-        const isBound = boundList.some(ref => ref == wb.id || ref === wb.name) || wb.boundCharId === chat.id;
-
-        if (isBound) {
-            let isHit = false;
-            if (wb.triggerType === 'always') {
-                isHit = true;
-            } else if (wb.triggerType === 'keyword' && wb.keywords && checkText) {
-                const keys = wb.keywords.replace(/，/g, ',').split(',').map(k => k.trim()).filter(k => k);
-                isHit = keys.some(key => checkText.includes(key));
-            }
-
-            if (isHit) {
-                wb.entries.forEach(entry => {
-                    // ★ 核心：拦截被开关关闭的条目
-                    if (entry.enabled === false) return; 
-                    
-                    const depth = entry.depth !== undefined ? parseInt(entry.depth) : 100;
-                    const text = `【设定 - ${entry.title || '无题'}】: ${entry.content}\n`;
-                    
-                    if (depth >= 100) {
-                        topContext += text;
-                    } else {
-                        depthEntries.push({ depth: depth, text: text });
-                    }
-                });
-            }
-        }
-    });
-
-    return { topContext, depthEntries };
+    const slots=MiuWorldBook.collect(worldBooks,chat,book=>includeSpeechBooks && typeof MiuApi !== 'undefined' && MiuApi.speechBookMatches(book,chat));
+    return {slots,topContext:MiuWorldBook.context(slots),depthEntries:[]};
 }
-
 
 // =========================================
 // ★★★ [优化版] 聊天生成函数 (去油腻/自然化) ★★★
@@ -4155,7 +3975,9 @@ async function generateAiReplyCore(chat, isRegenerate = false) {
     const activeSystemPrompt = generateSystemPrompt(chat); 
     
     
-    let systemPrompt = activeSystemPrompt + `\n\n` + getFullPersona(chat) + timeGapPrompt;
+    const recentContextText = chat.messages.slice(-5).map(m => m.text).join(' ');
+    const wbData = extractWorldBookContext(chat, recentContextText, true);
+    let systemPrompt = MiuWorldBook.system(wbData.slots, activeSystemPrompt, getFullPersona(chat) + timeGapPrompt);
     systemPrompt += window.MiuCommerce?.aiPrompt(chat) || '';
     if (typeof getCoupleStatusForAI === 'function') {
         systemPrompt += getCoupleStatusForAI(chat);
@@ -4211,14 +4033,6 @@ async function generateAiReplyCore(chat, isRegenerate = false) {
             systemPrompt += `\n【当前面板的播放列表】：[${playlistStr}]。`;
         }
     }
-
-        // 1. 世界书 (升级版：提取深度数据)
-    const recentContextText = chat.messages.slice(-5).map(m => m.text).join(' ');
-    const wbData = extractWorldBookContext(chat, recentContextText, true);
-    if (wbData.topContext) {
-        systemPrompt += `\n【必须遵守的世界观/背景设定】：\n${wbData.topContext}\n`;
-    }
-
 
     // ★★★ 2. 朋友圈 (自然化修改 - 身份明确化) ★★★
     // 获取 AI 发的动态
@@ -4483,32 +4297,9 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m
         return { role: m.isSelf ? "user" : "assistant", content: datePrefix + contentToSend };
     });
     
-        // ★★★ 核心插队算法：注入深度世界书条目 (Depth < 100) ★★★
-    if (wbData.depthEntries && wbData.depthEntries.length > 0) {
-        const depthGroups = {};
-        wbData.depthEntries.forEach(e => {
-            if (!depthGroups[e.depth]) depthGroups[e.depth] = [];
-            depthGroups[e.depth].push(e.text);
-        });
-
-        // 排序：深度从大到小插入，避免索引偏移问题
-        const sortedDepths = Object.keys(depthGroups).map(Number).sort((a, b) => b - a);
-        
-        sortedDepths.forEach(depth => {
-            const combinedText = `[系统强插设定(最高优先级)]:\n` + depthGroups[depth].join('');
-            // 计算插入位置：深度0就是插在最末尾，深度1就是倒数第一条之前
-            const targetIndex = Math.max(0, contextMsgs.length - depth);
-            contextMsgs.splice(targetIndex, 0, { role: "system", content: combinedText });
-        });
-    }
-
     const reactionRequest = window.MessageReactions?.prepare(chat);
     if (reactionRequest?.prompt) systemPrompt += reactionRequest.prompt;
-    const messagesPayload = [
-        { role: "system", content: systemPrompt },
-        ...contextMsgs
-    ];
-
+    const messagesPayload = MiuWorldBook.payload(wbData.slots, systemPrompt, contextMsgs);
 
     // ★★★ 修复点：这里补上了丢失的 try {  ★★★
     try {
@@ -12866,7 +12657,7 @@ function calculateOfflineTokens(chat) {
     if (typeof worldBooks !== 'undefined') {
         worldBooks.forEach(wb => {
             if (selectedWBs.includes(wb.id)) {
-                wb.entries.forEach(entry => {
+                MiuWorldBook.entries(wb).forEach(entry => {
                     if (entry.enabled !== false) { // 剔除被关闭的条目
                         tokens += ((entry.title || "").length + (entry.content || "").length)
                     }
@@ -13168,27 +12959,7 @@ async function generateOfflineReply(chat) {
             onlineContext += `【之前的线下见面记忆】：\n${offlineMem}\n`;
         }
 
-                let wbText = "";
-        let offlineDepthEntries = [];
-        const selectedWBs = chat.offlineWbSelection ||[];
-        if (typeof worldBooks !== 'undefined') {
-            worldBooks.forEach(wb => {
-                if (selectedWBs.includes(wb.id)) {
-                    wb.entries.forEach(entry => {
-                        if (entry.enabled === false) return; // 拦截被关闭的条目
-                        const depth = entry.depth !== undefined ? parseInt(entry.depth) : 100;
-                        const text = `【设定 - ${entry.title || '无题'}】: ${entry.content}\n`;
-                        if (depth >= 100) {
-                            wbText += text;
-                        } else {
-                            offlineDepthEntries.push({ depth, text });
-                        }
-                    });
-                }
-            });
-        }
-
-
+        const offlineSlots = MiuWorldBook.collect(worldBooks,{id:chat.id,worldBooks:chat.offlineWbSelection || []});
         const s = chat.offlineSettings || {};
         const scenePrompt = s.scene || "面对面交流。";
         const stylePrompt = s.style || "多动作和神态描写。";
@@ -13199,20 +12970,6 @@ async function generateOfflineReply(chat) {
         const validHistory = chat.offlineMessages.filter(m => !m.isHidden && !m.isSystem && !m.isLoading).slice(-30);
                 let historyLines = validHistory.map(m => `${m.isSelf ? '用户' : chat.name}: ${m.text}`);
         
-        // ★★★ 线下剧场核心插队算法 ★★★
-        if (offlineDepthEntries.length > 0) {
-            const depthGroups = {};
-            offlineDepthEntries.forEach(e => {
-                if (!depthGroups[e.depth]) depthGroups[e.depth] = [];
-                depthGroups[e.depth].push(e.text);
-            });
-            const sortedDepths = Object.keys(depthGroups).map(Number).sort((a, b) => b - a);
-            sortedDepths.forEach(depth => {
-                const combinedText = `\n[系统强插设定(最高优先级)]:\n` + depthGroups[depth].join('');
-                const targetIndex = Math.max(0, historyLines.length - depth);
-                historyLines.splice(targetIndex, 0, combinedText);
-            });
-        }
         const offlineHistoryText = historyLines.join('\n\n');
 
 
@@ -13225,8 +12982,10 @@ Do not segment frequently.
 `;
 
         const systemPrompt = `
+${MiuWorldBook.text(offlineSlots.break)}
 [Core Master Prompt]
 ${OFFLINE_CORE_PROMPT}
+${MiuWorldBook.text(offlineSlots.before)}
 
 【角色基础设定】：
 ${getFullPersona(chat)}
@@ -13235,7 +12994,7 @@ ${getFullPersona(chat)}
 ${onlineContext}
 
 【剧场限定世界观】：
-${wbText}
+${MiuWorldBook.text(offlineSlots.after)}
 
 【当前剧场场景】：
 ${scenePrompt}
@@ -13249,6 +13008,7 @@ ${scenePrompt}
 
 【当前剧场对白历史】：
 ${offlineHistoryText}
+${MiuWorldBook.text(offlineSlots.chat)}
 `;
 
         // 发起请求 (带上 stream 参数)
@@ -15040,21 +14800,10 @@ async function handleWbDocImport(input) {
 
         const fileName = file.name.replace(/\.[^/.]+$/, "");
 
-        const newBook = {
-            id: Date.now(),
-            name: fileName,
-            group: '默认分组',
-            isCharBook: false,
-            boundCharId: null,
-            triggerType: 'always', // 文档默认设置为始终触发
-            keywords: "",
-            entries: [
-                {
-                    title: "文档提取内容",
-                    content: cleanContent
-                }
-            ]
-        };
+        const newBook = MiuWorldBook.save({id:Date.now()}, {
+            name:fileName, group:'默认分组', isCharBook:false, boundCharId:null,
+            content:cleanContent, position:'before', depth:100, enabled:true
+        });
 
         worldBooks.push(newBook);
         saveData();
