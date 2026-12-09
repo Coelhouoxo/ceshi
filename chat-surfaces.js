@@ -14,7 +14,7 @@
   wbGroupOverlay:['管理分组','closeGroupManager'],wbCharOverlay:['选择角色','closeCharBinder']
  };
  const fullPages=['offline-chat-overlay','offline-setup-overlay','voice-call-overlay','video-call-overlay','music-panel','listen-together-panel'];
- const cards='.modal-box,.wb-modal-box,.glass-popup-box,.glass-box,.edit-glass-box,.photo-desc-box,.category-popup-box,.wb-mini-box';
+ const cards='.modal-box,.wb-modal-box,.glass-popup-box,.glass-box,.edit-glass-box,.photo-desc-box,.category-popup-box,.wb-mini-box,.quiz-card';
  function decorateAction(n){
   if(!n.matches('[onclick]')||n.matches('button,input,textarea,select,a,label')||n.closest('button'))return;
   n.setAttribute('role','button');n.tabIndex=0;

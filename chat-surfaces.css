@@ -115,3 +115,12 @@
 #listen-together-inline-card{border:1px solid #ffffffb8!important;border-radius:24px!important;background:#f2f2f7e5!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 7px 25px #18334a12!important}
 #listen-together-inline-card [onclick]{min-width:40px;min-height:40px}
 .chat-page26 .vc-header .vc-char-name{color:#17171b!important;font:600 17px/1.4 -apple-system,"PingFang SC",sans-serif}
+#quiz-overlay .quiz-header{font-size:20px!important;font-weight:650!important;letter-spacing:0!important;margin:0 0 22px!important;text-align:center;font-family:inherit}
+#quiz-overlay .quiz-question{font-size:17px;line-height:1.7;font-weight:550;margin-bottom:20px;color:#17171b}
+#quiz-overlay .quiz-options{display:flex;flex-direction:column;gap:11px}
+#quiz-overlay :is(.quiz-option,.quiz-option-btn){border:.5px solid #e3e5eb!important;background:white!important;border-radius:16px!important;min-height:49px;padding:14px 16px!important;color:#17171b!important;font-size:15px;text-align:left;line-height:1.6}
+#quiz-overlay .quiz-close-btn{min-height:46px;padding:13px!important;margin-top:22px;background:white!important;color:#007aff!important;border-radius:24px;font-size:16px;text-align:center}
+#fr-message-content{background:white!important;border-radius:17px!important;line-height:1.8!important;padding:17px!important}
+#fr-reply-input{background:white!important;border:0!important;border-radius:16px!important;padding:13px!important;font:16px/1.5 -apple-system,"PingFang SC",sans-serif!important}
+#fr-reply-area>[onclick]{min-height:46px;border-radius:24px!important;background:#007aff!important;color:white!important;padding:12px 16px!important}
+#addCharModal input{font-size:16px!important}
