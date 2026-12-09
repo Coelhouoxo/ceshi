@@ -13,3 +13,6 @@ const legacy={currentHeartVoice:voice('ISFJ','更新前的心声')};store.record
 const fresh={};store.current(fresh);assert.equal(fresh.heartVoiceHistory.length,0);assert.equal(fresh.heartVoiceProfile,undefined);store.record(fresh,voice('未知','最初'),6000);assert.equal(fresh.heartVoiceProfile,undefined);store.record(fresh,voice('INTJ-A','类型已生成'),7000);assert.equal(fresh.heartVoiceProfile.mbti,'INTJ');
 assert.equal(store.typeOf('MBTI'),'');assert.equal(store.typeOf('未知'),'');
 console.log('Passed: per-character generated MBTI pinning, independent characters, archive migration, deduplication and persistence.');
+assert.equal(store.current({}).content,'待生成');assert.equal(store.current({}).bottomText,'');assert.equal(store.current({}).quote,'');
+
+const placeholder={quote:'还没开始聊天呢...',content:'（在这个潮湿的雨季，我还在等待与你的第一次对话）'};const oldDefault={currentHeartVoice:placeholder,heartVoiceHistory:[{voice:placeholder}]};assert.equal(store.current(oldDefault).content,'待生成');assert.equal(oldDefault.heartVoiceHistory.length,0);

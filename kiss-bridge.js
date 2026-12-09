@@ -133,15 +133,18 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (key === 'emoji') icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f4f1ff" d="M20 13A9 9 0 1 1 9 3c1.4 5.1 5.9 9.6 11 10Z"/><path fill="#ccb8f7" d="M9 3c.7 4.9 5.7 9.9 11 10-4.3.2-7.7-.9-9.4-2.7C8.8 8.4 8.6 5.6 9 3Z"/></svg>';
             else icon.innerHTML = glyphs[key] || svg('more');
             const label = document.createElement('span');
-            label.textContent = key === 'emoji' ? '贴纸' : entry.querySelector('.tool-name')?.textContent || glyph?.textContent || '更多';
+            label.textContent = key === 'emoji' ? '表情包' : entry.querySelector('.tool-name')?.textContent || glyph?.textContent || '更多';
             button.append(icon,label);
             button.onclick = event => {
                 event.stopPropagation();
                 toolsOpen(false);
                 entry.click();
                 // Native actions expect to toggle the original tray closed.
-                document.getElementById('chatToolsPanel').classList.remove('active');
-                document.getElementById('newRoomFooter').classList.remove('tools-active');
+                if(key === 'emoji') {
+                    document.getElementById('chatToolsPanel').classList.add('active');
+                    document.getElementById('newRoomFooter').classList.add('tools-active');
+                } else document.getElementById('chatToolsPanel').classList.remove('active');
+                if(key !== 'emoji') document.getElementById('newRoomFooter').classList.remove('tools-active');
                 schedule();
             };
             list.append(button);

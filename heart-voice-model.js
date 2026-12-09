@@ -6,7 +6,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
     'use strict';
     const keys = ['mbti','quote','content','mutter','bottomText'];
-    const defaults = {mbti:'未知 | 神秘',quote:'还没开始聊天呢...',content:'（在这个潮湿的雨季，我还在等待与你的第一次对话）',mutter:'✧˖° waiting ˖°',bottomText:'回忆是暗潮涌竄在潮湿栖寒的雨季，从骨缝深处传来疼痛牵扯呼吸'};
+    const defaults = {mbti:'',quote:'',content:'待生成',mutter:'',bottomText:''};
     const normalize = voice => Object.fromEntries(keys.map(k => [k, typeof voice?.[k] === 'string' ? voice[k] : '']));
     const typeOf = value => String(value || '').toUpperCase().match(/\b[IE][NS][TF][JP]\b/)?.[0] || '';
     const fingerprint = voice => JSON.stringify(normalize(voice));
@@ -17,13 +17,18 @@
     }
     function snapshot(chat, voice, createdAt) {
         const data = normalize(voice);
-        if (!data.content.trim() || data.content.trim() === '...') return false;
+        if (!data.content.trim() || data.content.trim() === '...' || data.content.trim() === '待生成') return false;
         const history = chat.heartVoiceHistory;
         if (history.length && fingerprint(history[history.length - 1].voice) === fingerprint(data)) return false;
         history.push({id:'hv-' + (createdAt || 'legacy') + '-' + history.length,createdAt,voice:data});
         return true;
     }
+    function oldPlaceholder(voice) {
+        return voice?.quote==='还没开始聊天呢...' && voice?.content==='（在这个潮湿的雨季，我还在等待与你的第一次对话）';
+    }
     function ensure(chat) {
+        if(oldPlaceholder(chat.currentHeartVoice))delete chat.currentHeartVoice;
+        if(Array.isArray(chat.heartVoiceHistory))chat.heartVoiceHistory=chat.heartVoiceHistory.filter(item=>!oldPlaceholder(item.voice));
         if (!Array.isArray(chat.heartVoiceHistory)) chat.heartVoiceHistory = [];
         if (chat.currentHeartVoice) {
             pin(chat, chat.currentHeartVoice);

@@ -454,6 +454,7 @@ if (streamToggle) {
         }
         initMoments();
 
+        MiuWorldBook.migrateBindings(worldBooks,chatList);
         window.worldBooks = worldBooks;       // 导出世界书
         window.worldbooks = worldBooks;       // 导出小写别名(防呆)
         window.chatList = chatList;           // 导出聊天列表
@@ -975,7 +976,7 @@ function openEditWBModal(book) {
     document.getElementById('wbDetailGroup').textContent=book.group || '默认分组';
     document.getElementById('wbDetailContent').textContent=d.content || '暂无内容';
     const panel=document.getElementById('wbDetailSettings'); panel.replaceChildren();
-    for(const [label,value] of [['注入位置',MiuWorldBook.positions[d.position]],['注入深度',String(d.depth)],['角色世界书',book.isCharBook?'已开启':'未开启'],['启用世界书',d.enabled?'已启用':'已停用']]) {
+    for(const [label,value] of [['注入位置',MiuWorldBook.positions[d.position]],['注入深度',String(d.depth)],['启用世界书',d.enabled?'已启用':'已停用']]) {
         const row=document.createElement('div'); row.className='wb26-row'; const l=document.createElement('span'); l.textContent=label; const v=document.createElement('span'); v.className='wb26-muted'; v.textContent=value; row.append(l,v); panel.append(row);
     }
     document.getElementById('wbDetailPage').hidden=false;
@@ -996,18 +997,15 @@ function _setupModalFields(book = null) {
     document.getElementById('wbBodyContent').value=d.content;
     document.getElementById('wbInjectionPosition').value=d.position;
     document.getElementById('wbInjectionDepth').value=d.depth;
-    setWbSwitch('wbCharToggle',book?.isCharBook === true); setWbSwitch('wbEnabledToggle',d.enabled);
-    tempBoundCharId=book?.boundCharId ?? null;
-    const char=chatList.find(c=>c.id===tempBoundCharId);
-    document.getElementById('wbBoundCharName').textContent=char?.name || '无';
-    checkCharBind(); updateWbWordCount(); updateWbPositionHelp();
+    setWbSwitch('wbEnabledToggle',d.enabled);
+    updateWbWordCount(); updateWbPositionHelp();
     document.getElementById('wbDeleteButton').hidden=!book;
     document.getElementById('wbCreateModal').classList.add('show');
     document.querySelector('.wb26-editor-scroll').scrollTop=0;
     document.getElementById('wbCreateName').focus();
 }
 function updateWbPositionHelp() {
-    const help={break:'放在基础提示词之前。',before:'放在基础提示词之后、角色设定之前。',after:'放在角色设定之后。',chat:'放在聊天记录之后，作为本轮补充规范。'};
+    const help={front:'先提供背景：在角色和对话设定之前读取。',middle:'补充角色：在角色资料之后、聊天记录之前读取。',back:'提醒本轮：在最近的聊天记录之后读取。'};
     document.getElementById('wbPositionHelp').textContent=help[document.getElementById('wbInjectionPosition').value];
 }
 function updateWbWordCount() { document.getElementById('wbWordCount').textContent=Array.from(document.getElementById('wbBodyContent').value).length+' 字'; }
@@ -1020,9 +1018,7 @@ async function saveWorldBook() {
     const book=MiuWorldBook.save(old || {id:Date.now()}, {
         name, group:document.getElementById('wbCreateGroup').value, content:document.getElementById('wbBodyContent').value,
         position:document.getElementById('wbInjectionPosition').value, depth:Number(input.value),
-        enabled:document.getElementById('wbEnabledToggle').classList.contains('checked'),
-        isCharBook:document.getElementById('wbCharToggle').classList.contains('checked'),
-        boundCharId:document.getElementById('wbCharToggle').classList.contains('checked')?tempBoundCharId:null
+        enabled:document.getElementById('wbEnabledToggle').classList.contains('checked')
     });
     const index=worldBooks.findIndex(b=>b.id===book.id);
     if(index<0) worldBooks.push(book); else worldBooks[index]=book;
@@ -1036,7 +1032,6 @@ function deleteWorldBookById(id) {
 }
 function deleteCurrentWorldBook() { deleteWorldBookById(editingWbId); }
 function toggleSwitch(el) { el.classList.toggle('checked'); if(el.getAttribute('role')==='switch') el.setAttribute('aria-checked',String(el.classList.contains('checked'))); }
-function checkCharBind() { document.getElementById('wbBindCharDiv').style.display=document.getElementById('wbCharToggle').classList.contains('checked')?'flex':'none'; }
 function closeCreateWBModal() { document.getElementById('wbCreateModal').classList.remove('show'); }
 
 /* --- 分组管理逻辑 --- */
@@ -5017,11 +5012,13 @@ function openStickerView() {
     }
     
     // 给面板加上 sticker-mode 类，确保高度和样式正确
-    if (panel) panel.classList.add('sticker-mode');
+    if (panel) panel.classList.add('sticker-mode','active');
+    document.getElementById('newRoomFooter')?.classList.add('tools-active');
 }
 
 // 2. 返回主菜单
 function backToToolsMenu() {
+    if(document.getElementById('chatRoom').classList.contains('kiss-connected')) { toggleChatTools(); return; }
     const mainMenu = document.getElementById('toolsMainMenu');
     const subView = document.getElementById('stickerSubView');
     const panel = document.getElementById('chatToolsPanel');
@@ -8826,26 +8823,20 @@ function openHeartVoice() {
     if(avatarEl) avatarEl.src = chat.avatar;
     
     // 2. 获取心声数据 (如果还没有生成过，就用默认占位符)
-    const voiceData = chat.currentHeartVoice || {
-        mbti: "未知 | 神秘",
-        quote: "还没开始聊天呢...",
-        content: "（在这个潮湿的雨季，我还在等待与你的第一次对话）",
-        mutter: "✧˖° waiting ˖°",
-        bottomText: "回忆是暗潮涌竄在潮湿栖寒的雨季，从骨缝深处传来疼痛牵扯呼吸" // ★ 默认文案
-    };
+    const voiceData = window.HeartVoiceStore.current(chat);
 
     // 3. 填充数据
     document.getElementById('hvName').innerText = `Hi 我是@${chat.name}`;
     document.getElementById('hvTags').innerText = `◎${voiceData.mbti || 'MBTI'}`;
     document.getElementById('hvQuote').innerText = `「${voiceData.quote || '...' }」`;
-    document.getElementById('hvMainContent').innerText = voiceData.content || '...';
-    document.getElementById('hvMutter').innerText = voiceData.mutter || '✧˖°';
+    document.getElementById('hvMainContent').innerText = voiceData.content || '待生成';
+    document.getElementById('hvMutter').innerText = voiceData.mutter || '';
     document.getElementById('hvSign').innerText = `★個人產物島 #島主@${chat.name}`;
 
     // ★★★ 新增：填充底部文案 ★★★
     const bottomEl = document.getElementById('hvBottomText');
     if (bottomEl) {
-        bottomEl.innerText = voiceData.bottomText || voiceData.content || "唯有离别苦不会戛然而止。";
+        bottomEl.innerText = voiceData.bottomText || '';
     }
 
     // 4. 显示动画
@@ -12982,10 +12973,10 @@ Do not segment frequently.
 `;
 
         const systemPrompt = `
-${MiuWorldBook.text(offlineSlots.break)}
+${MiuWorldBook.text(offlineSlots.front)}
 [Core Master Prompt]
 ${OFFLINE_CORE_PROMPT}
-${MiuWorldBook.text(offlineSlots.before)}
+
 
 【角色基础设定】：
 ${getFullPersona(chat)}
@@ -12994,7 +12985,7 @@ ${getFullPersona(chat)}
 ${onlineContext}
 
 【剧场限定世界观】：
-${MiuWorldBook.text(offlineSlots.after)}
+${MiuWorldBook.text(offlineSlots.middle)}
 
 【当前剧场场景】：
 ${scenePrompt}
@@ -13008,7 +12999,7 @@ ${scenePrompt}
 
 【当前剧场对白历史】：
 ${offlineHistoryText}
-${MiuWorldBook.text(offlineSlots.chat)}
+${MiuWorldBook.text(offlineSlots.back)}
 `;
 
         // 发起请求 (带上 stream 参数)
@@ -14801,8 +14792,8 @@ async function handleWbDocImport(input) {
         const fileName = file.name.replace(/\.[^/.]+$/, "");
 
         const newBook = MiuWorldBook.save({id:Date.now()}, {
-            name:fileName, group:'默认分组', isCharBook:false, boundCharId:null,
-            content:cleanContent, position:'before', depth:100, enabled:true
+            name:fileName, group:'默认分组',
+            content:cleanContent, position:'front', depth:100, enabled:true
         });
 
         worldBooks.push(newBook);

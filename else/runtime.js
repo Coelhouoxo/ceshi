@@ -35,7 +35,16 @@
     catch (error) { if (error.name === 'AbortError') throw new Error('请求超时，请重试或检查 API 设置'); throw error; }
     finally { clearTimeout(timeout); }
   }
-  const api = {read, theme, validWorld, validSave, saves, apiRoot, request};
+  function fieldValue(answer,{type='text',min,max,label=''}={}) {
+    const value=answer?.value;
+    if(type==='number'){
+      if(!['number','string'].includes(typeof value) || String(value).trim()==='' || !Number.isFinite(Number(value)))throw Error('AI没有返回有效数字，原内容已保留');
+      const n=Number(value);if((min!=null&&n<min)||(max!=null&&n>max))throw Error('生成数字超出范围，原内容已保留');return String(n);
+    }
+    if(typeof value!=='string'||!value.trim()||value.length>16000)throw Error('AI返回的内容不可用，原内容已保留');
+    return value.trim();
+  }
+  const api = {fieldValue,read, theme, validWorld, validSave, saves, apiRoot, request};
   if (typeof module !== 'undefined') module.exports = api;
   root.ElseRuntime = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,6 @@
 /* Else runs in a same-origin frame so simulator CSS cannot affect the phone. */
 (function () {
-  let page, frame, previousFocus;
+  let page, frame, previousFocus, imageBusy=false;
   function sendApi() {
     if (!frame?.contentWindow) return;
     const value = id => document.getElementById(id)?.value?.trim() || '';
@@ -14,7 +14,7 @@
     page.id = 'elseAppPage';
     page.setAttribute('aria-label', 'Else 剧情模拟器');
     page.hidden = true;
-    page.innerHTML = '<header class="else-shell-header"><button type="button" id="elseBack" aria-label="返回桌面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>桌面</span></button><span>Else</span><span class="else-shell-space" aria-hidden="true"></span></header><iframe title="Else 剧情模拟器" src="else/index.html?v=3" allow="clipboard-write" referrerpolicy="same-origin"></iframe>';
+    page.innerHTML = '<header class="else-shell-header"><button type="button" id="elseBack" aria-label="返回桌面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>桌面</span></button><span>Else</span><span class="else-shell-space" aria-hidden="true"></span></header><iframe title="Else 剧情模拟器" src="else/index.html?v=5" allow="clipboard-write" referrerpolicy="same-origin"></iframe>';
     document.querySelector('.phone-frame').appendChild(page);
     frame = page.querySelector('iframe');
     frame.addEventListener('load', sendApi);
@@ -31,6 +31,21 @@
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== frame?.contentWindow) return;
     if (event.data?.type === 'else:ready') sendApi();
+    if (event.data?.type === 'else:image') {
+      const {id,prompt}=event.data;
+      if(typeof id!=='string'||typeof prompt!=='string'||!prompt.trim()||prompt.length>4000)return;
+      if(imageBusy){frame.contentWindow.postMessage({type:'else:image-result',id,error:'已有图片正在生成，请稍后再试'},location.origin);return;}
+      imageBusy=true;
+      (async()=>{
+        try{
+          if(typeof MiuApi==='undefined'||!MiuApi.imageReady())throw Error('请先在小手机API设置里配置并启用生图接口');
+          const url=await MiuApi.generateImage(null,prompt);
+          if(!url)throw Error('生图失败，请检查接口配置后重试');
+          frame.contentWindow.postMessage({type:'else:image-result',id,url},location.origin);
+        }catch(error){frame.contentWindow.postMessage({type:'else:image-result',id,error:error.message||'生图失败，原图片已保留'},location.origin);}
+        finally{imageBusy=false;}
+      })();
+    }
     if (event.data?.type === 'else:close') close();
   });
   window.addEventListener('popstate', () => { if (!page) return; if (history.state?.miuElse) page.hidden = false; else hide(); });

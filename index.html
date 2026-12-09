@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="masks.css?v=2">
     <link rel="stylesheet" href="diary.css?v=2">
     <link rel="stylesheet" href="moments.css?v=2">
-    <link rel="stylesheet" href="chat-details.css?v=2">
+    <link rel="stylesheet" href="chat-details.css?v=3">
     <link rel="stylesheet" href="heart-voice.css?v=5">
 <link rel="stylesheet" href="mcp/ios.css?v=3">
 <link rel="stylesheet" href="couple-pages.css?v=9"><link rel="stylesheet" href="wallet-native.css?v=4"><link rel="stylesheet" href="commerce.css?v=3"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=1"></head>
@@ -1123,7 +1123,7 @@
             <section class="wb-settings-page wb26" id="worldBookSettingsPage" aria-label="世界书">
                 <header class="wb26-nav"><button class="wb26-glass wb26-circle" aria-label="返回桌面" onclick="closeWorldBookSettings()"><i class="fas fa-chevron-left" aria-hidden="true"></i></button><button class="wb26-glass wb26-circle" id="wbHeaderBtn" aria-label="管理世界书" onclick="toggleWbManageMode()"><i class="fas fa-ellipsis-h" aria-hidden="true"></i></button></header>
                 <div class="wb26-scroll"><h1>世界书</h1><p class="wb26-muted" id="wbBookCount"></p>
-                <div class="wb26-segments" role="group" aria-label="按注入位置筛选"><button aria-pressed="true" onclick="setWbPositionFilter('all',this)">全部</button><button aria-pressed="false" onclick="setWbPositionFilter('break',this)">破限</button><button aria-pressed="false" onclick="setWbPositionFilter('before',this)">前</button><button aria-pressed="false" onclick="setWbPositionFilter('after',this)">后</button><button aria-pressed="false" onclick="setWbPositionFilter('chat',this)">聊天规范</button></div>
+                <div class="wb26-segments" role="group" aria-label="按注入位置筛选"><button aria-pressed="true" onclick="setWbPositionFilter('all',this)">全部</button><button aria-pressed="false" onclick="setWbPositionFilter('front',this)">前</button><button aria-pressed="false" onclick="setWbPositionFilter('middle',this)">中</button><button aria-pressed="false" onclick="setWbPositionFilter('back',this)">后</button></div>
                 <div id="wbContentArea"></div></div>
                 <footer class="wb26-bottom"><label class="wb26-search wb26-glass"><i class="fas fa-search" aria-hidden="true"></i><input id="wbSearchInput" type="search" placeholder="搜索世界书" aria-label="搜索世界书" oninput="renderWorldBookPage()"></label><div class="wb26-actions"><div class="wb26-glass wb26-tools"><button onclick="openGroupManager()"><i class="far fa-folder" aria-hidden="true"></i>分组</button><button onclick="document.getElementById('importWbDocInput').click()"><i class="fas fa-arrow-down" aria-hidden="true"></i>导入</button></div><button class="wb26-glass wb26-circle wb26-blue" aria-label="新建世界书" onclick="openCreateWBModal()"><i class="fas fa-plus" aria-hidden="true"></i></button></div></footer>
                 <input type="file" id="importWbDocInput" accept=".txt,.md,.docx" hidden onchange="handleWbDocImport(this)">
@@ -1136,9 +1136,9 @@
             <section class="wb-create-modal wb26" id="wbCreateModal" role="dialog" aria-modal="true" aria-labelledby="wbEditorTitle">
               <div class="wb-create-card"><div class="wb26-handle" aria-hidden="true"></div><header class="wb26-nav"><button class="wb26-glass wb26-circle" aria-label="取消编辑" onclick="closeCreateWBModal()"><i class="fas fa-times" aria-hidden="true"></i></button><h2 class="wb-create-title" id="wbEditorTitle">新建世界书</h2><button class="wb26-glass wb26-circle wb26-blue" id="wbSaveButton" aria-label="保存世界书" onclick="saveWorldBook()"><i class="fas fa-check" aria-hidden="true"></i></button></header>
               <div class="wb26-editor-scroll"><label class="wb26-field" for="wbCreateName">名称<input id="wbCreateName" placeholder="世界书名称" maxlength="200"></label>
-              <div class="wb26-paper"><label class="wb26-row" for="wbCreateGroup"><span>分组</span><select id="wbCreateGroup"></select></label><div class="wb26-row"><span>管理分组</span><button class="wb26-link" onclick="openGroupManager()">管理</button></div><div class="wb26-row"><span id="wbCharLabel">角色世界书</span><button class="wb26-switch" id="wbCharToggle" role="switch" aria-checked="false" aria-labelledby="wbCharLabel" onclick="toggleSwitch(this); checkCharBind()"><span></span></button></div><div id="wbBindCharDiv" class="wb26-row" style="display:none"><span>绑定角色</span><button class="wb26-link" onclick="openCharBinder()"><span id="wbBoundCharName">无</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button></div></div>
+              <div class="wb26-paper"><label class="wb26-row" for="wbCreateGroup"><span>分组</span><select id="wbCreateGroup"></select></label><div class="wb26-row"><span>管理分组</span><button class="wb26-link" onclick="openGroupManager()">管理</button></div></div>
               <label class="wb26-field" for="wbBodyContent">内容<textarea id="wbBodyContent" placeholder="填写完整的世界书内容…" oninput="updateWbWordCount()"></textarea></label><p class="wb26-wordcount" id="wbWordCount">0 字</p>
-              <h2>注入设置</h2><div class="wb26-paper"><label class="wb26-row" for="wbInjectionPosition"><span>注入位置</span><select id="wbInjectionPosition" onchange="updateWbPositionHelp()"><option value="break">破限</option><option value="before">前</option><option value="after">后</option><option value="chat">聊天规范</option></select></label><label class="wb26-row" for="wbInjectionDepth"><span>注入深度</span><input id="wbInjectionDepth" type="number" min="0" step="1" value="100" required></label><div class="wb26-row"><span id="wbEnabledLabel">启用世界书</span><button class="wb26-switch checked" id="wbEnabledToggle" role="switch" aria-checked="true" aria-labelledby="wbEnabledLabel" onclick="toggleSwitch(this)"><span></span></button></div></div><p class="wb26-muted wb26-hint">同一位置内，深度数值越小，注入顺序越靠前。</p><p class="wb26-muted wb26-hint" id="wbPositionHelp"></p>
+              <h2>注入设置</h2><div class="wb26-paper"><label class="wb26-row" for="wbInjectionPosition"><span>注入位置</span><select id="wbInjectionPosition" onchange="updateWbPositionHelp()"><option value="front">前</option><option value="middle">中</option><option value="back">后</option></select></label><label class="wb26-row" for="wbInjectionDepth"><span>注入深度</span><input id="wbInjectionDepth" type="number" min="0" step="1" value="100" required></label><div class="wb26-row"><span id="wbEnabledLabel">启用世界书</span><button class="wb26-switch checked" id="wbEnabledToggle" role="switch" aria-checked="true" aria-labelledby="wbEnabledLabel" onclick="toggleSwitch(this)"><span></span></button></div></div><p class="wb26-muted wb26-hint">同一位置内，深度数值越小，注入顺序越靠前。</p><p class="wb26-muted wb26-hint" id="wbPositionHelp"></p>
               <button class="wb26-delete" id="wbDeleteButton" onclick="deleteCurrentWorldBook()">删除世界书</button></div></div>
             </section>
 
@@ -1322,18 +1322,18 @@
     <script data-cfasync="false" src="wallet.js"></script>
     <script data-cfasync="false" src="forum_app.js"></script>
     <script src="gallery_app.js"></script>
-    <script src="else-app.js?v=3"></script>
+    <script src="else-app.js?v=5"></script>
     <script data-cfasync="false" src="conversation.js?v=11"></script>
     <script defer src="kiss-liquid.js?v=2"></script>
     <script defer src="chat-options.js?v=1"></script>
     <script defer src="chat-reactions.js?v=2"></script>
     <script defer src="chat-replies.js?v=2"></script>
-    <script defer src="kiss-bridge.js?v=labels-2"></script>
-    <script defer src="heart-voice-model.js?v=1"></script>
+    <script defer src="kiss-bridge.js?v=emoji-3"></script>
+    <script defer src="heart-voice-model.js?v=2"></script>
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
-    <script src="worldbook-model.js?v=1"></script>
-    <script data-cfasync="false" src="script.js?v=worldbook-1"></script>
+    <script src="worldbook-model.js?v=2"></script>
+    <script data-cfasync="false" src="script.js?v=bindings-2"></script>
     <script data-cfasync="false" src="api-settings.js?v=worldbook-1" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="desktop-icons.js?v=4" defer></script>
@@ -1348,7 +1348,7 @@
     <script src="masks.js?v=1" defer></script>
     <script src="diary.js?v=2" defer></script>
     <script src="moments.js?v=3" defer></script>
-    <script src="chat-details.js?v=5" defer></script>
+    <script src="chat-details.js?v=6" defer></script>
 <div class="glass-popup-overlay" id="glassPopup">
     <div class="glass-popup-box">
         <div class="glass-popup-title" id="glassTitle">标题</div>

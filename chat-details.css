@@ -82,3 +82,14 @@
 /* The isolated conversation sits at 2000; settings must cover that surface. */
 #chatSettingsPage{z-index:2100!important;width:min(100%,480px)!important;left:50%!important;transform:translateX(calc(-50% + 100vw));visibility:hidden;pointer-events:none}
 #chatSettingsPage.active{transform:translateX(-50%);visibility:visible;pointer-events:auto}
+
+/* Per-character world book selection and saved combinations. */
+#csRoot .cs-books-intro{margin:12px 0 20px;padding:0 4px}
+.cs-book-check input{width:22px;height:22px;accent-color:#007aff;flex:none}
+#csRoot .cs-books-primary{display:block;width:calc(100% - 28px);margin:16px 14px;padding:13px 16px;background:#007aff;color:white;border-radius:13px;min-height:46px}
+.cs-book-preset{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:.5px solid #ddd}
+.cs-book-preset>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.cs-book-preset strong,.cs-book-preset small{display:block}
+.cs-book-preset small{font-size:12px;color:#8e8e93;margin-top:5px}
+#csRoot .cs-books-use{min-height:44px;padding:9px 16px;border-radius:22px;background:#eef5ff;color:#007aff;flex:none}
+#csRoot .cs-books-action{display:block;width:100%;text-align:left;min-height:52px;padding:16px;color:#007aff;border-top:.5px solid #eee;line-height:1.5;overflow-wrap:anywhere}

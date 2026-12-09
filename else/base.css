@@ -3,3 +3,34 @@
 .relation-meter{display:block;height:3px;background:var(--line);margin-top:8px;width:130px;max-width:100%;border-radius:2px;overflow:hidden}.relation-meter i{display:block;height:100%;background:var(--accent)}.memory-excerpt{max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.field input:disabled{opacity:.65;cursor:default}.panel,.reading-preview,.sheet{background-color:rgb(250 250 255 / var(--panel-opacity,.88))}.night .panel,.night .reading-preview,.night .sheet{background-color:rgb(36 40 47 / var(--panel-opacity,.88))}
 
 .footer{justify-content:space-around}.footer button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:52px}.footer button.active{color:var(--accent);font-weight:600}.tabs>span.active{padding:10px 14px;color:var(--accent);border-bottom:1px solid var(--accent)}
+
+/* Space for editing actions; each control occupies its own layout row. */
+.field-wrap{min-width:0;margin:18px 0 24px}
+.field-wrap>.field{margin:0}
+.ai-field-actions{display:flex;justify-content:flex-end;padding-top:10px;clear:both}
+.ai-field-actions .button{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:12px;min-height:36px;padding:7px 12px;gap:6px;white-space:normal;line-height:1.4}
+.ai-block-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px}
+.ai-block-actions .button{min-height:42px;line-height:1.5}
+.else-guide{margin:12px 20px 22px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel,#f4f7fb);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.else-guide summary{font-size:15px;font-weight:600;cursor:pointer;line-height:1.5;padding:3px 0}
+.else-guide ol{padding-left:22px;margin:14px 0 0}
+.else-guide li{font-size:13px;line-height:1.8;margin:9px 0;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0;align-items:stretch}
+.actions>.button,.actions>.primary{min-height:44px;line-height:1.5;white-space:normal;flex:1 1 120px;max-width:100%}
+.section-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:0 0 14px;margin:24px 0 16px;min-height:48px}
+.section-head h2{flex:1 1 140px;margin:0!important;line-height:1.5}
+.section-head .button{flex:0 1 auto;min-height:40px;white-space:normal}
+.section>.button,.section>.primary{margin:16px 0 8px}
+.section>.actions{margin-bottom:12px}
+.field textarea{min-height:110px;resize:vertical}
+.player-identity{align-items:start}
+.player-identity .field-wrap{margin:0 0 14px}
+.player-identity .ai-field-actions{padding-top:7px}
+.sheet>.field-wrap:first-of-type{margin-top:18px}
+.sheet>header{gap:16px;position:sticky;top:-10px;z-index:2;background:inherit;padding:12px 0}
+.sheet>header h2{min-width:0;overflow-wrap:anywhere}
+.sheet>header button{min-width:40px;min-height:40px;flex:none}
+.button:disabled,.primary:disabled{cursor:default;opacity:.5}
+.top-tools button{min-width:34px;min-height:40px;flex:none}
+.night .else-guide{background:#24282f}
+@media(max-width:380px){.player-identity{grid-template-columns:66px minmax(0,1fr);gap:12px}.player-identity>.avatar,.player-identity>button .avatar{width:66px!important;height:66px!important}.actions{gap:10px}.section-head{gap:10px}.ai-field-actions .button{font-size:11px;padding:7px 10px}.else-guide{margin-left:15px;margin-right:15px}.top-title{min-width:0;overflow:hidden}.top-title small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
