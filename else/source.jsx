@@ -37,7 +37,7 @@ function mutate(fn){if(!game)return;try{const n=E.copy(current.current);fn(n);co
 function nav(p){if(busyRef.current){tell('请等待当前操作完成，或取消生成。');return;}setPage(p);setModal(null);setQuery('');setTab('全部');setInput('');setSelectedNode(null);}
 function post(type){if(window.parent!==window)window.parent.postMessage({type},window.location.origin);}
 useEffect(()=>{const receive=e=>{if(e.origin!==window.location.origin||e.source!==window.parent)return;if(e.data?.type==='else:image-result'){const request=imageRequests.current.get(e.data.id);if(request){imageRequests.current.delete(e.data.id);e.data.error?request.reject(Error(e.data.error)):request.resolve(e.data.url);}}if(e.data?.type==='else:api'&&shared)setApi(e.data.settings||{});if(e.data?.type==='else:roles')setCatalog(Array.isArray(e.data.roles)?e.data.roles:[]);};window.addEventListener('message',receive);post('else:ready');return()=>window.removeEventListener('message',receive);},[shared]);
-useEffect(()=>{window.scrollTo(0,0);},[page]);
+useEffect(()=>{document.querySelector('.app')?.scrollTo(0,0);},[page]);
 useEffect(()=>{try{localStorage.setItem('else_reading_v2',JSON.stringify(settings));}catch(e){setError('外观设置保存失败');}},[settings]);
 useEffect(()=>{try{localStorage.setItem('else_creation_v2',JSON.stringify(form));}catch(e){/* Draft failure never changes existing saved worlds. */}},[form]);
 useEffect(()=>{const listener=e=>{if(e.key==='Escape'){if(busyRef.current)controller.current?.abort();else if(modal)setModal(null);else if(page!=='home')setPage('home');}};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);},[modal,page]);
