@@ -4,7 +4,7 @@
   function sendApi() {
     if (!frame?.contentWindow) return;
     const value = id => document.getElementById(id)?.value?.trim() || '';
-    const roles=typeof chatList!=='undefined'&&Array.isArray(chatList)?chatList.map(c=>({id:String(c.id),name:c.name||'未命名角色',avatar:c.avatar||'',persona:c.charPersona||''})):[];
+    const roles=typeof chatList!=='undefined'&&Array.isArray(chatList)?chatList.map(c=>({id:String(c.id),name:c.name||'未命名角色',avatar:c.avatar||'',persona:c.charPersona||'',gender:c.gender||c.charGender||'',age:c.age||c.charAge||'',appearance:c.appearance||'',background:c.background||''})):[];
     frame.contentWindow.postMessage({type:'else:roles',roles},location.origin);
     frame.contentWindow.postMessage({type:'else:api', settings:{url:value('apiEndpoint'), key:value('apiKey'), model:value('apiModel')}}, location.origin);
   }
@@ -14,7 +14,7 @@
     page.id = 'elseAppPage';
     page.setAttribute('aria-label', 'Else 剧情模拟器');
     page.hidden = true;
-    page.innerHTML = '<header class="else-shell-header"><button type="button" id="elseBack" aria-label="返回桌面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>桌面</span></button><span id="elseBrand" role="button" tabindex="0" aria-label="返回桌面">Else</span><span class="else-shell-space" aria-hidden="true"></span></header><iframe title="Else 剧情模拟器" src="else/index.html?v=6" allow="clipboard-write" referrerpolicy="same-origin"></iframe>';
+    page.innerHTML = '<header class="else-shell-header"><button type="button" id="elseBack" aria-label="返回桌面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>桌面</span></button><span id="elseBrand" role="button" tabindex="0" aria-label="返回桌面">Else</span><span class="else-shell-space" aria-hidden="true"></span></header><iframe title="Else 剧情模拟器" src="else/index.html?v=7" allow="clipboard-write" referrerpolicy="same-origin"></iframe>';
     document.querySelector('.phone-frame').appendChild(page);
     frame = page.querySelector('iframe');
     frame.addEventListener('load', sendApi);

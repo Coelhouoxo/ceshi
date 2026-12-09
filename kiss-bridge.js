@@ -140,11 +140,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 toolsOpen(false);
                 entry.click();
                 // Native actions expect to toggle the original tray closed.
-                if(key === 'emoji') {
+                if(key === 'emoji' && !window.MiuStickers) {
                     document.getElementById('chatToolsPanel').classList.add('active');
                     document.getElementById('newRoomFooter').classList.add('tools-active');
                 } else document.getElementById('chatToolsPanel').classList.remove('active');
-                if(key !== 'emoji') document.getElementById('newRoomFooter').classList.remove('tools-active');
+                if(key !== 'emoji' || window.MiuStickers) document.getElementById('newRoomFooter').classList.remove('tools-active');
                 schedule();
             };
             list.append(button);
