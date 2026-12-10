@@ -118,3 +118,8 @@
 #musicApp .mu-toggle:checked:after{translate:20px 0}
 #musicApp .mu-pair .mu-button .mu-svg{width:18px;height:18px}
 @media(prefers-reduced-motion:reduce){#musicApp .mu-toggle,#musicApp .mu-toggle:after{transition:none}}
+
+#musicApp .mu-feature-copy{width:100%;min-width:0}
+#musicApp .mu-fm-feature .mu-fm-start{width:max-content;min-width:148px;min-height:42px;white-space:nowrap;opacity:1;overflow:visible}
+#musicApp .mu-fm-feature .mu-fm-start>.mu-svg{position:static;right:auto;bottom:auto;display:block;width:17px;height:17px;min-width:17px;max-width:17px;padding:0;border-radius:0;background:none;opacity:1}
+#musicApp .mu-fm-feature .mu-fm-start>span{display:block;width:auto;max-width:none;white-space:nowrap;line-height:20px;font-size:14px;opacity:1;overflow:visible}
