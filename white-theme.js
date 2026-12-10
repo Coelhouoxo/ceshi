@@ -28,7 +28,7 @@
   if(typeof module!=='undefined')module.exports={grey,neutralize};if(!root?.document)return;
   const observed=new WeakSet(),pending=new Map();let frame=0;
   function rules(list){for(const r of list||[]){if(r.style)for(const prop of [...r.style]){const old=r.style.getPropertyValue(prop),next=neutralize(old);if(next!==old)r.style.setProperty(prop,next,r.style.getPropertyPriority(prop));}if(r.cssRules)rules(r.cssRules);}}
-  function sheet(node){try{if(node.sheet)rules(node.sheet.cssRules);}catch{/* Cross-origin font sheets contain no app chrome. */}}
+  function sheet(node){if(node.hasAttribute('data-keep-color'))return;try{if(node.sheet)rules(node.sheet.cssRules);}catch{/* Cross-origin font sheets contain no app chrome. */}}
   function element(n){
     if(n.nodeType!==1)return;
     for(const name of ['style','fill','stroke','bgcolor','color','stop-color','flood-color']){const old=n.getAttribute(name);if(old){const next=neutralize(old);if(next!==old)n.setAttribute(name,next);}}

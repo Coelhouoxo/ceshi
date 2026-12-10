@@ -445,7 +445,7 @@ if (streamToggle) {
             isKeepAlive: true, 
         };
         musicPlaylist = musicPlaylist.filter(t => !t.isKeepAlive && t.id !== 'keep-alive-track');
-        musicPlaylist.unshift(keepAliveTrack);
+        // Music excludes the legacy keep-alive pseudo track.
         renderPlaylist(); 
 
         initStickers(); 
@@ -1721,7 +1721,11 @@ function renderMessages(chat, container = document.getElementById('roomMessages'
         let specialClass = '';
 
         // 1. 判断是否为转账消息
-        if (msg.type === 'commerce_order' && window.MiuCommerce) {
+        if (msg.type === 'music_card' && window.MiuMusic) {
+            specialClass = 'music-msg-bubble';
+            customContent = window.MiuMusic.markup(msg);
+        }
+        else if (msg.type === 'commerce_order' && window.MiuCommerce) {
             specialClass = 'commerce-msg';
             customContent = window.MiuCommerce.markup(msg);
         }
@@ -3994,7 +3998,7 @@ async function generateAiReplyCore(chat, isRegenerate = false) {
     const replyMax = chat.replyMax !== undefined ? chat.replyMax : 3;
     systemPrompt += `\n【重要：单次消息数量限制】：你当前发送的消息段落（replies 数组的长度）必须控制在 ${replyMin} 到 ${replyMax} 条之间。请根据当前的情感波动和氛围，在这个范围内选择最自然的条数。`;
 
-    if (typeof isPlaying !== 'undefined' && isPlaying && currentMusicIndex !== -1 && musicPlaylist[currentMusicIndex]) {
+    if ((!window.MiuMusic || window.MiuMusic.snapshot().session) && typeof isPlaying !== 'undefined' && isPlaying && currentMusicIndex !== -1 && musicPlaylist[currentMusicIndex]) {
         const track = musicPlaylist[currentMusicIndex];
         if (!track.isKeepAlive) {
             let lrcPrompt = "";
@@ -4218,7 +4222,7 @@ systemPrompt += `\n\n【自主转账能力】：
     如果在聊天时你们正在谈论音乐，或者你想给她分享一首歌，请在回复中单独包含指令：
     [PLAY_MUSIC:歌曲名称]
     例如：[PLAY_MUSIC:我们俩]
-    注意：系统会自动在后台搜索网易云/QQ音乐并自动播放。`;
+    注意：系统会自动搜索并播放。若你想邀请用户一起听，可单独输出 [LISTEN_TOGETHER: 歌名 歌手]。邀请需要用户确认，不要声称用户已经加入。`;
 
     systemPrompt += `\n【面板切歌能力】：
     如果用户要求你切到某首歌，或者你想从【当前面板的播放列表】里挑一首歌来放，请在回复中单独包含指令：
@@ -4621,6 +4625,11 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m
                 if (!mainText) { updateChatLastMsg(chat); renderMessages(chat); continue; }
             }
 
+            const togetherMatch = mainText.match(/\[LISTEN_TOGETHER\s*[:：]\s*([^\]]*)\]/i);
+            if (togetherMatch && window.MiuMusic) {
+                window.MiuMusic.receiveInvite(chat.id, togetherMatch[1].trim()).catch(console.error);
+                mainText = mainText.replace(togetherMatch[0], '').trim();
+            }
             // ★ AI 自主点歌指令
             const musicPlayMatch = mainText.match(/\[\s*(?:PLAY_MUSIC|播放音乐|点歌)\s*[:：]\s*(.*?)\]/i);
             if (musicPlayMatch) {
@@ -4640,15 +4649,16 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m
                 // 触发无声搜索并播放
                 setTimeout(async () => {
                     try {
-                        const list = await searchMetingCore('https://api.i-meto.com/meting/api', searchKeyword);
+                        const list = window.MiuMusic ? await window.MiuMusic.searchTracks(searchKeyword) : await searchMetingCore('https://api.i-meto.com/meting/api', searchKeyword);
                         if (list && list.length > 0) {
                             const song = list[0]; 
                             const newTrack = {
-                                id: Date.now(),
                                 name: song.name,
                                 artist: song.artist,
                                 url: song.url,
-                                cover: song.pic,
+                                source: window.MiuMusic ? song.source : 'url',
+                                id: window.MiuMusic ? song.id : Date.now(),
+                                cover: song.cover || song.pic,
                                 lrc: song.lrc
                             };
                             musicPlaylist.push(newTrack);
