@@ -1,0 +1,47 @@
+/* No material on the header strip. Only the separate controls sample the backdrop. */
+.fc-host{position:relative}
+:is(body,#csRoot) .fc-header.fc-header{position:absolute!important;inset:var(--fc-top,0px) 0 auto!important;width:100%;max-width:inherit;margin:0 auto!important;z-index:40;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;isolation:auto}
+.fc-header:before,.fc-header:after{display:none!important}
+:is(body,#csRoot) .fc-scroll.fc-scroll{padding-top:calc(var(--fc-base-padding,0px) + var(--fc-initial-clearance,64px))!important;scroll-padding-top:calc(var(--fc-initial-clearance,64px) + 16px)}
+.fc-header :is(button,[onclick],input,.fc-title){pointer-events:auto}
+:is(body,#csRoot) .fc-header .fc-title{display:block;justify-self:center;flex:0 1 auto;min-width:0;max-width:min(55%,280px);width:max-content;min-height:40px;align-content:center;margin:0 auto;padding:8px 15px;border-radius:999px;font:600 17px/24px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-header .fc-button{border-radius:999px!important;min-height:42px;min-width:42px;display:inline-flex;justify-content:center;align-items:center;flex:none;gap:7px;padding:9px 13px}
+.fc-header .fc-button:has(>svg:only-child){width:44px;height:44px;padding:10px}
+.fc-large-title{margin:17px 4px 16px;font:750 34px/1.22 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;letter-spacing:-1px}
+/* These are already overlays, including the live chat's independent glass controls. */
+#chatRoom .conversation-header:before{display:none!important}
+.chat-page26 .vc-header{position:absolute!important;inset:0 0 auto;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;z-index:40}
+.chat-page26 .vc-header>*{pointer-events:auto}
+.chat-page26 .vc-header .vc-char-name{padding:9px 15px;border-radius:999px;min-height:42px}
+/* Music buttons overlay the scroll canvas. Large titles remain part of the content. */
+#musicApp .mu-floating-top{position:absolute;inset:calc(var(--mu-top) + 24px) 24px auto;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;pointer-events:none;background:none;border:0;box-shadow:none}
+#musicApp .mu-floating-top.mu-floating-large{left:auto;justify-content:flex-end}
+#musicApp .mu-floating-top>*{pointer-events:auto}
+#musicApp .mu-floating-top .mu-actions{display:flex;gap:8px;background:none}
+#musicApp .mu-floating-top .mu-title{font-size:17px!important;font-weight:600;padding:9px 16px;border-radius:999px;min-width:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:auto}
+#musicApp .mu-floating-top .mu-back{margin-left:-8px!important}
+#musicApp .mu-floating-top .mu-icon{width:42px;height:42px}
+#musicApp .mu-compact-scroll{padding-top:calc(var(--mu-top) + 91px)}
+#musicApp .mu-large-header{padding-right:58px}
+#musicApp .mu-floating-player-top{position:absolute;inset:calc(var(--mu-top) + 16px) 31px auto;z-index:40;margin:0;pointer-events:none}
+#musicApp .mu-floating-player-top>button{pointer-events:auto}
+#musicApp .mu-player-top-space{height:10px;min-height:10px;margin-bottom:34px;flex:none}
+#musicApp:has(.mu-player) .mu-floating-player-top>.mu-icon{background:linear-gradient(145deg,#ffffff26,#ffffff0c)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:50%;height:34px!important;width:34px!important}
+/* Full-page Music dialogs use the same independent controls. */
+#musicSheet .mu-floating-sheet-nav{position:absolute;inset:calc(max(env(safe-area-inset-top),38px) + 13px) 24px auto;z-index:5;margin:0!important;background:none;pointer-events:none;min-height:39px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+#musicSheet .mu-floating-sheet-nav>*{pointer-events:auto}
+#musicSheet .mu-floating-sheet-nav>h2{border-radius:999px;padding:9px 16px;margin:auto;font-size:17px;min-width:0;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#musicSheet.mu-full-page .mu-page-sheet{padding-top:calc(max(env(safe-area-inset-top),38px) + 76px)}
+#musicSheet:not(.mu-full-page) .mu-sheet{display:flex;flex-direction:column;position:relative;overflow:hidden}
+#musicSheet:not(.mu-full-page) .mu-sheet>.mu-header{position:absolute;inset:32px 24px auto;z-index:5;pointer-events:none;background:none}
+#musicSheet:not(.mu-full-page) .mu-sheet>.mu-header>h2{padding:8px 15px;border-radius:999px;max-width:75%;font-size:18px}
+#musicSheet:not(.mu-full-page) .mu-sheet>.mu-header>*{pointer-events:auto}
+#musicSheet:not(.mu-full-page) .mu-sheet-body{padding-top:58px;overflow:auto;min-height:0;scroll-padding-top:60px}
+@media(max-height:740px){#musicApp .mu-floating-player-top{top:calc(var(--mu-top) + 8px)}#musicApp .mu-player-top-space{margin-bottom:22px}}
+:is(body,#csRoot) .fc-button:is(.chat26-save,.mask-blue-pill){--lg-fill:linear-gradient(155deg,#4c9fff,#007aff);--lg-shadow:inset 0 1px 1px #ffffff70,0 4px 14px #007aff22;color:white!important}
+/* The chat canvas has no full-width opaque wash beneath its top buttons. */
+:host .floating-header{background:none!important;border:0!important;box-shadow:none!important}
+:host .edge-top{display:none!important}
+#musicSheet .mu-floating-sheet-nav>h2,#musicSheet:not(.mu-full-page) .mu-sheet>.mu-header>h2{position:absolute;left:50%;translate:-50% 0;max-width:calc(100% - 116px);width:max-content}
+#musicSheet.mu-alert-overlay .mu-header>h2{position:static;translate:none;max-width:100%;width:100%}
+:host .surface{--history-mask:linear-gradient(#000 0,#000 calc(100% - 65px),#000d 100%)}
