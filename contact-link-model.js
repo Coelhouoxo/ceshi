@@ -26,10 +26,10 @@
     const c=find(id),r=get(c,rid);assertOpen(c,r);const stamp=revision(c),status=r.status;
     const response=await requestAI(copy(c),copy(r));
     if(!response||typeof response.text!=='string'||!response.text.trim()||(r.direction==='outgoing'&&typeof response.accept!=='boolean'))throw Error('验证回复格式不完整，请重试');
-    return await change(id,next=>{const request=get(next,rid);if(revision(next)!==stamp||request.status!==status||!(request.direction==='outgoing'?next.isUserBlocked:next.isBlocked))return false;request.entries=[...(request.entries||[]),entry('role',response.text)];request.updatedAt=now();if(request.direction==='outgoing'){request.status=response.accept?'accepted':'declined';if(response.accept){next.isUserBlocked=false;next.contactRevision=revision(next)+1;notice(next,'对方已通过好友验证，可以重新发送消息了');}}return true;});
+    return await change(id,next=>{const request=get(next,rid);if(revision(next)!==stamp||request.status!==status||!(request.direction==='outgoing'?next.isUserBlocked:next.isBlocked))return false;request.entries=[...(request.entries||[]),entry('role',response.text)];request.updatedAt=now();if(request.direction==='outgoing'){request.status=response.accept?'accepted':'declined';if(response.accept){next.isUserBlocked=false;next.contactRevision=revision(next)+1;notice(next,next.isBlocked?'对方已通过好友验证；你仍将TA列在黑名单中':'对方已通过好友验证，可以重新发送消息了');}}return true;});
    }catch(e){if(saved)e.verificationSaved=true;throw e;}finally{pending.delete(key);}
   }
-  async function review(id,rid,accept){return change(id,c=>{const r=get(c,rid);if(r.direction!=='incoming')throw Error('发出的验证由对方处理');assertOpen(c,r);r.status=accept?'accepted':'declined';r.updatedAt=now();if(accept){c.isBlocked=false;c.contactRevision=revision(c)+1;notice(c,'你已通过好友验证，可以继续聊天了');}});}
+  async function review(id,rid,accept){return change(id,c=>{const r=get(c,rid);if(r.direction!=='incoming')throw Error('发出的验证由对方处理');assertOpen(c,r);r.status=accept?'accepted':'declined';r.updatedAt=now();if(accept){c.isBlocked=false;c.contactRevision=revision(c)+1;notice(c,c.isUserBlocked?'你已接受申请；对方仍在拒收你的消息':'你已通过好友验证，可以继续聊天了');}});}
   return {setBlock,newRequest,respond,review,busy:(id,rid)=>pending.has(String(id)+':'+rid)};
  }
  const api={blocked,eligible,outgoing,requests,revision,create};root.ContactLink=api;if(typeof module!=='undefined')module.exports=api;
