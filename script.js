@@ -1798,7 +1798,7 @@ if (isSelf) {
     const wrapperExtra = (specialClass === 'transfer-msg') ? ' transfer-wrapper' : '';
     
     // ★★★ 新增：红色感叹号 (被拉黑拒收) ★★★
-    const failHtml = msg.isFailed ? `<button type="button" class="msg-failed-icon contact-failed-mark" aria-label="消息未送达，查看好友验证" onclick="MiuContacts.openFailure(currentChatId)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M12 6.5v7M12 17v.1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>` : '';
+    const failHtml = msg.isFailed ? `<button type="button" class="msg-failed-icon contact-failed-mark" aria-label="消息未送达，查看好友验证" onclick="MiuContacts.openFailure(currentChatId)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 6.8v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg></button>` : '';
     
     // 将 failHtml 塞进 bubble-wrapper 里面
     row.innerHTML = `${checkboxHtml}<div class="bubble-wrapper${wrapperExtra}" style="justify-content: flex-end;">${failHtml}${timeHtml}${stackHtml}</div>${avatarHtml}`;

@@ -37,8 +37,10 @@
 #contactLayer .cl-text-button{display:block;width:100%;padding:12px;color:#007aff;font-size:13px;min-height:42px;margin-top:14px}
 .cl-status,.cl-error{font-size:12px;line-height:1.8;margin:15px 0 0;border-radius:13px;padding:12px 14px;background:#e8f0fc;color:#6884a6;white-space:pre-wrap;overflow-wrap:anywhere}.cl-error{background:#fff0ee;color:#cf514a}
 #contactLayer :focus-visible{outline:2px solid #007aff;outline-offset:3px}
-.contact-failed-mark{display:grid;place-items:center;flex:none;align-self:center;width:32px;height:36px;padding:5px;border:0;background:transparent;color:#ff3b30;cursor:pointer;border-radius:50%;margin-right:4px}
-.contact-failed-mark svg{display:block;width:23px;height:23px;flex:none}.contact-failed-label{display:block;color:#ff3b30;font:11px/1.5 -apple-system,"PingFang SC",sans-serif;text-align:right;padding:4px 7px 0}.contact-rejected .message-bubble-row{align-items:center}.contact-rejected .message-bubble-row>:not(.contact-failed-mark){min-width:0}.contact-rejected{position:relative}
+/* Outlined iMessage-style rejection indicator. */
+.contact-failed-mark{display:flex;align-items:center;justify-content:center;flex:0 0 26px;align-self:center;width:26px;height:30px;margin:0 0 0 5px;padding:0;border:0;background:none;color:#e1534b;cursor:pointer;order:-1}
+.contact-failed-mark svg{display:block;width:22px;height:22px;flex:none}
+.contact-rejected .message-bubble-row{align-items:center}.contact-rejected .message-bubble-row>:not(.contact-failed-mark){min-width:0}.contact-rejected{position:relative}
 .contact-notice{text-align:center;font:11px/1.8 -apple-system,"PingFang SC",sans-serif;color:#8c97a7;padding:12px 18px;overflow-wrap:anywhere}
 @media(min-width:650px){#contactLayer{align-items:center}}
 @media(max-width:360px){#contactLayer{padding:7px}.cl-card{border-radius:25px;height:calc(100dvh - 14px)}.cl-content{padding:19px 15px 25px}.cl-nav{padding:13px}.cl-nav h1{font-size:16px}.cl-actions{grid-template-columns:1fr}.cl-actions button{min-height:44px}}
