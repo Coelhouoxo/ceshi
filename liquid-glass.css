@@ -26,3 +26,8 @@ button.lg-surface[data-glass-pressed]{scale:1.045;--lg-fill:linear-gradient(150d
 @media(prefers-reduced-motion:reduce){.lg-surface,.lg-tab-lens,:host .glass{transition:none!important;animation:none!important}button.lg-surface[data-glass-pressed],:host button.glass[data-glass-pressed],.lg-tab-lens[data-tracking]{scale:1}}
 
 @media(prefers-reduced-transparency:reduce){.miu-home .miu-dock{background:#f3f4f7!important}}
+
+.lg-tab-lens{-webkit-backdrop-filter:blur(2px) saturate(1.45);backdrop-filter:var(--lg-backdrop,blur(2px) saturate(1.45))}
+.ios-api-search.lg-surface,.ios-api-bar>button.lg-surface{border-radius:999px!important}
+.ios-api-bar>button.lg-surface{min-height:42px;padding:9px 13px}
+@media(prefers-reduced-transparency:reduce){.lg-tab-lens{backdrop-filter:none;-webkit-backdrop-filter:none}}
