@@ -1,0 +1,84 @@
+/* Measurements follow the selected four-screen preview, rather than a desktop layout. */
+#musicApp{width:100%;max-width:430px;left:50%;right:auto;transform:translateX(-50%);--mu-top:max(env(safe-area-inset-top),38px);box-shadow:0 0 0 1px #242a3210}
+#musicApp .mu-scroll{padding:calc(var(--mu-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 155px)}
+#musicApp .mu-large-header{justify-content:flex-start;margin:0 0 28px;gap:12px;min-height:40px}
+#musicApp .mu-large-header h1{font-size:34px;line-height:40px;letter-spacing:-1px;font-weight:750;flex:1;text-align:left}
+#musicApp .mu-large-header .mu-actions{margin-left:auto}
+#musicApp .mu-profile{width:38px;height:38px;min-height:0;border-radius:50%;background:#eeedf1;padding:0;overflow:hidden;flex-shrink:0}
+#musicApp .mu-profile img{width:100%;height:100%;object-fit:cover;display:block}
+#musicApp .mu-section-heading{margin-bottom:15px}#musicApp .mu-section-heading h2{font-size:22px;font-weight:700;letter-spacing:-.5px}
+#musicApp .mu-section-heading button{font-size:0!important;width:23px;height:30px;padding:0;position:relative}
+#musicApp .mu-section-heading button:after{content:"";display:block;width:8px;height:8px;border-top:1.8px solid #b3b1ba;border-right:1.8px solid #b3b1ba;transform:rotate(45deg);margin-left:6px}
+#musicApp .mu-feature{min-height:0;height:auto;aspect-ratio:1.36;border-radius:12px;display:flex;align-items:flex-end}
+#musicApp .mu-feature-copy{padding:18px 20px;max-width:100%}
+#musicApp .mu-feature-copy small{font-size:11px;font-weight:500}
+#musicApp .mu-feature-copy b{font-size:26px;line-height:1.25;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.6px;margin:5px 0 8px;max-width:95%}
+#musicApp .mu-feature-copy span{font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:85%}
+#musicApp .mu-feature>.mu-svg{width:36px;height:36px;right:16px;bottom:19px;padding:10px;background:#ffffff3b;backdrop-filter:blur(8px)}
+#musicApp .mu-section{margin-top:25px}
+#musicApp .mu-art-grid.mu-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#musicApp .mu-tile b{font-size:12px;font-weight:550;margin-top:7px}#musicApp .mu-tile small{font-size:10px}
+#musicApp .mu-art-grid.mu-horizontal{margin:0 -24px;padding:0 24px 8px;gap:12px}#musicApp .mu-horizontal .mu-tile{min-width:110px;width:110px}
+#musicApp .mu-chrome,#musicSheet.mu-full-page .mu-chrome{width:auto;max-width:none;left:16px;right:16px;transform:none;bottom:calc(env(safe-area-inset-bottom) + 16px);gap:7px}
+#musicApp .mu-chrome:before,#musicSheet.mu-full-page .mu-chrome:before{content:"";position:absolute;z-index:-1;inset:-22px -16px -30px;pointer-events:none;background:radial-gradient(ellipse at 8% 100%,#ecc6c03b,transparent 60%),radial-gradient(ellipse at 70% 100%,#a9cfdf3b,transparent 60%)}
+#musicApp .mu-glass,#musicSheet.mu-full-page .mu-glass{background:rgba(250,250,252,.6);backdrop-filter:blur(23px) saturate(1.6);-webkit-backdrop-filter:blur(23px) saturate(1.6);box-shadow:inset 0 0 0 .7px #fffffff5,0 3px 13px #25354513}
+#musicApp .mu-mini,#musicSheet.mu-full-page .mu-mini{height:51px;min-height:0;padding:6px 11px;border-radius:27px;gap:9px}
+#musicApp .mu-mini .mu-art,#musicSheet.mu-full-page .mu-mini .mu-art{width:37px;height:37px;border-radius:6px}
+#musicApp .mu-mini-copy b,#musicSheet.mu-full-page .mu-mini-copy b{font-size:13px;font-weight:600}
+#musicApp .mu-mini-copy small,#musicSheet.mu-full-page .mu-mini-copy small{font-size:10px}
+#musicApp .mu-tabs,#musicSheet.mu-full-page .mu-tabs{height:59px;padding:4px;border-radius:31px}
+#musicApp .mu-tabs button,#musicSheet.mu-full-page .mu-tabs button{font-size:9px!important;gap:2px;padding:5px 0}
+#musicApp .mu-tabs button.active,#musicSheet.mu-full-page .mu-tabs button.active{background:#7779851a}
+#musicApp .mu-nav-search,#musicSheet.mu-full-page .mu-nav-search{height:59px;width:59px}
+#musicApp .mu-detail-art{width:210px;max-width:67%;margin:18px auto 15px;border-radius:12px;box-shadow:0 4px 10px #17233722}
+#musicApp .mu-detail-title{font-size:23px;font-weight:650;letter-spacing:-.5px}
+#musicApp .mu-detail-sub{font-size:13px;margin:5px 0 20px}
+#musicApp .mu-pair .mu-button{min-height:40px;border-radius:10px;font-size:14px;font-weight:600;padding:9px}
+#musicApp .mu-detail .mu-row{min-height:58px}
+#musicApp .mu-player{padding:calc(var(--mu-top) + 16px) 31px calc(env(safe-area-inset-bottom) + 22px);max-width:none;margin:0;min-height:100%;background:radial-gradient(ellipse at 48% 18%,#3b5876 0,transparent 75%),linear-gradient(160deg,#193b5c,#0b243b);gap:0}
+#musicApp .mu-player-top{position:relative;justify-content:center;height:10px;min-height:10px;margin-bottom:34px}
+#musicApp .mu-player-top>.mu-icon{position:absolute;left:0;top:-13px;opacity:0;width:50px!important;height:36px!important}
+#musicApp .mu-player-top>.mu-icon:last-child{right:0;left:auto;opacity:0}
+#musicApp .mu-player-top>.mu-icon:focus-visible{opacity:1}
+#musicApp .mu-player-top .mu-handle{height:4px;width:34px;background:#c8d0dc7a}
+#musicApp .mu-player-art{width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:1;border-radius:9px;box-shadow:0 5px 20px #03142425}
+#musicApp .mu-player-info{margin:28px 0 23px;gap:7px}
+#musicApp .mu-player-copy h2{font-size:23px!important;font-weight:650;letter-spacing:-.4px}
+#musicApp .mu-player-copy p{font-size:15px;color:#c0cad380;margin-top:4px}
+#musicApp .mu-player-info .mu-icon{background:#ffffff12!important;width:33px!important;height:33px!important;padding:8px!important}
+#musicApp .mu-time{font-size:10px;color:#bac9dc;margin-top:8px;opacity:.75}
+#musicApp .mu-transport{margin:24px 0 26px;justify-content:space-between;padding:0 12px;gap:18px}
+#musicApp .mu-transport button{height:52px;width:56px;padding:11px;background:none;color:#fff}
+#musicApp .mu-transport .mu-svg{width:29px;height:29px}#musicApp .mu-transport .mu-main .mu-svg{width:36px;height:36px}
+#musicApp .mu-volume{padding-top:6px;margin-top:auto;gap:11px}
+#musicApp .mu-player-footer{margin-top:22px;padding:0 4px;justify-content:space-between}
+#musicApp .mu-player-footer button{width:34px;height:39px;padding:6px;background:none;color:#c4d3e5!important}
+#musicApp .mu-player-footer .mu-svg{width:21px;height:21px}
+#musicApp .mu-player-footer .mu-share-extra{display:none}
+#musicApp .mu-lyrics-header{margin-bottom:28px}
+#musicApp .mu-lyrics-list{padding:28px 0;min-height:0;flex:1}
+#musicApp .mu-lyrics-list button{font-size:29px!important;font-weight:650;line-height:1.5;margin:0 0 25px;letter-spacing:-.6px;color:#a7bad478!important}
+#musicApp .mu-lyrics-list button.current{color:#fff!important}
+#musicSheet.mu-full-page{background:#0000;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:stretch;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:430px}
+#musicSheet.mu-full-page .mu-page-sheet{max-width:none;max-height:100%;width:100%;height:100%;border-radius:0;background:#fff;padding:calc(max(env(safe-area-inset-top),38px) + 13px) 24px calc(env(safe-area-inset-bottom) + 156px);box-shadow:none;position:relative;scrollbar-width:none}
+#musicSheet.mu-full-page .mu-header{position:relative;justify-content:center;margin:0 0 24px;min-height:39px}
+#musicSheet.mu-full-page .mu-header>.mu-icon{position:absolute;left:-12px;background:none;color:#fa2d55}
+#musicSheet.mu-full-page .mu-header h2{font-size:17px;font-weight:600}
+#musicSheet.mu-full-page .mu-chrome{position:fixed;display:flex;flex-direction:column;pointer-events:none;z-index:3}
+#musicSheet.mu-full-page .mu-mini,#musicSheet.mu-full-page .mu-nav-row{pointer-events:auto;display:flex;align-items:center}
+#musicSheet.mu-full-page .mu-mini-copy{flex:1;min-width:0;text-align:left;background:none;padding:0}
+#musicSheet.mu-full-page .mu-mini .mu-icon{background:none;width:33px;height:39px;padding:7px}
+#musicSheet.mu-full-page .mu-nav-row{gap:8px}#musicSheet.mu-full-page .mu-tabs{flex:1;min-width:0}
+#musicSheet.mu-full-page .mu-nav-search{padding:15px;background:#f8f8facc;display:flex;align-items:center;justify-content:center;border-radius:50%}
+#musicSheet.mu-full-page .mu-sheet-body{padding:0;overflow:visible}
+#musicSheet.mu-full-page .mu-source-badge{display:flex;align-items:center;justify-content:center;gap:9px;margin:48px 0 24px}
+#musicSheet.mu-full-page .mu-source-badge b{font-size:17px;font-weight:550}
+.mu-source-logo{display:flex;align-items:center;justify-content:center;background:#ed3c47;color:white;width:29px;height:29px;border-radius:7px;font-size:23px;font-weight:650}
+#musicSheet.mu-full-page .mu-qr-wrap{width:210px;height:210px;max-width:90%;margin:0 auto 25px;padding:10px;border-radius:3px;background:#fafafa;border:1px solid #eee;display:flex;align-items:center;justify-content:center}
+#musicSheet.mu-full-page .mu-qr{width:100%;height:100%;margin:0;border-radius:0;object-fit:contain}
+.mu-login-instruction{text-align:center;font-size:15px;font-weight:550;margin:14px 0 15px}.mu-login-status{text-align:center;font-size:12px;color:#93939a;min-height:20px;font-variant-numeric:tabular-nums}
+.mu-invite-profile{text-align:center;padding:8px 0 19px}.mu-invite-portraits{display:flex;justify-content:center;margin:0 0 13px}.mu-invite-portraits .mu-avatar{width:48px;height:48px;border:3px solid #faf9fc;box-shadow:0 2px 6px #18263812}.mu-invite-portraits .mu-avatar+.mu-avatar{margin-left:-8px}#musicSheet .mu-invite-profile h2{font-size:20px;font-weight:650}#musicSheet .mu-invite-profile+.mu-chat-card{width:100%;max-width:100%;background:#edeaf19c;border-radius:13px;padding:11px}#musicSheet .mu-invite-profile~.mu-note{text-align:center;font-size:11px;margin:18px 0 6px}#musicSheet .mu-invite-change{display:block;margin:15px auto 0;background:none;font-size:11px;color:#93909b;padding:5px}
+#musicSheet.mu-full-page .mu-quiet-red{background:#fff0f2;color:#e84860;font-size:13px;font-weight:500;min-height:36px;width:82%;margin:18px auto!important}
+#musicSheet.mu-full-page .mu-note{text-align:center;font-size:10px;color:#a4a0a8}
+@media(min-width:600px){body.music-open{background:#e7e8ec}#musicApp{box-shadow:0 0 0 1px #1e29481a,0 8px 40px #1c314d14}}
+@media(max-height:740px){#musicApp{--mu-top:20px}#musicApp .mu-player{padding-top:calc(var(--mu-top) + 8px)}#musicApp .mu-player-top{margin-bottom:22px}#musicApp .mu-player-art{max-height:39dvh;width:auto;max-width:100%}#musicApp .mu-player-info{margin-top:22px;margin-bottom:16px}#musicApp .mu-transport{margin:14px 0 17px}#musicApp .mu-player-footer{margin-top:12px}}
