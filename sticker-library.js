@@ -6,7 +6,7 @@
  const button=(label,fn,cls='')=>{const b=make('button',cls,label);b.type='button';b.onclick=fn;return b;};
  const root=make('section');root.id='expressionLibrary';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','表情包');document.body.append(root);
  const overlay=make('section');overlay.id='expressionEditor';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');document.body.append(overlay);
- let group='recent',query='',manage=false,selection=new Set(),busy=false,draft=[],editId=null,returnFocus,uploadToken=0;
+ let group='all',query='',manage=false,selection=new Set(),busy=false,draft=[],editId=null,returnFocus,uploadToken=0;
  const read=()=>Array.isArray(myStickers)?myStickers:[];
  const groups=()=>[...new Set(read().map(x=>x.category||'默认'))];
  function notice(message){let n=root.querySelector('[role=status]');if(!n){n=make('p','expression-status');n.setAttribute('role','status');root.append(n);}n.textContent=message;}
@@ -30,16 +30,18 @@
   const active=document.activeElement===root.querySelector('[type=search]'),caret=active?document.activeElement.selectionStart:null;root.replaceChildren();
   const head=make('header','expression-header');head.append(make('div','expression-heading','表情包'),button(manage?'完成':'管理',()=>{manage=!manage;selection.clear();paint();},'expression-link'),button('关闭',close,'expression-close'));root.append(head);
   const search=make('input','expression-search');search.type='search';search.placeholder='搜索表情或分组';search.setAttribute('aria-label','搜索表情包');search.value=query;search.oninput=()=>{query=search.value;paint();};root.append(search);
-  const tabs=make('nav','expression-tabs');tabs.setAttribute('aria-label','表情包分组');[['recent','最近'],['all','全部'],['ungrouped','未分组'],...groups().filter(g=>!['默认','Default'].includes(g)).map(g=>[g,g])].forEach(([key,label])=>{const b=button(label,()=>{group=key;paint();},group===key?'selected':'');b.setAttribute('aria-pressed',String(group===key));tabs.append(b);});root.append(tabs);
+  const filters=make('div','expression-filters');const selectedGroup=group==='all'?'所有表情':group==='ungrouped'?'未分类':group==='recent'?'最近使用':group;filters.append(button(selectedGroup+' ⌄',collections,'expression-collection'),button('最近使用',()=>{group=group==='recent'?'all':'recent';paint();},group==='recent'?'selected':''));root.append(filters);
   const list=M.filter(read(),group,query),grid=make('div','expression-grid');
   for(const s of list){let longPress=false,timer,start;const b=button('',()=>{if(longPress){longPress=false;return;}if(manage){selection.has(s.id)?selection.delete(s.id):selection.add(s.id);paint();}else send(s);},selection.has(s.id)?'selected':'');b.setAttribute('aria-label',(manage?'选择':'发送')+s.name);if(manage)b.setAttribute('aria-pressed',String(selection.has(s.id)));b.append(image(s.src),make('span','',s.name||'未命名'));b.oncontextmenu=e=>{e.preventDefault();edit(s);};b.onpointerdown=e=>{start=[e.clientX,e.clientY];timer=setTimeout(()=>{longPress=true;edit(s);},500);};b.onpointermove=e=>{if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>10)clearTimeout(timer);};b.onpointerup=b.onpointercancel=()=>clearTimeout(timer);grid.append(b);}
   if(!list.length){const empty=make('div','expression-empty',group==='recent'?'用过的表情会出现在这里':'这里还没有表情');empty.append(make('p','','可以上传图片，也可以批量导入。'));grid.append(empty);}root.append(grid);
   const actions=make('footer','expression-actions');
   if(manage){actions.append(make('span','expression-count','已选 '+selection.size),button('全选本组',()=>{list.forEach(s=>selection.add(s.id));paint();}),button('移动',move),button('删除',remove,'danger'));actions.querySelectorAll('button').forEach((b,i)=>{if(i>0)b.disabled=!selection.size;});}
-  else{actions.append(button('添加',()=>edit(), 'expression-primary'),button('批量导入',batch),button('更多',more));}
+  else{actions.append(button('添加表情',addSources,'expression-primary expression-add'),button('工具',more));}
   root.append(actions);
   if(active){search.focus();try{search.setSelectionRange(caret,caret);}catch{}}
  }
+ function collections(){const card=shell('选择分类');for(const [key,label] of [['all','所有表情'],['ungrouped','未分类'],...groups().filter(g=>!['默认','Default'].includes(g)).map(g=>[g,g])]){const b=button(label,()=>{group=key;closeEditor();paint();},'expression-tool');b.setAttribute('aria-pressed',String(group===key));card.append(b);}}
+ function addSources(){const card=shell('添加表情');card.append(button('从照片选择',()=>{edit(null,'photos');overlay.querySelector('input[type=file]').click();},'expression-tool'),button('粘贴图片链接',()=>{edit(null,'link');overlay.querySelector('input[type=url]').focus();},'expression-tool'),button('导入表情文件',batch,'expression-tool'));}
  function more(){const card=shell('表情包工具');card.append(button('导出当前分组',exportItems,'expression-tool'),button('管理多个表情',()=>{closeEditor();manage=true;paint();},'expression-tool'),button('AI可用分组',aiGroups,'expression-tool'));}
  function exportItems(){const rows=manage?read().filter(s=>selection.has(s.id)):M.filter(read(),group,query);if(!rows.length){const n=make('p','expression-status','当前分组没有可导出的表情');overlay.firstChild.append(n);return;}const url=URL.createObjectURL(new Blob([JSON.stringify({format:'ceshi-expressions',version:1,stickers:rows},null,2)],{type:'application/json'})),a=make('a');a.href=url;a.download='表情包-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);closeEditor();}
  async function readImage(file){
@@ -50,9 +52,10 @@
   if(img.width<=512&&img.height<=512&&file.size<256*1024)return raw;
   const scale=Math.min(1,512/Math.max(img.width,img.height)),canvas=make('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/webp',.86);
  }
- function edit(sticker){
+ function edit(sticker,sourceKind=''){
   if(manage)return;editId=sticker?.id??null;const card=shell(sticker?'编辑表情':'添加表情'),preview=make('div','expression-preview');let src=sticker?.src||'';if(src)preview.append(image(src,'表情预览'));else preview.textContent='先选一张图片';card.append(preview);
   const file=field(card,'本地图片','','file');file.accept='image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp';const name=field(card,'表情名称',sticker?.name||''),groupInput=category(card,sticker?.category||''),url=field(card,'或使用图片链接',/^https?:/i.test(src)?src:'','url');
+  if(sourceKind==='photos')url.closest('label').hidden=true;if(sourceKind==='link')file.closest('label').hidden=true;
   let loading=false;
   file.onchange=async()=>{const f=file.files[0];if(!f)return;const token=++uploadToken;loading=true;try{const value=await readImage(f);if(token!==uploadToken)return;src=value;url.value='';if(!name.value)name.value=f.name.replace(/\.[^.]+$/,'');preview.replaceChildren(image(src,'表情预览'));}catch(e){if(token===uploadToken){preview.textContent=e.message;src='';}}finally{if(token===uploadToken)loading=false;}};
   url.oninput=()=>{uploadToken++;loading=false;src=M.source(url.value);file.value='';preview.replaceChildren(...(src?[image(src,'表情预览')]:[make('span','','请输入有效图片链接')]));};

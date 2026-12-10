@@ -5,15 +5,15 @@
  const button=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
  const find=id=>chatList.find(c=>String(c.id)===String(id));
  const layer=el('section');layer.id='contactLayer';layer.hidden=true;layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');document.body.append(layer);
- let view='list',contactId=null,requestId=null,previousFocus,filter='all',error='',working=false,composerText='';
+ let view='list',contactId=null,requestId=null,previousFocus,filter='pending',error='',working=false,composerText='';
  const service=M.create({find,persist:next=>db.chats.put(next),requestAI,changed:c=>{if(String(currentChatId)===String(c.id)){renderMessages(c);$('chatRoom')?.dispatchEvent(new CustomEvent('chat-appearance-change'));}renderChatList();window.ChatDetails?.refresh();if(!layer.hidden&&String(contactId)===String(c.id))paint();}});
  function avatar(c){const wrap=el('span','cl-avatar',Array.from(c.name||'朋友')[0]);if(c.avatar){const img=el('img');img.src=c.avatar;img.alt='';img.onerror=()=>img.remove();wrap.append(img);}return wrap;}
  function status(c){return c.isBlocked&&c.isUserBlocked?'双方均已拉黑':c.isBlocked?'你已拉黑此联系人':c.isUserBlocked?'对方已将你拉黑':'可以正常聊天';}
- function open(id=currentChatId){if(!find(id))return;previousFocus=document.activeElement;contactId=id;view='list';filter='all';requestId=null;error='';composerText='';layer.hidden=false;paint();layer.querySelector('button')?.focus();}
+ function open(id=currentChatId){if(!find(id))return;previousFocus=document.activeElement;contactId=id;view='list';filter='pending';requestId=null;error='';composerText='';layer.hidden=false;paint();layer.querySelector('button')?.focus();}
  function close(){layer.hidden=true;error='';previousFocus?.focus?.();}
  function screen(title,back){layer.replaceChildren();const card=el('div','cl-card');const header=el('header','cl-nav'),b=button('',null);b.onclick=back||close;b.className='cl-glass cl-back';b.setAttribute('aria-label','返回');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14.5 5-7 7 7 7"/></svg>';header.append(b,el('h1','',title),button('完成',close,'cl-glass'));card.append(header);const main=el('main','cl-content');card.append(main);layer.append(card);return main;}
  async function run(fn){if(working)return;working=true;error='';paint();try{await fn();}catch(e){error=e.verificationSaved?'留言已保存，回复未完成：'+e.message:e.message||'操作未完成，请重试';}finally{working=false;if(!layer.hidden)paint();}}
- function profile(parent,c){const n=el('div','cl-profile');n.append(avatar(c),el('h2','',c.name||'联系人'),el('p','cl-subtitle',status(c)));parent.append(n);}
+ function profile(parent,c,compact=false){const n=el('div',compact?'cl-profile cl-compact-profile':'cl-profile');n.append(avatar(c),el('h2','',c.name||'联系人'),el('p','cl-subtitle',status(c)));parent.append(n);}
  function hint(parent,text){parent.append(el('p','cl-hint',text));}
  function req(c){return M.requests(c).find(r=>r.id===requestId);}
  function showRequest(id,rid){if(layer.hidden||String(contactId)!==String(id))open(id);contactId=id;requestId=rid;view='request';error='';paint();}
@@ -21,13 +21,13 @@
  function stateAction(side,on){const c=find(contactId);view='confirm';requestId=null;layer.dataset.side=side;layer.dataset.on=String(on);error='';paint();}
  function paint(){
   const c=find(contactId);if(!c){close();return;}layer.setAttribute('aria-busy',String(working));
-  const main=screen(({list:'好友验证',request:'验证详情',compose:'发送好友验证',confirm:'联系人状态',failure:'消息未送达'})[view],view==='list'?close:()=>{view='list';error='';paint();});profile(main,c);
+  const main=screen(({list:'好友验证',request:'验证详情',compose:'发送好友验证',confirm:'联系人状态',failure:'消息未送达'})[view],view==='list'?close:()=>{view='list';error='';paint();});profile(main,c,view==='request'||view==='compose');
   if(view==='list'){
-   const state=el('section','cl-group');state.append(button(c.isBlocked?'解除拉黑':'拉黑此联系人',()=>stateAction('user',!c.isBlocked),c.isBlocked?'cl-row':'cl-row cl-danger'));state.append(button(c.isUserBlocked?'解除模拟被拉黑':'模拟被对方拉黑',()=>stateAction('role',!c.isUserBlocked),'cl-row'));main.append(state);hint(main,'“模拟被对方拉黑”可用来体验拒收消息和好友验证。');
+   const preferences=el('details','cl-preferences');preferences.append(el('summary','','联系设置'));const state=el('section','cl-group');state.append(button(c.isBlocked?'解除拉黑':'拉黑此联系人',()=>stateAction('user',!c.isBlocked),c.isBlocked?'cl-row':'cl-row cl-danger'));state.append(button(c.isUserBlocked?'解除模拟被拉黑':'模拟被对方拉黑',()=>stateAction('role',!c.isUserBlocked),'cl-row'));preferences.append(state);preferences.append(el('p','cl-hint','双方的接收状态分别设置，已有留言会保留。'));
    if(c.isUserBlocked)main.append(button('发送好友验证',()=>compose(c.id),'cl-primary'));
-   const tabs=el('nav','cl-tabs');for(const [key,label] of [['all','全部'],['incoming','收到的'],['outgoing','发出的']]){const b=button(label,()=>{filter=key;paint();},filter===key?'chosen':'');b.setAttribute('aria-pressed',String(filter===key));tabs.append(b);}tabs.setAttribute('aria-label','验证消息筛选');main.append(tabs);
-   const rows=M.requests(c).filter(r=>filter==='all'||r.direction===filter).slice().reverse();if(!rows.length){const empty=el('div','cl-empty','还没有好友验证');empty.append(el('p','','有申请和留言后，会保存在这里。'));main.append(empty);}
-   const list=el('section','cl-request-list');for(const r of rows){const b=button('',()=>showRequest(c.id,r.id),'cl-request-row'),copy=el('span');copy.append(el('b','',r.direction==='incoming'?'对方向你申请':'你向对方申请'),el('small','',r.entries?.at(-1)?.text||'等待对方的验证留言'));const labels={pending:'待验证',accepted:'已通过',declined:'未通过',closed:'已结束'};b.append(copy,el('span','cl-badge '+r.status,labels[r.status]||'已结束'));list.append(b);}main.append(list);
+   const tabs=el('nav','cl-tabs');for(const [key,label] of [['pending','待处理'],['history','历史记录']]){const b=button(label,()=>{filter=key;paint();},filter===key?'chosen':'');b.setAttribute('aria-pressed',String(filter===key));tabs.append(b);}tabs.setAttribute('aria-label','验证消息筛选');main.append(tabs);
+   const rows=M.requests(c).filter(r=>filter==='pending'?r.status==='pending':r.status!=='pending').slice().reverse();if(!rows.length){const empty=el('div','cl-empty',filter==='pending'?'没有待处理的验证':'还没有历史记录');empty.append(el('p','','有申请和留言后，会保存在这里。'));main.append(empty);}
+   const list=el('section','cl-request-list');for(const r of rows){const b=button('',()=>showRequest(c.id,r.id),'cl-request-row'),copy=el('span');copy.append(el('b','',r.direction==='incoming'?'对方向你申请':'你向对方申请'),el('small','',r.entries?.at(-1)?.text||'等待对方的验证留言'));const labels={pending:'待验证',accepted:'已通过',declined:'未通过',closed:'已结束'};b.append(copy,el('span','cl-badge '+r.status,labels[r.status]||'已结束'));list.append(b);}main.append(list,preferences);
   }
   if(view==='compose'){
    hint(main,'写一句想对TA说的话。验证通过前，普通聊天消息仍会被拒收。');const form=el('form','cl-compose'),input=el('textarea');input.maxLength=500;input.rows=4;input.placeholder='填写验证留言';input.setAttribute('aria-label','验证留言');input.value=composerText;input.oninput=()=>composerText=input.value;const send=button('发送申请',null,'cl-primary');send.type='submit';form.append(input,send);form.onsubmit=e=>{e.preventDefault();const text=composerText.trim();if(!text){error='请填写验证留言';paint();return;}const id=c.id;run(async()=>{const rid=await service.newRequest(id,'outgoing',text);if(!layer.hidden&&String(contactId)===String(id)){requestId=rid;view='request';composerText='';paint();}await service.respond(id,rid);});};main.append(form);
@@ -38,7 +38,7 @@
    const editable=!['accepted','closed'].includes(r.status)&&(r.direction==='incoming'?c.isBlocked:c.isUserBlocked);
    if(editable){const form=el('form','cl-reply'),input=el('textarea');input.rows=2;input.maxLength=500;input.placeholder='回复验证留言';input.setAttribute('aria-label','回复验证留言');input.value=composerText;input.oninput=()=>composerText=input.value;const send=button('发送留言',null,'cl-primary');send.type='submit';form.append(input,send);form.onsubmit=e=>{e.preventDefault();const text=composerText.trim();if(!text)return;const id=c.id,rid=r.id;run(async()=>{try{await service.respond(id,rid,text);composerText='';}catch(e){if(e.verificationSaved)composerText='';throw e;}});};main.append(form);
     if(r.direction==='incoming'){const actions=el('div','cl-actions');actions.append(button('暂不接受',()=>run(()=>service.review(c.id,r.id,false)),'cl-secondary'),button('接受并解除拉黑',()=>run(()=>service.review(c.id,r.id,true)),'cl-primary'));main.append(actions);}
-    main.append(button(r.direction==='incoming'?'获取对方留言':'检查验证结果',()=>run(()=>service.respond(c.id,r.id)),'cl-text-button'));
+    if(error||!r.entries?.length||(r.status==='pending'&&r.entries.at(-1)?.from==='user'))main.append(button('重试获取回复',()=>run(()=>service.respond(c.id,r.id)),'cl-text-button'));
     hint(main,r.direction==='incoming'?'回复留言不会自动解除拉黑。接受申请后，才会恢复接收TA的消息。':'对方会结合人设和验证留言决定是否通过。没有通过时，留言记录会保留。');
    }else hint(main,'当时未送达的聊天消息仍保留红色标记，需要时请重新发送。');
   }
@@ -58,7 +58,7 @@
   const response=await MiuApi.request(MiuApi.endpoint(cfg.endpoint.replace(/\/+$/,'').replace(/\/chat\/completions$/,''),'/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model,messages:[{role:'system',content:'你扮演'+c.name+'。'+task+'\n角色资料：'+persona+'\n世界设定：'+wb},{role:'user',content:JSON.stringify({recentConversation:context,verification:r.entries||[]})}],temperature:cfg.temperature??.8,max_tokens:Math.min(Number(cfg.maxTokens)||1024,2048),stream:false})},60000);
   const data=await response.json(),raw=data.choices?.[0]?.message?.content;if(typeof raw!=='string')throw Error('没有收到验证回复');try{return JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));}catch{throw Error('验证回复格式错误，留言已保留');}
  }
- function openFailure(id=currentChatId){if(layer.hidden||String(contactId)!==String(id))open(id);view='failure';error='';paint();}
+ function openFailure(id=currentChatId){if(find(id)?.isUserBlocked){compose(id);return;}if(layer.hidden||String(contactId)!==String(id))open(id);view='failure';error='';paint();}
  function beforeSend(c){if(c?.isBlocked&&!c.isUserBlocked){open(c.id);return false;}return true;}
  function decorateFailure(row,line,message,c){if(!message?.isSelf||!message.isFailed)return;row.classList.add('contact-rejected');const b=button('',e=>{e.stopPropagation();openFailure(c.id);},'contact-failed-mark');b.setAttribute('aria-label','消息未送达，查看好友验证');b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 6.8v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>';line.prepend(b);}
  function renderNotice(message){const row=el('div','contact-notice');row.textContent=message.text;return row;}
