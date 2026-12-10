@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="chat-details.css?v=3">
     <link rel="stylesheet" href="heart-voice.css?v=5">
 <link rel="stylesheet" href="mcp/ios.css?v=3">
-<link rel="stylesheet" href="couple-pages.css?v=9"><link rel="stylesheet" href="wallet-native.css?v=4"><link rel="stylesheet" href="commerce.css?v=3"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=2"><link rel="stylesheet" href="chat-surfaces.css?v=2"><link rel="stylesheet" href="sticker-library.css?v=1"></head>
+<link rel="stylesheet" href="couple-pages.css?v=9"><link rel="stylesheet" href="wallet-native.css?v=4"><link rel="stylesheet" href="commerce.css?v=3"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=2"><link rel="stylesheet" href="chat-surfaces.css?v=2"><link rel="stylesheet" href="sticker-library.css?v=1"><link rel="stylesheet" href="contacts.css?v=1"></head>
 <body>
     <div class="phone-frame" id="phoneFrame">
         <main class="miu-home" aria-label="小手机桌面">
@@ -515,11 +515,11 @@
     </div>
     <div class="tool-name">FamilyCard</div>
 </div>
-<div class="tool-item" data-chat-tool="quiz" onclick="openSecurityQuiz()">
+<div class="tool-item" data-chat-tool="quiz" onclick="MiuContacts.open(currentChatId)">
     <div class="tool-icon-box">
         <i class="fas fa-shield-alt" style="color: #666;"></i>
     </div>
-    <div class="tool-name">Quiz</div>
+    <div class="tool-name">好友验证</div>
 </div>
 <div class="tool-item" data-chat-tool="offline" onclick="enterOfflineStage()">
         <div class="tool-icon-box"><i class="fas fa-theater-masks"></i></div>
@@ -917,7 +917,7 @@
                     <label class="ios-api-field"><span>日记</span><select id="iosRoute-diary"><option value="main">主 API</option></select></label>
                     <label class="ios-api-field"><span>论坛</span><select id="iosRoute-forum"><option value="main">主 API</option></select></label>
                     <label class="ios-api-field"><span>查手机</span><select id="iosRoute-check_phone"><option value="main">主 API</option></select></label>
-                    <label class="ios-api-field"><span>MCP 工具决策</span><select id="iosRoute-mcp"><option value="main">主 API</option></select></label><label class="ios-api-field"><span>拉黑</span><select id="iosRoute-quiz"><option value="main">主 API</option></select></label></div>
+                    <label class="ios-api-field"><span>MCP 工具决策</span><select id="iosRoute-mcp"><option value="main">主 API</option></select></label><label class="ios-api-field"><span>好友验证</span><select id="iosRoute-quiz"><option value="main">主 API</option></select></label></div>
                     </section>
 <section data-api-section="voice" hidden>
                     <div class="ios-api-group">
@@ -1312,12 +1312,12 @@
     <script defer src="chat-options.js?v=1"></script>
     <script defer src="chat-reactions.js?v=2"></script>
     <script defer src="chat-replies.js?v=2"></script>
-    <script defer src="kiss-bridge.js?v=emoji-4"></script>
+    <script defer src="kiss-bridge.js?v=contacts-1"></script>
     <script defer src="heart-voice-model.js?v=2"></script>
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
     <script src="worldbook-model.js?v=2"></script>
-    <script data-cfasync="false" src="script.js?v=surfaces-3"></script>
+    <script data-cfasync="false" src="script.js?v=contacts-1"></script>
     <script data-cfasync="false" src="api-settings.js?v=worldbook-1" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="desktop-icons.js?v=4" defer></script>
@@ -1332,7 +1332,7 @@
     <script src="masks.js?v=1" defer></script>
     <script src="diary.js?v=2" defer></script>
     <script src="moments.js?v=3" defer></script>
-    <script src="chat-details.js?v=7" defer></script>
+    <script src="chat-details.js?v=8" defer></script>
 <div class="glass-popup-overlay" id="glassPopup">
     <div class="glass-popup-box">
         <div class="glass-popup-title" id="glassTitle">标题</div>
@@ -2096,36 +2096,6 @@
     </div>
 </div>
 <!-- ★★★ 新增：Char发来的好友验证玻璃弹窗 (带回复功能版) ★★★ -->
-<div id="friend-request-overlay" class="glass-popup-overlay">
-    <div class="glass-popup-box" style="align-items: flex-start; padding: 25px 20px; box-sizing: border-box;">
-         <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
-            <img id="fr-avatar" src="" style="width: 55px; height: 55px; border-radius: 12px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-            <div style="display: flex; flex-direction: column; height: 48px; justify-content: space-between; padding: 2px 0;">
-                <div id="fr-name" style="font-size: 17px; font-weight: 700; color: #333; line-height: 1;">Char Name</div>
-                <div style="font-size: 12px; color: #888; line-height: 1;">发来的好友验证</div>
-            </div>
-        </div>
-        
-        <!-- 验证消息内容框 (自适应高度) -->
-        <div id="fr-message-content" style="background: rgba(0,0,0,0.04); padding: 15px; border-radius: 12px; width: 100%; font-size: 14px; color: #444; line-height: 1.6; margin-bottom: 10px; box-sizing: border-box; max-height: 220px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;">
-            正在获取验证消息...
-        </div>
-
-                <!-- ★ 新增：隐藏的回复输入区 ★ -->
-        <div id="fr-reply-area" style="display: none; width: 100%; margin-bottom: 10px; flex-direction: row; gap: 8px; box-sizing: border-box;">
-            <input type="text" id="fr-reply-input" style="flex: 1; min-width: 0; padding: 10px; border-radius: 8px; border: 1px solid #ddd; outline: none; font-size: 13px; background: #fff; box-sizing: border-box;" placeholder="回复Ta...">
-            <div style="background: #000; color: #fff; padding: 0 15px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; cursor: pointer; flex-shrink: 0; white-space: nowrap;" onclick="sendFriendRequestReply()">发送</div>
-        </div>
-
-        
-        <!-- 底部：拒绝、回复、同意 三个按钮 -->
-        <div class="glass-btn-row" id="fr-btn-group" style="width: 100%; margin-top: 5px; gap: 8px;">
-            <div class="glass-btn glass-btn-cancel" onclick="rejectFriendRequest()" style="color: #ff3b30; background: rgba(255, 59, 48, 0.1);">拒绝</div>
-            <div class="glass-btn" onclick="toggleFrReply()" style="background: #f2f2f7; color: #333;">回复</div>
-            <div class="glass-btn glass-btn-confirm" onclick="acceptFriendRequest()">同意</div>
-        </div>
-    </div>
-</div>
 <div id="quiz-overlay" class="glass-popup-overlay">
     <div class="quiz-card">
         <div class="quiz-header">安全验证</div>
@@ -2455,7 +2425,7 @@
 <script src="mcp/view-base.js?v=3"></script>
 <script src="mcp/view.js?v=4"></script>
 <script src="mcp/app.js?v=4"></script>
-<script src="account-flow.js?v=3"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=1"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=1"></script><script src="sticker-library.js?v=1"></script></body>
+<script src="account-flow.js?v=3"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=1"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=2"></script><script src="sticker-library.js?v=2"></script><script src="contact-link-model.js?v=1"></script><script src="contacts.js?v=1"></script></body>
 </html>
 
 

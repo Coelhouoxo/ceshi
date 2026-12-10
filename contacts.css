@@ -1,0 +1,44 @@
+#contactLayer{position:fixed;inset:0;z-index:14500;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:#172a4445;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#17202e;isolation:isolate}
+#contactLayer[hidden]{display:none!important}
+#contactLayer *,#contactLayer *:before{box-sizing:border-box;font-family:inherit}
+#contactLayer button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;color:inherit;background:none}
+#contactLayer button:disabled{opacity:.45;cursor:wait}
+.cl-card{display:flex;flex-direction:column;width:min(480px,100%);height:min(820px,calc(100dvh - 24px));border-radius:30px;overflow:hidden;border:1px solid #ffffffd0;background:linear-gradient(155deg,#f8fbff,#f1f3f8);box-shadow:0 12px 60px #10254030}
+.cl-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px 12px;background:#f8fbffad;border-bottom:.5px solid #dae0e9;flex:none}
+.cl-nav h1{margin:0;font-size:17px;font-weight:650;min-width:0;text-align:center;line-height:1.5}
+#contactLayer .cl-glass{display:grid;place-items:center;min-height:38px;padding:8px 13px;border:1px solid white;background:#ffffffb3;border-radius:24px;color:#007aff;box-shadow:0 2px 8px #24385408;flex:none;font-size:14px}
+#contactLayer .cl-back{width:38px;padding:9px;color:#3d516b}.cl-back svg{width:20px;height:20px}
+.cl-content{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:22px 20px calc(24px + env(safe-area-inset-bottom));scrollbar-width:thin}
+.cl-profile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:3px 0 23px}
+.cl-avatar{position:relative;display:grid;place-items:center;width:82px;height:82px;border-radius:27px;background:linear-gradient(145deg,#cadcee,#a6bdd6);box-shadow:0 4px 18px #213b5d12,inset 0 0 0 1px #ffffff94;color:white;font-size:29px;overflow:hidden;margin-bottom:7px}
+.cl-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cl-profile h2{font-size:23px;line-height:1.4;font-weight:650;margin:0}.cl-subtitle{color:#7c8a9d;font-size:12px;margin:0;line-height:1.7}
+.cl-group{background:#ffffffc9;border:1px solid #ffffff;border-radius:19px;overflow:hidden;margin:3px 0 14px}
+#contactLayer .cl-row{display:block;text-align:left;min-height:54px;width:100%;padding:16px 18px;font-size:14px;border-bottom:.5px solid #e2e7ef}.cl-row:last-child{border-bottom:0!important}
+#contactLayer .cl-danger{color:#ff3b30}
+.cl-hint{font-size:12px;line-height:1.85;color:#8090a3;margin:13px 2px 21px}
+#contactLayer .cl-primary,#contactLayer .cl-secondary{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:12px 14px;border-radius:24px;background:#007aff;color:white;font-size:14px;font-weight:600;line-height:1.5;margin:16px 0;box-shadow:inset 0 1px 0 #ffffff36,0 3px 12px #007aff12;white-space:normal;overflow-wrap:anywhere}
+#contactLayer .cl-secondary{background:white;border:1px solid #dbe2ed;color:#60748d;box-shadow:none}
+#contactLayer .cl-destructive{background:#ff3b30}
+.cl-tabs{display:flex;gap:5px;border:1px solid #e1e6ef;border-radius:22px;background:#e7ecf3;padding:4px;margin:25px 0 19px}
+#contactLayer .cl-tabs button{flex:1;padding:7px 9px;min-height:34px;border-radius:18px;font-size:12px;color:#8190a2;white-space:nowrap}
+#contactLayer .cl-tabs .chosen{color:#273c55;background:white;box-shadow:0 1px 6px #24385412}
+.cl-request-list{display:flex;flex-direction:column;gap:9px}
+#contactLayer .cl-request-row{display:flex;align-items:center;text-align:left;width:100%;gap:12px;background:#ffffffd9;border:1px solid white;border-radius:18px;padding:17px 15px;min-height:78px}
+.cl-request-row>span:first-child{flex:1;min-width:0}.cl-request-row b{display:block;font-size:14px;font-weight:600}.cl-request-row small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.7;color:#8190a2;margin-top:5px;overflow-wrap:anywhere}
+.cl-badge{font-size:10px;padding:5px 8px;border-radius:11px;white-space:nowrap;flex:none;background:#edf1f7;color:#8c97a8}.cl-badge.pending{background:#e5efff;color:#007aff}.cl-badge.accepted{background:#e5f6ef;color:#248763}
+.cl-empty{text-align:center;color:#71839b;font-size:14px;padding:45px 10px}.cl-empty p{font-size:12px;color:#94a0af;line-height:1.8}
+.cl-compose textarea,.cl-reply textarea{font-size:16px;width:100%;line-height:1.8;color:#27384b;border:1px solid #dce3ec;border-radius:18px;background:#ffffffce;padding:15px;resize:vertical;outline:0;min-height:95px}
+.cl-compose textarea{min-height:138px}.cl-compose textarea:focus,.cl-reply textarea:focus{border-color:#7eb7f7}
+.cl-request-state{font-size:12px;text-align:center;line-height:1.8;color:#007aff;background:#e7f0fc;border-radius:14px;padding:10px 15px;margin:0 0 19px}
+.cl-request-state.accepted{color:#248763;background:#e6f5ef}.cl-request-state.declined,.cl-request-state.closed{color:#8895a6;background:#e9edf3}
+.cl-thread{display:flex;flex-direction:column;gap:15px;margin:22px 0 26px}.cl-entry{align-self:flex-start;max-width:90%}.cl-entry.self{align-self:flex-end;text-align:right}.cl-entry small{font-size:10px;color:#94a0b1;display:block;margin:0 7px 5px}.cl-entry p{display:inline-block;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 15px;border-radius:18px;background:white;border:1px solid #e4e9f0;font-size:14px;line-height:1.8;margin:0;max-width:100%}.cl-entry.self p{background:#e4efff;border-color:#dbe8fa;color:#305b8b}
+.cl-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:20px;padding-top:18px;border-top:.5px solid #dce3ed}.cl-actions>.cl-primary,.cl-actions>.cl-secondary{margin:0!important;font-size:12px!important}
+#contactLayer .cl-text-button{display:block;width:100%;padding:12px;color:#007aff;font-size:13px;min-height:42px;margin-top:14px}
+.cl-status,.cl-error{font-size:12px;line-height:1.8;margin:15px 0 0;border-radius:13px;padding:12px 14px;background:#e8f0fc;color:#6884a6;white-space:pre-wrap;overflow-wrap:anywhere}.cl-error{background:#fff0ee;color:#cf514a}
+#contactLayer :focus-visible{outline:2px solid #007aff;outline-offset:3px}
+.contact-failed-mark{display:grid;place-items:center;flex:none;align-self:center;width:32px;height:36px;padding:5px;border:0;background:transparent;color:#ff3b30;cursor:pointer;border-radius:50%;margin-right:4px}
+.contact-failed-mark svg{display:block;width:23px;height:23px;flex:none}.contact-failed-label{display:block;color:#ff3b30;font:11px/1.5 -apple-system,"PingFang SC",sans-serif;text-align:right;padding:4px 7px 0}.contact-rejected .message-bubble-row{align-items:center}.contact-rejected .message-bubble-row>:not(.contact-failed-mark){min-width:0}.contact-rejected{position:relative}
+.contact-notice{text-align:center;font:11px/1.8 -apple-system,"PingFang SC",sans-serif;color:#8c97a7;padding:12px 18px;overflow-wrap:anywhere}
+@media(min-width:650px){#contactLayer{align-items:center}}
+@media(max-width:360px){#contactLayer{padding:7px}.cl-card{border-radius:25px;height:calc(100dvh - 14px)}.cl-content{padding:19px 15px 25px}.cl-nav{padding:13px}.cl-nav h1{font-size:16px}.cl-actions{grid-template-columns:1fr}.cl-actions button{min-height:44px}}

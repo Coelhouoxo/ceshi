@@ -1629,6 +1629,7 @@ function renderMessages(chat, container = document.getElementById('roomMessages'
     msgsToRender.forEach((msg, relativeIndex) => {
         const realIndex = startIndex + relativeIndex;
         if (!msg || typeof msg !== 'object' || msg.isHidden) return;
+        if(msg.type==='contact_notice'&&window.MiuContacts){container.append(window.MiuContacts.renderNotice(msg));lastSenderType=null;return;}
         if(msg.type==='mcp-activity'||msg.type==='mcp-request'){const api=msg.type==='mcp-request'?window.MiuMCPRequests:window.MiuMCPRuntime;if(api){container.append(api.renderCard(msg));lastSenderType=null;}return;}
         const text = typeof msg.text === 'string' ? msg.text : String(msg.contentDescription || '');
         if (text.includes('[邀请语音通话]')) return;
@@ -1797,7 +1798,7 @@ if (isSelf) {
     const wrapperExtra = (specialClass === 'transfer-msg') ? ' transfer-wrapper' : '';
     
     // ★★★ 新增：红色感叹号 (被拉黑拒收) ★★★
-    const failHtml = msg.isFailed ? `<div class="msg-failed-icon" onclick="alert('消息已拒收。\\n对方已将你拉黑，请通过工具栏【Quiz】答题解除。')"><i class="fas fa-exclamation-circle"></i></div>` : '';
+    const failHtml = msg.isFailed ? `<button type="button" class="msg-failed-icon contact-failed-mark" aria-label="消息未送达，查看好友验证" onclick="MiuContacts.openFailure(currentChatId)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M12 6.5v7M12 17v.1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>` : '';
     
     // 将 failHtml 塞进 bubble-wrapper 里面
     row.innerHTML = `${checkboxHtml}<div class="bubble-wrapper${wrapperExtra}" style="justify-content: flex-end;">${failHtml}${timeHtml}${stackHtml}</div>${avatarHtml}`;
@@ -2607,9 +2608,11 @@ async function sendMsg() {
     
     if (!currentChatId) return;
     const chat = chatList.find(c => c.id === currentChatId);
+    if(!chat||window.MiuContacts?.beforeSend(chat)===false)return;
 
     // 2. 【手动触发逻辑】：如果没字，触发 AI 回复
     if (!text) {
+        if(window.ContactLink?.blocked(chat)){window.MiuContacts?.open(chat.id);return;}
         const lastMsg = chat.messages[chat.messages.length - 1];
         if (lastMsg && lastMsg.isLoading) return; 
         generateAiReply(chat);
@@ -2638,6 +2641,7 @@ async function sendMsg() {
     };
 
     if (chat.isUserBlocked) {
+        newMsg.isContextDisabled = true;newMsg.deliveryReason='blocked';if(activeReplyContext)cancelReply();
         newMsg.isFailed = true; // 标记为发送失败
         chat.messages.push(newMsg);
         updateChatLastMsg(chat);
@@ -3469,7 +3473,8 @@ async function executeSummaryApi(chat, messagesArray, dateSuffix = "") {
     if (!messagesArray || messagesArray.length === 0) return;
 
     const userName = chat.userRemark || chat.userRealName || "对方";
-const promptText = messagesArray.map(m => `${m.isSelf ? userName : chat.name}: ${m.text}`).join('\n');
+const promptText = messagesArray.filter(m=>!m.isFailed&&!m.isContextDisabled).map(m => `${m.isSelf ? userName : chat.name}: ${m.text}`).join('\n');
+if(!promptText.trim())throw Error('所选消息未送达或不参与上下文，无需总结');
     const customInstruction = chat.chatMemory || ""; 
 
     const virtualDateStr = MiuApi.timeDescription(chat, 'user');
@@ -3923,12 +3928,13 @@ function extractWorldBookContext(chat, checkText = "", includeSpeechBooks = fals
 // ★★★ [优化版] 聊天生成函数 (去油腻/自然化) ★★★
 // =========================================
 async function generateAiReply(chat,isRegenerate=false){
-    if(!chat)return;const bridge=window.MiuMCPBridge;if(!bridge)return generateAiReplyCore(chat,isRegenerate);
-    const generation=bridge.begin(chat);if(!generation){bridge.notify('这个角色正在回复，请稍候');return;}
-    try{return await generateAiReplyCore(chat,isRegenerate);}finally{bridge.end(chat,generation);}
+    if(!chat||window.ContactLink?.blocked(chat))return;
+    const bridge=window.MiuMCPBridge,generation=bridge?.begin(chat);if(bridge&&!generation){bridge.notify('这个角色正在回复，请稍候');return;}
+    try{return await generateAiReplyCore(chat,isRegenerate);}finally{if(bridge)bridge.end(chat,generation);if(String(currentChatId)===String(chat.id)){const title=document.getElementById('roomTitle');if(title)title.textContent=chat.name;}}
 }
 async function generateAiReplyCore(chat, isRegenerate = false) {
-    if (!chat) return;
+    if (!chat||window.ContactLink?.blocked(chat)) return;
+    const contactGenerationRevision=Number(chat.contactRevision)||0;
 
     // 使用中央路由分流
     const apiConfig = window.getApiCredentials('chat');
@@ -3947,7 +3953,7 @@ async function generateAiReplyCore(chat, isRegenerate = false) {
     }
 
     // 1. 基础数据准备
-    const validHistory = chat.messages.filter(m => !m.isLoading && !m.isHidden);
+    const validHistory = chat.messages.filter(m => !m.isLoading && !m.isHidden && !m.isFailed && !m.isContextDisabled);
     const aiHistory = validHistory.filter(m => !m.isSelf);
     const lastAiMsg = aiHistory[aiHistory.length - 1]; // 找到 AI 说的最后一句话
 
@@ -3971,10 +3977,11 @@ async function generateAiReplyCore(chat, isRegenerate = false) {
     const activeSystemPrompt = generateSystemPrompt(chat); 
     
     
-    const recentContextText = chat.messages.slice(-5).map(m => m.text).join(' ');
+    const recentContextText = chat.messages.filter(m=>!m.isFailed&&!m.isContextDisabled).slice(-5).map(m => m.text).join(' ');
     const wbData = extractWorldBookContext(chat, recentContextText, true);
     let systemPrompt = MiuWorldBook.system(wbData.slots, activeSystemPrompt, getFullPersona(chat) + timeGapPrompt);
     systemPrompt += window.MiuCommerce?.aiPrompt(chat) || '';
+    systemPrompt += window.MiuContacts?.aiContext(chat) || '';
     if (typeof getCoupleStatusForAI === 'function') {
         systemPrompt += getCoupleStatusForAI(chat);
     }
@@ -4125,10 +4132,10 @@ ${listStr}
     `;
 
     
-if (myStickers && myStickers.length > 0) {
+if (window.ExpressionLibrary?.enabled(chat) && myStickers && myStickers.length > 0) {
     // ★ 增加这行：剔除被禁用的分组
     const disabledCats = chat.disabledStickerCategories ||[];
-    const availableStickers = myStickers.filter(s => !disabledCats.includes(s.category));
+    const availableStickers = ExpressionLibrary.available(chat,myStickers);
     
     if (availableStickers.length > 0) {
         const stickerNames = availableStickers.slice(0, 50).map(s => s.name).join('、');
@@ -4254,7 +4261,7 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m
 
     // 6. 消息构建与清洗
     const limit = chat.memContextLimit || 50;
-    const validMsgs = chat.messages.filter(m => !m.isLoading&&!m.isContextDisabled);
+    const validMsgs = chat.messages.filter(m => !m.isLoading&&!m.isContextDisabled&&!m.isFailed&&m.type!=='contact_notice');
     // ★★★ 识图功能核心修改区 ★★★
     const contextMsgs = validMsgs.slice(-limit).map(m => {
         let contentToSend = m.contentDescription || m.text;
@@ -4386,6 +4393,7 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m
         // ★★★ 流式/非流式 核心请求代码 (结束) ★★★
         // ==========================================
 
+        if(window.ContactLink?.blocked(chat)||(Number(chat.contactRevision)||0)!==contactGenerationRevision)return;
         const parsedObj = safeParseAiResponse(rawContent);
         if (reactionRequest) {
             try {
@@ -4434,6 +4442,7 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m
         const commerceBatch = {id:crypto.randomUUID(),used:false};
         // 核心处理循环
         for (let i = 0; i < segments.length; i++) {
+            if(window.ContactLink?.blocked(chat)||(Number(chat.contactRevision)||0)!==contactGenerationRevision)break;
             // ★ 核心修复：获取当前虚拟时间快照 (false代表这是AI发的消息)
             const vt = window.getVirtualTimeData(chat, false);
             const newTimeStr = vt.timeStr;
@@ -4822,36 +4831,11 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m
 
             
 mainText = mainText.replace(/\[\s*(?:STICKER|表情)\s*[:：]\s*(.*?)\]/gi, (match, name) => {
-    const sName = name.trim();
-    
-    // ★ 获取当前可用的表情包
-    const disabledCats = chat.disabledStickerCategories ||[];
-    const availableStickers = myStickers.filter(s => !disabledCats.includes(s.category));
-
-    let sticker = availableStickers.find(s => s.name === sName) || availableStickers.find(s => s.name.includes(sName));
-    
-    if (sticker) return `<img src="${sticker.src}" class="chat-sticker-img">`;
-    
-    // 如果名字没找到，随机从“可用”的表情里发一个
-    if (availableStickers.length > 0) return `<img src="${availableStickers[Math.floor(Math.random() * availableStickers.length)].src}" class="chat-sticker-img">`;
-    
-    return `<span style="color:#aaa;font-size:12px;">[${sName}]</span>`;
+    const sticker=window.ExpressionLibrary?.match(chat,myStickers,name);
+    return sticker?`<img src="${MiuApi.escapeHtml(ExpressionLibrary.source(sticker.src))}" class="chat-sticker-img">`:'';
 });
 const blockMatch = mainText.match(/\[\s*BLOCK_USER\s*\]/i);
-            if (blockMatch) {
-                // 将拉黑状态设为 true
-                chat.isUserBlocked = true;
-                // 把指令从文字里删掉，不让用户看到代码
-                mainText = mainText.replace(blockMatch[0], '').trim();
-                
-                // 自动同步修改设置页那边的拉黑按钮状态（如果你正好开着设置页）
-                const blockBtn = document.getElementById('beBlockedBtn');
-                if (blockBtn) {
-                    blockBtn.innerText = "已模拟被拉黑 (点击解除)";
-                    blockBtn.style.background = "#FF9500";
-                    blockBtn.style.borderColor = "#FF9500";
-                }
-            }
+            if (blockMatch) mainText=mainText.replace(/\[\s*BLOCK_USER\s*\]/gi,'').trim();
             // --- 列表预览描述 ---
             let desc = null;
             if (mainText.includes('voice-inner-container')) desc = "[语音]";
@@ -4879,7 +4863,7 @@ const blockMatch = mainText.match(/\[\s*BLOCK_USER\s*\]/i);
             else await new Promise(r => setTimeout(r, 200)); 
             // 过滤空气泡
             if (!mainText || /^[\]\}\)\.。\s]+$/.test(mainText)) {
-               if (!aiReplyCtx && !aiRecallContent) continue;
+               if (!aiReplyCtx && !aiRecallContent) {if(blockMatch){await window.MiuContacts?.service.setBlock(chat.id,'role',true);break;}continue;}
             }
 
             // ★ 核心修复：将虚拟日期和毫秒数一并保存
@@ -4895,6 +4879,7 @@ const blockMatch = mainText.match(/\[\s*BLOCK_USER\s*\]/i);
             if (aiRecallContent) { msgData.isRecalled = true; msgData.recalledText = mainText; }
             if (aiReplyCtx) msgData.replyCtx = aiReplyCtx;
 
+            if(window.ContactLink?.blocked(chat)||(Number(chat.contactRevision)||0)!==contactGenerationRevision)break;
             chat.messages.push(msgData);
             tryTriggerBackgroundNotify(chat, mainText); 
             
@@ -4909,11 +4894,13 @@ const blockMatch = mainText.match(/\[\s*BLOCK_USER\s*\]/i);
             } else {
                 if (i === 0) showNotification(chat, mainText);
             }
+            if(blockMatch){await window.MiuContacts?.service.setBlock(chat.id,'role',true);break;}
         }
         chat.lastSeenMomentTime = Date.now(); 
         saveData();
 
     } catch (error) { 
+        if(window.ContactLink?.blocked(chat)||(Number(chat.contactRevision)||0)!==contactGenerationRevision)return;
         console.error(error);
         
         const titleEl = document.getElementById('roomTitle');
@@ -5041,12 +5028,14 @@ function backToToolsMenu() {
 function sendSticker(src) {
     if (!currentChatId) return;
     const chat = chatList.find(c => c.id === currentChatId);
+    if(!chat||window.MiuContacts?.beforeSend(chat)===false)return;
     if (chat) {
         const vt = window.getVirtualTimeData(chat, true);
         
         chat.messages.push({ 
             text: `<img src="${src}" class="chat-sticker-img">`, 
-            isSelf: true, 
+            isSelf: true,
+            isFailed:!!chat.isUserBlocked,isContextDisabled:!!chat.isUserBlocked,deliveryReason:chat.isUserBlocked?'blocked':undefined,
             time: vt.timeStr,
             virtualDate: vt.dateStr,
             virtualTimestamp: vt.ms,
@@ -5101,6 +5090,7 @@ function sendVoicePopup() {
     }
 
     const chat = chatList.find(c => c.id === currentChatId);
+    if(!chat||window.MiuContacts?.beforeSend(chat)===false)return;
             if (chat) {
                 const vt = window.getVirtualTimeData(chat, true);
                 
@@ -5127,6 +5117,7 @@ function sendVoicePopup() {
                 chat.messages.push({
                     text: voiceHtml,
                     isSelf: true,
+            isFailed:!!chat.isUserBlocked,isContextDisabled:!!chat.isUserBlocked,deliveryReason:chat.isUserBlocked?'blocked':undefined,
                     time: vt.timeStr,
                     virtualDate: vt.dateStr,
                     virtualTimestamp: vt.ms,
@@ -6414,13 +6405,15 @@ function processBatchImport(text) {
 function sendStickerMsg(sticker) {
     if (!currentChatId) return;
     const chat = chatList.find(c => c.id === currentChatId);
+    if(!chat||window.MiuContacts?.beforeSend(chat)===false)return;
     if (chat) {
         // 【新增修复】统一使用虚拟时间快照
         const vt = window.getVirtualTimeData(chat, true);
         
         chat.messages.push({ 
             text: `<img src="${sticker.src}" class="chat-sticker-img">`, 
-            isSelf: true, 
+            isSelf: true,
+            isFailed:!!chat.isUserBlocked,isContextDisabled:!!chat.isUserBlocked,deliveryReason:chat.isUserBlocked?'blocked':undefined,
             time: vt.timeStr,
             virtualDate: vt.dateStr,
             virtualTimestamp: vt.ms,
@@ -7667,12 +7660,14 @@ function sendPhotoMsg() {
     const photoHtml = `<img src="${fixedImgUrl}" class="photo-msg-img" data-desc="${displayDesc}" onclick="showPhotoDescription(this.dataset.desc, event)">`;
 
     const chat = chatList.find(c => c.id === currentChatId);
+    if(!chat||window.MiuContacts?.beforeSend(chat)===false)return;
     if (chat) {
         const vt = window.getVirtualTimeData(chat, true);
         
         chat.messages.push({
             text: photoHtml,
             isSelf: true,
+            isFailed:!!chat.isUserBlocked,isContextDisabled:!!chat.isUserBlocked,deliveryReason:chat.isUserBlocked?'blocked':undefined,
             time: vt.timeStr,
             virtualDate: vt.dateStr,
             virtualTimestamp: vt.ms,
@@ -7730,12 +7725,13 @@ async function handleNativeAlbumSelect(input) {
 }
 
 function sendDirectPhoto(value, chat = chatList.find(item => item.id === currentChatId)) {
-    if (!chat) return;
+    if (!chat||window.MiuContacts?.beforeSend(chat)===false) return;
     const images = Array.isArray(value) ? value : [value];
     const vt = window.getVirtualTimeData(chat, true);
     const message = {
         text: images.map(url => `<img src="${MiuApi.escapeHtml(url)}" class="album-msg-img" alt="照片">`).join(''),
         isSelf: true,
+            isFailed:!!chat.isUserBlocked,isContextDisabled:!!chat.isUserBlocked,deliveryReason:chat.isUserBlocked?'blocked':undefined,
         time: vt.timeStr,
         virtualDate: vt.dateStr,
         virtualTimestamp: vt.ms,
@@ -9630,7 +9626,7 @@ function saveToHistory(chat, text, isSelf) {
 // 【新增辅助函数】提取干净的聊天上下文
 function getCleanChatContext(chat, limit = 20) {
     // 过滤掉加载中或隐藏的消息
-    const validMsgs = chat.messages.filter(m => !m.isLoading && !m.isHidden).slice(-limit);
+    const validMsgs = chat.messages.filter(m => !m.isLoading && !m.isHidden && !m.isFailed && !m.isContextDisabled).slice(-limit);
     
     return validMsgs.map(m => {
         let cleanText = m.text;
@@ -11731,353 +11727,7 @@ function captureVideoFrame() {
     return canvas.toDataURL('image/jpeg', 0.5); 
 }
 
-/* ========================================= */
-/* ★★★ 新增：双向拉黑与好友验证拉扯功能 (终极修复版) ★★★ */
-/* ========================================= */
-
-// 1. 劫持原有的 openChatSettings 函数，动态插入拉黑和记录按钮
-const originalOpenChatSettings = window.openChatSettings;
-window.openChatSettings = function() {
-    if (typeof originalOpenChatSettings === 'function') originalOpenChatSettings();
-    
-    setTimeout(() => {
-        const chat = chatList.find(c => c.id === currentChatId);
-        if (!chat) return;
-
-        const btnRow = document.querySelector('.settings-btns-row');
-        if (btnRow) {
-            // ★ 修改：查找是否已经插入了双按钮容器
-            let actionRow = document.getElementById('extraActionRow');
-            if (!actionRow) {
-                // 如果没有，则在 btnRow 后面插入一个左右并排的 Flex 容器
-                btnRow.insertAdjacentHTML('afterend', `
-                    <div id="extraActionRow" style="display: flex; gap: 10px; margin-top: 15px;">
-                        <div class="block-chat-btn" id="blockCharBtn" onclick="toggleBlockChar()" style="flex: 1; margin-top: 0;">拉黑该角色</div>
-                        <div class="block-chat-btn" id="singleDataBtn" onclick="openSingleChatDataModal()" style="flex: 1; margin-top: 0; background: #f0f0f0; color: #333; border: 1px solid #ddd;">聊天记录</div>
-                    </div>
-                `);
-            }
-            
-            // 更新拉黑按钮的状态
-            let blockBtn = document.getElementById('blockCharBtn');
-            if (blockBtn) {
-                if (chat.isBlocked) {
-                    blockBtn.innerText = "解除拉黑";
-                    blockBtn.classList.add('blocked');
-                } else {
-                    blockBtn.innerText = "拉黑该角色";
-                    blockBtn.classList.remove('blocked');
-                }
-            }
-        }
-    }, 50);
-};
-
-
-// 2. 核心 AI 生成逻辑 
-async function fetchFriendRequestMsg(chat, actionContext) {
-    const apiKey = document.getElementById('apiKey').value;
-    const endpoint = document.getElementById('apiEndpoint').value;
-    const model = document.getElementById('apiModel').value;
-
-    let defaultMsg = "马上把我加回来。";
-    if (!apiKey) return defaultMsg;
-
-    const recentChat = typeof getCleanChatContext === 'function' ? getCleanChatContext(chat, 15) : "";
-    const wbContext = typeof getWorldBookContext === 'function' ? getWorldBookContext(chat, recentChat) : "";
-
-    // ★★★ 核心修复：单独提取验证框内的专属拉扯记录 ★★★
-    const verifyHistory = chat.messages
-        .filter(m => m.isHidden && m.contentDescription && (m.contentDescription.includes('验证') || m.contentDescription.includes('拉黑')))
-        .slice(-10)
-        .map(m => m.contentDescription)
-        .join('\n');
-
-    // ★★★ 强化提示词：让 AI 认清自己被拉黑的现实 ★★★
-    const systemPrompt = `
-${PROMPT_LIB.core.replace(/{{char}}/g, chat.name)}
-${PROMPT_LIB.dynamic}
-${PROMPT_LIB.antiStereotype}
-
-【系统最高指令：当前极度特殊情境】
-你是“${chat.name}”。
-注意：你已经被用户（我）**无情地拉黑（加入黑名单）**了！微信的正常对话已经彻底切断！
-你现在唯一能做的，就是隔着冰冷的【好友验证申请框】给用户发附加留言，试图引起对方注意。
-
-${getFullPersona(chat)}
-${wbContext ? `【世界观】：\n${wbContext}\n` : ''}
-
-【参考 - 拉黑前你们最后的正常聊天记录】：
-${recentChat}
-
-${verifyHistory ? `【重要 - 你们目前在验证框内的留言拉扯记录】：\n${verifyHistory}\n` : ''}
-
-【任务强制要求】：
-1. 认清现实：**你们依然是拉黑状态！绝对不要以为用户同意加你为好友了！** 用户的任何回复都是隔着验证框拒绝你时的留言。如果用户挑衅说“现在不是还能说话吗”，你必须反驳“这叫说话？有种把我从黑名单放出来”之类的，绝对不能顺着对方觉得还能聊天！
-2. 字数必须控制在 10-80 字以内，短促有力，符合社交软件被拉黑时发验证消息的真实习惯。
-3. **直接输出你想说的那句话，不要带任何引号，不要返回 JSON，纯文本即可！**
-`;
-
-    try {
-        const response = await fetch(`${endpoint}/chat/completions`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-            body: JSON.stringify({
-                model: model,
-                messages:[
-                    { role: "system", content: systemPrompt },
-                    { role: "user", content: actionContext } // 这里才是具体的动作提示
-                ],
-                temperature: 0.85,
-                max_tokens: parseInt(document.getElementById('apiMaxTokens').value) || 1024
-            })
-        });
-
-        if (!response.ok) {
-            const errData = await response.json().catch(()=>({}));
-            console.error("API请求失败:", response.status, errData);
-            return "（对方发来了一条申请，但信号似乎中断了...）";
-        }
-
-        const data = await response.json();
-        if (!data.choices || data.choices.length === 0) return defaultMsg;
-
-        let msg = data.choices[0].message.content.trim();
-        msg = msg.replace(/^["'「『]|["'」』]$/g, ''); 
-        return msg || defaultMsg;
-    } catch (e) {
-        console.error("生成好友验证消息失败:", e);
-        return "（网络连接失败，未获取到对方的留言）";
-    }
-}
-
-
-// 3. 点击拉黑按钮逻辑
-let tempFriendRequestChatId = null;
-
-window.toggleBlockChar = function() {
-    const chat = chatList.find(c => c.id === currentChatId);
-    if (!chat) return;
-
-    if (chat.isBlocked) {
-        chat.isBlocked = false;
-        alert("已解除拉黑");
-        document.getElementById('blockCharBtn').innerText = "拉黑该角色";
-        document.getElementById('blockCharBtn').classList.remove('blocked');
-    } else {
-        if (confirm("确定要拉黑Ta吗？")) {
-            chat.isBlocked = true;
-            document.getElementById('blockCharBtn').innerText = "解除拉黑";
-            document.getElementById('blockCharBtn').classList.add('blocked');
-            
-            if (typeof closeChatSettings === 'function') closeChatSettings(); 
-            
-            setTimeout(async () => {
-                const checkChat = chatList.find(c => c.id === currentChatId);
-                if (checkChat && checkChat.isBlocked) {
-                    const aiMsg = await fetchFriendRequestMsg(checkChat, "你刚刚发现你发出的消息被拒收了，提示已被对方加入黑名单。请立刻发一句【好友验证申请】质问或挽留对方。");
-                    if (checkChat.isBlocked) {
-                        // ★ 核心修复：使用系统的虚拟时区时间
-                        const vtAi = window.getVirtualTimeData(checkChat, false);
-                        checkChat.messages.push({
-                            text: aiMsg,
-                            isSelf: false,
-                            time: vtAi.timeStr,
-                            virtualDate: vtAi.dateStr,
-                            virtualTimestamp: vtAi.ms,
-                            timestamp: Date.now(),
-                            isHidden: true,
-                            contentDescription: `[被拉黑后，对方发来的好友验证申请]：${aiMsg}`
-                        });
-                        saveData();
-
-                        showFriendRequestModal(checkChat, aiMsg);
-                    }
-                }
-            }, 2000); 
-        }
-    }
-    saveData();
-};
-
-
-// 4. 弹窗 UI 控制
-function showFriendRequestModal(chat, contentText) {
-    tempFriendRequestChatId = chat.id;
-
-    document.getElementById('fr-avatar').src = chat.avatar;
-    document.getElementById('fr-name').innerText = chat.name;
-    
-    document.getElementById('fr-message-content').innerHTML = `<div style="color:#444;">${contentText}</div>`;
-    document.getElementById('fr-reply-area').style.display = 'none'; 
-    document.getElementById('fr-reply-input').value = '';
-    
-    document.getElementById('friend-request-overlay').classList.add('show');
-    if (navigator.vibrate) {
-        try { navigator.vibrate([200, 100, 200]); } catch(err) {}
-    }
-}
-
-window.acceptFriendRequest = function() {
-    if (tempFriendRequestChatId) {
-        const chat = chatList.find(c => c.id === tempFriendRequestChatId);
-        if (chat) {
-            chat.isBlocked = false;
-            
-            // ★ 核心修复：使用系统的虚拟时区时间
-            const vtUser = window.getVirtualTimeData(chat, true);
-            
-            chat.messages.push({
-                text: "你们已重新成为好友，现在可以开始聊天了",
-                isSelf: false,
-                time: vtUser.timeStr,
-                virtualDate: vtUser.dateStr,
-                virtualTimestamp: vtUser.ms,
-                timestamp: Date.now(),
-                type: 'system' 
-            });
-
-            chat.messages.push({
-                text: "（同意了你的好友申请）",
-                isSelf: true,
-                time: vtUser.timeStr,
-                virtualDate: vtUser.dateStr,
-                virtualTimestamp: vtUser.ms,
-                timestamp: Date.now() + 1,
-                isHidden: true,
-                contentDescription: "[系统剧情动作：用户刚刚同意了你的好友申请，把你从小黑屋（黑名单）放出来了！请立刻根据你的人设发一条消息反应此事（比如质问为什么拉黑、委屈、阴阳怪气、或者松了一口气）。]"
-            });
-
-            saveData();
-            
-            if (currentChatId === chat.id) renderMessages(chat);
-
-            const btn = document.getElementById('blockCharBtn');
-            if (btn) {
-                btn.innerText = "拉黑该角色";
-                btn.classList.remove('blocked');
-            }
-
-            setTimeout(() => {
-                const titleEl = document.getElementById('roomTitle');
-                if (titleEl && currentChatId === chat.id) {
-                    titleEl.innerText = "对方正在输入...";
-                }
-                generateAiReply(chat);
-            }, 1000);
-        }
-    }
-    
-    document.getElementById('friend-request-overlay').classList.remove('show');
-    tempFriendRequestChatId = null;
-    tempFriendRequestMsgCache = "";
-};
-
-
-window.rejectFriendRequest = function() {
-    document.getElementById('friend-request-overlay').classList.remove('show');
-    
-    const currentTargetId = tempFriendRequestChatId;
-    tempFriendRequestChatId = null;
-    
-    setTimeout(async () => {
-        const checkChat = chatList.find(c => c.id === currentTargetId);
-        if (checkChat && checkChat.isBlocked) {
-            const aiMsg = await fetchFriendRequestMsg(checkChat, "你刚才发了好友申请，但是对方无情地点击了【拒绝】！请再次发送申请，表达你的愤怒、崩溃或不甘。");
-            if (checkChat.isBlocked) {
-                // ★ 核心修复：使用系统的虚拟时区时间
-                const vtAi = window.getVirtualTimeData(checkChat, false);
-                checkChat.messages.push({
-                    text: aiMsg,
-                    isSelf: false,
-                    time: vtAi.timeStr,
-                    virtualDate: vtAi.dateStr,
-                    virtualTimestamp: vtAi.ms,
-                    timestamp: Date.now(),
-                    isHidden: true,
-                    contentDescription: `[被拒绝后，对方再次发来的好友验证申请]：${aiMsg}`
-                });
-                saveData();
-
-                showFriendRequestModal(checkChat, aiMsg);
-            }
-        }
-    }, 1000); 
-};
-
-
-// 7. 点击“回复”与发送逻辑 (修复了字体颜色和间距)
-window.toggleFrReply = function() {
-    const replyArea = document.getElementById('fr-reply-area');
-    const input = document.getElementById('fr-reply-input');
-    if (replyArea.style.display === 'none') {
-        replyArea.style.display = 'flex';
-        input.focus();
-    } else {
-        replyArea.style.display = 'none';
-    }
-};
-
-window.sendFriendRequestReply = async function() {
-    const input = document.getElementById('fr-reply-input');
-    const text = input.value.trim();
-    if (!text) return;
-
-    if (!tempFriendRequestChatId) return;
-    const chat = chatList.find(c => c.id === tempFriendRequestChatId);
-    if (!chat) return;
-
-    input.value = '';
-    document.getElementById('fr-reply-area').style.display = 'none';
-    
-    const contentEl = document.getElementById('fr-message-content');
-    contentEl.innerHTML += `<div style="margin-top:4px; color:#444;">我回复：${text}</div>`;
-    
-    // ★ 核心修复：使用系统的虚拟时区时间
-    const vtUser = window.getVirtualTimeData(chat, true);
-    chat.messages.push({
-        text: text,
-        isSelf: true,
-        time: vtUser.timeStr,
-        virtualDate: vtUser.dateStr,
-        virtualTimestamp: vtUser.ms,
-        timestamp: Date.now(),
-        isHidden: true,
-        contentDescription: `[你在好友验证框回复对方]：${text}`
-    });
-    saveData();
-
-    const loadingId = 'fr-loading-' + Date.now();
-    contentEl.innerHTML += `<div id="${loadingId}" style="margin-top:4px; color:#999; font-size:12px;">对方正在输入...</div>`;
-    contentEl.scrollTop = contentEl.scrollHeight;
-
-    const actionContext = `对方没有同意加你为好友，而是隔着验证框冷冷地回复了你一句：“${text}”。请立刻对这句话进行反击或回应！（记住：你现在依然在黑名单里，你们还没有和好！）`;
-    
-    const aiMsg = await fetchFriendRequestMsg(chat, actionContext);
-    
-    if (chat.isBlocked) {
-        const loadingEl = document.getElementById(loadingId);
-        if (loadingEl) loadingEl.remove();
-
-        contentEl.innerHTML += `<div style="margin-top:4px; color:#444;">${aiMsg}</div>`;
-        contentEl.scrollTop = contentEl.scrollHeight;
-
-        // ★ 核心修复：使用系统的虚拟时区时间
-        const vtAi = window.getVirtualTimeData(chat, false);
-        chat.messages.push({
-            text: aiMsg,
-            isSelf: false,
-            time: vtAi.timeStr,
-            virtualDate: vtAi.dateStr,
-            virtualTimestamp: vtAi.ms,
-            timestamp: Date.now(),
-            isHidden: true,
-            contentDescription: `[对方在好友验证框继续留言]：${aiMsg}`
-        });
-        saveData();
-    }
-};
-
+/* Contact verification is handled by contacts.js. */
 
 /* ========================================= */
 /* ★★★ 解黑答题 (Security Quiz) 隐式思考版 ★★★ */

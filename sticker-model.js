@@ -19,5 +19,8 @@
   return {items:next,added,duplicate,invalid};
  }
  function filter(items,group='all',query='') {let list=items.slice();if(group==='recent')list=list.filter(s=>s.lastUsedAt||s.lastUsedTime).sort((a,b)=>(b.lastUsedAt||b.lastUsedTime||0)-(a.lastUsedAt||a.lastUsedTime||0)).slice(0,24);else if(group==='ungrouped')list=list.filter(s=>!s.category||['默认','Default'].includes(s.category));else if(group!=='all')list=list.filter(s=>s.category===group);const q=query.trim().toLocaleLowerCase();return list.filter(s=>!q||(s.name+' '+(s.category||'')).toLocaleLowerCase().includes(q));}
- const api={source,parse,normalize,merge,filter,uid};root.ExpressionLibrary=api;if(typeof module!=='undefined')module.exports=api;
+ function enabled(chat){return chat?.stickerMatchingEnabled!==false;}
+ function available(chat,items){return enabled(chat)?(Array.isArray(items)?items:[]).filter(s=>source(s.src)&&!(chat.disabledStickerCategories||[]).includes(s.category)):[];}
+ function match(chat,items,name){const key=String(name||'').trim();if(!key)return null;const rows=available(chat,items),exact=rows.find(s=>s.name===key);if(exact)return exact;const partial=rows.filter(s=>String(s.name).includes(key));return partial.length===1?partial[0]:null;}
+ const api={source,parse,normalize,merge,filter,uid,enabled,available,match};root.ExpressionLibrary=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

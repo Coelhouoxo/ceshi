@@ -14,3 +14,7 @@ test('reimports skip duplicates, preserve existing metadata, and use the chosen 
 test('recent, ungrouped and text filters retain stable original data',()=>{
  const rows=[{id:1,name:'笑',category:'默认',lastUsedAt:0},{id:2,name:'哭',category:'心情',lastUsedAt:20},{id:3,name:'开心',category:'心情',lastUsedAt:50}];assert.deepEqual(M.filter(rows,'recent').map(s=>s.id),[3,2]);assert.deepEqual(M.filter(rows,'ungrouped').map(s=>s.id),[1]);assert.deepEqual(M.filter(rows,'心情','开心').map(s=>s.id),[3]);assert.equal(rows[0].id,1);
 });
+test('matching defaults on, is isolated per contact, respects allowed groups and never chooses an unrelated fallback',()=>{
+ const rows=[{name:'开心',src:'https://example.com/a.gif',category:'日常'},{name:'开心大笑',src:'https://example.com/b.gif',category:'日常'},{name:'委屈',src:'https://example.com/c.gif',category:'情绪'}];
+ assert.equal(M.enabled({}),true);assert.equal(M.match({},rows,'开心').name,'开心');assert.equal(M.match({stickerMatchingEnabled:false},rows,'开心'),null);assert.equal(M.match({disabledStickerCategories:['日常']},rows,'开心'),null);assert.equal(M.match({},rows,'不存在'),null);assert.equal(M.match({},rows,'开'),null);assert.equal(M.match({},rows,'委').name,'委屈');assert.equal(rows.length,3);
+});
