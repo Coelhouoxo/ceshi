@@ -62,3 +62,7 @@
 - 148 tests passed, including uploaded-avatar preservation and vector consistency regressions; live checks follow publication.
 
 - Post-deploy checks confirmed Home title and its unstyled button both retain 750/34px/40px typography; clicking hides Music and returns to desktop. Player canvas top=0, outer padding=0, only one song action menu remains. Queue exposes the dark app canvas. Share avatars load with no music-cover fallback; uploaded-image regression tests preserve distinct PNG/JPEG data URLs. Centered the player handle independently of the removed duplicate menu, and refined the lyric quotation glyph.
+
+### Collapse navigation and repeat icon correction
+- Queue, lyric and main player are internal views of one player, not browsing-history destinations. Internal navigation no longer pushes these views onto history; queue close replaces its view. The collapse chevron now searches for the most recent non-player route and restores its scroll, with Home as the empty-history fallback. This also handles histories containing old player/queue entries.
+- Replaced the repeat mark with two rounded outer arrow paths, and added a central 1 in the active single-song state. Kept the existing toggle behavior and accessible pressed state.

@@ -18,6 +18,8 @@
  const lyricAt=(rows,seconds)=>rows[lyricIndex(rows,seconds)]?.text||'';
  const time=seconds=>{seconds=Math.max(0,Math.floor(Number(seconds)||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;};
  function clampPosition(x,y,width,height,view){const left=view.left||0,top=view.top||0;return {x:Math.max(left+8,Math.min(Number(x)||0,left+view.width-width-8)),y:Math.max(top+8,Math.min(Number(y)||0,top+view.height-height-8))};}
+ const isPlayerRoute=name=>['player','lyrics','queue'].includes(name);
+ function collapsePlayerHistory(entries=[]){for(let i=entries.length-1;i>=0;i--)if(entries[i]?.name&&!isPlayerRoute(entries[i].name))return {route:{...entries[i]},history:entries.slice(0,i)};return {route:{name:'home'},history:[]};}
  function normalize(raw={}){return {version:1,tracks:(raw.tracks||[]).filter(t=>t&&!t.isKeepAlive&&t.id!=='keep-alive-track').map(track),playlists:(raw.playlists||[]).map(p=>({id:String(p.id||uid()),name:String(p.name||'新建歌单'),description:String(p.description||''),cover:imageURL(p.cover),ids:Array.isArray(p.ids)?p.ids.map(String):[]})),recent:Array.isArray(raw.recent)?raw.recent.map(String).slice(0,40):[],settings:{continuous:true,quality:'standard',lyrics:true,...raw.settings},position:raw.position||null,session:raw.session?.status==='active'?raw.session:null,currentId:raw.currentId?String(raw.currentId):null};}
  const canDeliver=c=>!!c&&!c.isBlocked&&!c.isUserBlocked;
  function invitation(raw,now=Date.now()){
@@ -32,5 +34,5 @@
   return {...raw,status:map[action],updatedAt:now};
  }
  function playlistId(value){const s=String(value||'').trim();if(/^\d+$/.test(s))return s;try{const u=new URL(s);if(!/(^|\.)music\.163\.com$/.test(u.hostname)&&u.hostname!=='163cn.tv')return '';return s.match(/[?&]id=(\d+)/)?.[1]||s.match(/playlist\/(\d+)/)?.[1]||'';}catch{return '';}}
- const api={uid,safeURL,imageURL,track,parseLRC,lyricIndex,lyricAt,time,clampPosition,normalize,canDeliver,invitation,transitionInvite,playlistId};root.MusicModel=api;if(typeof module!=='undefined')module.exports=api;
+ const api={isPlayerRoute,collapsePlayerHistory,uid,safeURL,imageURL,track,parseLRC,lyricIndex,lyricAt,time,clampPosition,normalize,canDeliver,invitation,transitionInvite,playlistId};root.MusicModel=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
