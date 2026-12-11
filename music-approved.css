@@ -296,3 +296,5 @@
 
 #musicApp.mu-dark .mu-floating-player-top>.mu-icon{--lg-fill:linear-gradient(155deg,#ffffff26,#ffffff0a 60%,#ffffff1c);--lg-shadow:inset 0 .6px .7px #ffffff50,0 3px 12px #0010230d}
 #musicApp .mu-floating-player-top>.mu-spacer{width:34px;flex:none}
+
+#musicApp .mu-floating-player-top>.mu-handle{position:absolute;left:50%;top:3px;translate:-50% 0;margin:0!important}
