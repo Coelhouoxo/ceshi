@@ -267,3 +267,14 @@
 #musicApp .mu-search-page>.mu-row{min-height:64px}
 /* Keep transport labels readable without adding a continuous bottom bar. */
 #musicApp .mu-chrome .lg-surface,#musicSheet .mu-chrome .lg-surface{--lg-fill:linear-gradient(155deg,#ffffffc9,#ffffff96 54%,#ffffffbd)}
+
+/* Protect text at the center while keeping the capsule rim optically clear. */
+#musicApp .mu-chrome .lg-optics:before,#musicSheet .mu-chrome .lg-optics:before{background:radial-gradient(ellipse at center,#fffffff0 0,#ffffffde 62%,#ffffff80 100%)}
+:is(#musicApp,#musicTogether) :is(.mu-progress,.mu-volume)>input[type=range]{appearance:none;-webkit-appearance:none;display:block;flex:1;width:100%;height:20px;margin:0;padding:0;border:0;background:transparent!important;outline-offset:4px;cursor:pointer}
+:is(#musicApp,#musicTogether) :is(.mu-progress,.mu-volume)>input[type=range]::-webkit-slider-runnable-track{height:4px;border:0;border-radius:999px;background:linear-gradient(to right,#e0e9f5 0 var(--mu-fill,0%),#ffffff3d var(--mu-fill,0%) 100%)}
+:is(#musicApp,#musicTogether) :is(.mu-progress,.mu-volume)>input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:11px;height:11px;margin-top:-3.5px;border:0;border-radius:50%;background:#e0e9f5;box-shadow:0 1px 3px #00000013}
+:is(#musicApp,#musicTogether) :is(.mu-progress,.mu-volume)>input[type=range]::-moz-range-track{height:4px;border:0;border-radius:999px;background:#ffffff3d}
+:is(#musicApp,#musicTogether) :is(.mu-progress,.mu-volume)>input[type=range]::-moz-range-progress{height:4px;border-radius:999px;background:#e0e9f5}
+:is(#musicApp,#musicTogether) :is(.mu-progress,.mu-volume)>input[type=range]::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#e0e9f5}
+#musicTogether .mu-progress>input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#7088a6 0 var(--mu-fill,0%),#b3bed04d var(--mu-fill,0%) 100%)}
+#musicTogether .mu-progress>input[type=range]::-webkit-slider-thumb{background:#7088a6}
