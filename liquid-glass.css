@@ -31,3 +31,24 @@ button.lg-surface[data-glass-pressed]{scale:1.045;--lg-fill:linear-gradient(150d
 .ios-api-search.lg-surface,.ios-api-bar>button.lg-surface{border-radius:999px!important}
 .ios-api-bar>button.lg-surface{min-height:42px;padding:9px 13px}
 @media(prefers-reduced-transparency:reduce){.lg-tab-lens{backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* Clear refractive glass: the sampled DOM layer replaces the old double blur. */
+:root,:host{--lg-fill:linear-gradient(155deg,#ffffff2b,#ffffff0a 54%,#ffffff1a);--lg-backdrop:blur(.6px) saturate(1.2)}
+.lg-relative{position:relative}
+:is(body,#musicApp) .lg-surface.lg-surface{-webkit-backdrop-filter:blur(.6px) saturate(1.2)!important;backdrop-filter:var(--lg-backdrop)!important}
+:is(body,#musicApp) .lg-refracted.lg-refracted{isolation:isolate;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lg-optics{position:absolute;inset:0;z-index:-1;display:block;pointer-events:none;overflow:hidden;border-radius:inherit;contain:layout paint;isolation:isolate}
+.lg-scene-paint{position:absolute;inset:0;display:block;pointer-events:none;overflow:visible;border-radius:inherit}
+.lg-scene-paint>*{pointer-events:none!important;user-select:none!important}
+.lg-optics:before,.lg-optics:after{content:'';position:absolute;inset:0;pointer-events:none}
+.lg-optics:before{z-index:1;background:var(--lg-fill);border-radius:inherit}
+.lg-optics:after{z-index:2;background:var(--lg-rim-image) center/100% 100% no-repeat}
+.lg-tab-lens.lg-refracted{background:transparent!important;--lg-fill:linear-gradient(165deg,#ffffff26,#606c801a);isolation:isolate}
+:is(body,#musicApp) #musicTogether.lg-refracted{--lg-fill:linear-gradient(150deg,#ffffff57,#edf2f824 58%,#ffffff3b)}
+.mu-tabs[data-lg-hover="0"]>button:nth-of-type(1),.mu-tabs[data-lg-hover="1"]>button:nth-of-type(2),.mu-tabs[data-lg-hover="2"]>button:nth-of-type(3),.mu-tabs[data-lg-hover="3"]>button:nth-of-type(4){scale:1.12;color:#fa2d55!important}
+.mu-tabs>button{transition:scale .2s cubic-bezier(.2,.8,.2,1),color .2s}
+:host .glass:is(.name,.input-capsule,.add,.back,.video,.jump){--liquid-tint:linear-gradient(150deg,#ffffff2b,#ffffff09 56%,#ffffff1d);--liquid-rim-strength:1}
+@media(prefers-reduced-transparency:reduce){:is(body,#musicApp) .lg-surface.lg-surface{background:#f3f4f7!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.lg-optics{display:none}}
+@media(prefers-reduced-motion:reduce){.mu-tabs>button{transition:none!important;scale:1!important}}
+.lg-scene-base{position:absolute;display:block;pointer-events:none;background-repeat:no-repeat}
+/* Sampled copies never participate in interaction or application queries. */
+.lg-optics [disabled]{cursor:inherit!important}

@@ -31,4 +31,13 @@
 
 `floating-controls.js/css` 同时覆盖聊天设置、世界书、API 设置、个人设置、面具、相册、钱包、好友验证、新建角色和线下设置的顶部导航。首屏通过测量原导航高度避让；滚动容器占满原导航区域，所以内容可从胶囊间的空隙直接露出。大标题仍属于滚动内容。聊天自身已有独立浮动控件，移除顶部整幅雾层并保留各自的实时折射层。
 
-验证包含 138 项 Node 测试，以及单独 DOM 流程：导航脱离布局与首屏避让、标题保留、移动控件后事件仍有效、Shadow DOM 样式、新建歌单的真实保存、选曲与封面、待播清单、单曲循环时手动切歌、分享预览。实际封面/歌曲/歌词由用户与音乐源提供，不把预览示例歌曲写成假在线数据。
+验证包含 139 项 Node 测试，以及单独 DOM 流程：导航脱离布局与首屏避让、标题保留、移动控件后事件仍有效、Shadow DOM 样式、新建歌单的真实保存、选曲与封面、待播清单、单曲循环时手动切歌、分享预览。实际封面/歌曲/歌词由用户与音乐源提供，不把预览示例歌曲写成假在线数据。
+
+实屏检查：聊天设置顶部背景透明、无整幅滤镜；滚动 312px 后顶部胶囊位置保持不变，胶囊间命中的是实际设置行（cs-label），内容真实经过空隙。另补严格浏览器全局启动检查，恢复导入入口后核对所有桌面与导入/播放器入口。
+
+### Clear refraction adaptation — 2026-12-11
+- Adapted continuous geometry, circular shoulder displacement and key/fill reflections from Tangerine-29/MetalTabbar, revision d9ae43ee423d0761d4d6fef335410d045cdd4dfa; preserved MIT notice in third-party/metaltabbar-LICENSE. Its current shader comments mention iOS 27 captures; this adaptation does not claim those are iOS 26 measurements.
+- glass-optics.js shares the numerical optics between light-DOM Music/settings controls, shadow chat controls and desktop Dock. glass-scene.js samples visible DOM fragments behind controls, strips IDs/actions/live hooks and renders inert copies through SVG displacement. No screenshots or external capture service.
+- Reduced native-plus-SVG double blur to subpixel blur for small controls. Selected tab lens uses zero blur and its own scene sample. Reduced-transparency preference clears scene copies and restores an opaque fallback.
+- Browser implementations and native Metal remain different rendering systems. tools/glass-lab.html is a visual diagnostic, not an approved Music layout replacement.
+- All 144 Node tests passed, including strict Music startup and numerical optics checks. Live browser verification recorded after deployment below.

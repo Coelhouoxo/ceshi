@@ -45,3 +45,5 @@
 #musicSheet .mu-floating-sheet-nav>h2,#musicSheet:not(.mu-full-page) .mu-sheet>.mu-header>h2{position:absolute;left:50%;translate:-50% 0;max-width:calc(100% - 116px);width:max-content}
 #musicSheet.mu-alert-overlay .mu-header>h2{position:static;translate:none;max-width:100%;width:100%}
 :host .surface{--history-mask:linear-gradient(#000 0,#000 calc(100% - 65px),#000d 100%)}
+
+.fc-header .fc-title:empty{visibility:hidden!important;padding:0!important;min-height:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important}

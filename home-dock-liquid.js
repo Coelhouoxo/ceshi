@@ -1,12 +1,12 @@
 /* Desktop liquid/frosted Dock. Geometry is rebuilt only when its size changes. */
 (() => {
  'use strict';
- const dock=document.querySelector('.miu-dock');if(!dock)return;
+ const optical=window.MiuGlassOptics;const dock=document.querySelector('.miu-dock');if(!dock)return;
  const ns='http://www.w3.org/2000/svg',element=(tag,attrs={})=>{const n=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
  const svg=element('svg',{width:0,height:0,'aria-hidden':'true'});svg.style.cssText='position:absolute;pointer-events:none';
  const defs=element('defs'),filter=element('filter',{id:'desktop-dock-lens',filterUnits:'userSpaceOnUse',x:-18,y:-18,'color-interpolation-filters':'sRGB'});
- const field=element('feImage',{result:'rimField',preserveAspectRatio:'none'}),blur=element('feGaussianBlur',{in:'SourceGraphic',stdDeviation:2.4,result:'frost'});
- filter.append(field,blur,element('feDisplacementMap',{in:'frost',in2:'rimField',scale:24,xChannelSelector:'R',yChannelSelector:'G',result:'refracted'}),element('feColorMatrix',{in:'refracted',type:'saturate',values:1.12}));defs.append(filter);svg.append(defs);document.querySelector('.miu-home').append(svg);
+ const field=element('feImage',{result:'rimField',preserveAspectRatio:'none'}),blur=element('feGaussianBlur',{in:'SourceGraphic',stdDeviation:.35,result:'frost'});
+ filter.append(field,blur,element('feDisplacementMap',{in:'frost',in2:'rimField',scale:72,xChannelSelector:'R',yChannelSelector:'G',result:'bent'}),element('feOffset',{in:'bent',dx:-optical.bias,dy:-optical.bias,result:'refracted'}),element('feColorMatrix',{in:'refracted',type:'saturate',values:1.12}));defs.append(filter);svg.append(defs);document.querySelector('.miu-home').append(svg);
  const optics=document.createElement('span');optics.className='dock-liquid-optics';optics.setAttribute('aria-hidden','true');optics.inert=true;
  const lens=document.createElement('span'),wall=document.createElement('span'),glint=document.createElement('span'),tint=document.createElement('span');lens.className='dock-liquid-lens';wall.className='dock-liquid-wallpaper';glint.className='dock-liquid-glint';tint.className='dock-liquid-tint';lens.style.filter='url(#desktop-dock-lens)';lens.append(wall);optics.append(lens,tint,glint);dock.prepend(optics);
  let frame=0,lastGeometry='';
@@ -20,13 +20,7 @@
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');if(!ctx)return;
   const vectors=ctx.createImageData(w,h),shine=ctx.createImageData(w,h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const px=x+.5-w/2,py=y+.5-h/2,qx=Math.abs(px)-(w/2-radius),qy=Math.abs(py)-(h/2-radius),ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.hypot(ox,oy);
-   const distance=length+Math.min(Math.max(qx,qy),0)-radius,nx=length?ox/length*Math.sign(px):qx>qy?Math.sign(px):0,ny=length?oy/length*Math.sign(py):qx>qy?0:Math.sign(py);
-   const t=Math.max(0,Math.min(1,1+distance/15)),bend=t*t*(3-2*t),i=(y*w+x)*4;
-   vectors.data[i]=128-nx*bend*120;vectors.data[i+1]=128-ny*bend*120;vectors.data[i+2]=128;vectors.data[i+3]=255;
-   if(distance>0||distance<-10)continue;
-   const depth=-distance,direction=-nx*.45-ny*.89,bright=Math.exp(-((depth-.7)**2)/.7)*(.08+.68*Math.max(0,direction)**3+.32*Math.max(0,-direction)**4),shade=Math.exp(-((depth-2.4)**2)/2)*.12*Math.max(0,-direction)**2;
-   const high=bright>=shade;shine.data[i]=high?255:24;shine.data[i+1]=high?255:36;shine.data[i+2]=high?255:55;shine.data[i+3]=Math.round(255*Math.max(bright,shade));
+   const point=optical.sample(x+.5,y+.5,w,h,radius,'platter'),i=(y*w+x)*4;vectors.data[i]=128+point.dx/72*255;vectors.data[i+1]=128+point.dy/72*255;vectors.data[i+2]=128;vectors.data[i+3]=255;shine.data.set(point.light,i);
   }
   ctx.putImageData(vectors,0,0);field.setAttribute('href',canvas.toDataURL());field.setAttribute('width',w);field.setAttribute('height',h);filter.setAttribute('width',w+36);filter.setAttribute('height',h+36);
   ctx.putImageData(shine,0,0);optics.style.setProperty('--dock-rim','url('+canvas.toDataURL()+')');

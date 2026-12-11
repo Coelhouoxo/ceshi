@@ -2,7 +2,7 @@
    on browsers that cannot run an SVG filter on the native backdrop. */
 (() => {
 'use strict';
-let instanceId=0;
+let instanceId=0;const optical=window.MiuGlassOptics;
 
 function rimGeometry(x,y,w,h,r){
  const px=x-w/2,py=y-h/2;
@@ -18,7 +18,7 @@ function rimBend(distance,r,rimWidth=10){
 }
 function lensVector(x,y,w,h,r){
  const [distance,nx,ny]=rimGeometry(x,y,w,h,r);
- const bend=rimBend(distance,r);
+ const kind=w>150?'platter':'control';if(optical){const sample=optical.sample(x,y,w,h,r,kind);return [sample.dx,sample.dy];}const bend=rimBend(distance,r);
  return [-nx*bend,-ny*bend];
 }
 function luminance(data){
@@ -32,10 +32,10 @@ function luminance(data){
 }
 
 const profiles={
- control:{blur:.45,saturation:1.12,displacement:11,rimWidth:2.6},
- contact:{blur:.6,saturation:1.16,displacement:14,rimWidth:3.2},
- composer:{blur:.65,saturation:1.14,displacement:13,rimWidth:3.1},
- panel:{blur:5.2,saturation:1.17,displacement:17,rimWidth:10}
+ control:{blur:.25,saturation:1.12,displacement:72,rimWidth:2.6},
+ contact:{blur:.25,saturation:1.16,displacement:72,rimWidth:3.2},
+ composer:{blur:.35,saturation:1.14,displacement:72,rimWidth:3.1},
+ panel:{blur:1.6,saturation:1.17,displacement:72,rimWidth:10}
 };
 function create({host,root}){
  const doc=host.ownerDocument,view=doc.defaultView,ns='http://www.w3.org/2000/svg';
@@ -66,23 +66,8 @@ function create({host,root}){
   const reflections=ctx.createImageData(canvas.width,canvas.height);
   for(let y=0;y<canvas.height;y++){
    for(let x=0;x<canvas.width;x++){
-    const [distance,nx,ny]=rimGeometry((x+.5)/scale,(y+.5)/scale,w,h,r);
-    const bend=rimBend(distance,r,material.rimWidth),depth=Math.max(0,-distance);
-    const i=(y*canvas.width+x)*4;
-    const map=displacement.data;
-    map[i]=128-nx*bend*120;map[i+1]=128-ny*bend*120;map[i+2]=128;map[i+3]=255;
-    if(distance>0||depth>8)continue;
-    const direction=(-nx*.36-ny*.93);
-    const band=Math.exp(-((depth-.65)**2)/.49);
-    const broadGlint=Math.exp(-((depth-1.9)**2)/3.6)*.075*Math.max(0,direction)**4;
-    const glint=band*(.035+.51*Math.max(0,direction)**3+.37*Math.max(0,-direction)**5)+broadGlint;
-    const bevel=Math.exp(-((depth-2.6)**2)/2.9)*(.01+.10*Math.max(0,-direction)**2);
-    const shade=reflections.data;
-    const highlight=glint>=bevel;
-    shade[i]=highlight?255:16;
-    shade[i+1]=highlight?255:22;
-    shade[i+2]=highlight?255:36;
-    shade[i+3]=Math.round(255*(highlight?glint:bevel));
+    const point=optical.sample((x+.5)/scale,(y+.5)/scale,w,h,r,profile==='panel'?'panel':profile==='composer'?'platter':'control'),i=(y*canvas.width+x)*4,map=displacement.data;
+    map[i]=128+point.dx/optical.scale*255;map[i+1]=128+point.dy/optical.scale*255;map[i+2]=128;map[i+3]=255;reflections.data.set(point.light,i);
    }
   }
   ctx.putImageData(displacement,0,0);
@@ -96,7 +81,8 @@ function create({host,root}){
    element('feGaussianBlur',{in:'SourceGraphic',stdDeviation:material.blur,result:'softScene'}),
    element('feDisplacementMap',{in:'softScene',in2:'lensField',scale:material.displacement,xChannelSelector:'R',yChannelSelector:'G',result:'bentScene'})
   );
-  filter.append(element('feColorMatrix',{in:'bentScene',type:'saturate',values:material.saturation}));
+  filter.append(element('feOffset',{in:'bentScene',dx:-optical.bias,dy:-optical.bias,result:'centered'}));
+  filter.append(element('feColorMatrix',{in:'centered',type:'saturate',values:material.saturation}));
   defs.append(filter);
   const result={id,filter,reflection};
   maps.set(key,result);

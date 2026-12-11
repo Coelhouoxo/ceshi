@@ -214,3 +214,11 @@
 #musicSheet.mu-menu-popover .mu-sheet-body{padding:0;overflow:auto}
 #musicSheet.mu-menu-popover .mu-menu-item{min-height:40px;padding:10px 7px;font-size:13px;gap:12px}
 #musicSheet.mu-menu-popover .mu-menu-item>.mu-svg{width:18px;height:18px}
+
+/* Keep floating menus in viewport coordinates, independent of sheet flex layout. */
+#musicSheet.mu-menu-popover .mu-sheet{position:fixed!important}
+#musicSheet.mu-menu-popover .mu-sheet-body{padding:0!important}
+#musicSheet:has(.mu-new-playlist) .mu-sheet{height:90dvh}
+#musicSheet:not(.mu-full-page) .mu-sheet{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#musicApp .mu-player.mu-queue{margin-top:calc(var(--mu-top) + 54px);height:calc(100% - var(--mu-top) - 54px);min-height:calc(100% - var(--mu-top) - 54px);padding-top:calc(var(--mu-top) + 50px);padding-bottom:132px}
+#musicApp:has(.mu-queue) .mu-floating-player-top>button{display:none}
