@@ -255,3 +255,15 @@
 #musicSheet.mu-full-page>.mu-floating-sheet-nav>.mu-icon{position:relative!important;left:auto!important;top:auto!important;flex:none;width:42px;height:42px}
 #musicSheet.mu-full-page>.mu-floating-sheet-nav>h2{position:absolute!important;left:50%!important;top:50%;translate:-50% -50%;width:max-content;max-width:calc(100% - 116px);height:auto;margin:0}
 #musicSheet.mu-full-page .mu-page-sheet{background:#fff!important}
+
+#musicApp{overflow:hidden!important;overflow:clip!important}
+#musicSheet.mu-full-page>.mu-floating-sheet-nav{justify-content:space-between!important}
+#musicSheet .mu-sheet:has(.mu-share-selection,.mu-share-preview){height:min(640px,66dvh)}
+#musicSheet:not(.mu-full-page) .mu-sheet-body.mu-share-selection,#musicSheet:not(.mu-full-page) .mu-sheet-body.mu-share-preview{flex:1;min-height:0;display:flex;flex-direction:column}
+#musicSheet .mu-share-selection>.mu-primary,#musicSheet .mu-share-preview>.mu-primary{margin-top:auto!important;flex:none}
+#musicSheet .mu-share-selection input[type=checkbox]{border-radius:50%}
+#musicApp .mu-search-page .mu-row-copy b{font-size:16px;font-weight:500}
+#musicApp .mu-search-page>.mu-section-heading{margin-top:23px}
+#musicApp .mu-search-page>.mu-row{min-height:64px}
+/* Keep transport labels readable without adding a continuous bottom bar. */
+#musicApp .mu-chrome .lg-surface,#musicSheet .mu-chrome .lg-surface{--lg-fill:linear-gradient(155deg,#ffffffc9,#ffffff96 54%,#ffffffbd)}
