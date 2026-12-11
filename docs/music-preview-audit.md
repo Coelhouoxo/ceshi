@@ -41,3 +41,9 @@
 - Reduced native-plus-SVG double blur to subpixel blur for small controls. Selected tab lens uses zero blur and its own scene sample. Reduced-transparency preference clears scene copies and restores an opaque fallback.
 - Browser implementations and native Metal remain different rendering systems. tools/glass-lab.html is a visual diagnostic, not an approved Music layout replacement.
 - All 144 Node tests passed, including strict Music startup and numerical optics checks. Live browser verification recorded after deployment below.
+
+### Preview audit and performance correction — 2026-12-11, second pass
+- Compared Library, new-playlist sheet, player and queue against approved images: corrected Library row weight/dividers, player horizontal cover margins/top gap and transport glyph sizes, queue lower controls and overly transparent editing sheet. Account entry now has a profile summary; connected source keeps actual profile and grouped import/switch/disconnect actions. Unconnected QR source retains Music 05 structure.
+- Web refraction gain is now limited to 48% of corner radius with a 1.25px continuous rim onset, supersampled small-control maps and a 0.5px smoothed displacement field. The optical profile remains clear, rather than adding more scene blur. Insets hide subpixel edge seams.
+- Samples share sanitized template/computed-style caches across controls and scroll frames. Geometry reads finish before inserting sampled DOM. Hidden/opacity-zero controls are excluded; optical refresh is bounded to roughly 30fps and stops when idle. Playback clock text does not invalidate every glass surface.
+- Tests cover finite/symmetric vectors, neutral-map bias, continuous edge onset, small-control gain limit and strict Music startup. Browser/phone performance is device dependent; no native iOS rendering equivalence or phone FPS claim is made.

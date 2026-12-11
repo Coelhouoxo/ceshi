@@ -52,3 +52,7 @@ button.lg-surface[data-glass-pressed]{scale:1.045;--lg-fill:linear-gradient(150d
 .lg-scene-base{position:absolute;display:block;pointer-events:none;background-repeat:no-repeat}
 /* Sampled copies never participate in interaction or application queries. */
 .lg-optics [disabled]{cursor:inherit!important}
+
+/* Composite one clipped optical plane; an inset hides half-pixel sampling seams. */
+.lg-optics{clip-path:inset(.35px round var(--lg-radius,24px));backface-visibility:hidden}
+:host .liquid-optics{clip-path:inset(.35px round var(--liquid-radius,24px));contain:layout paint;backface-visibility:hidden}

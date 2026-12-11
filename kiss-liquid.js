@@ -42,7 +42,7 @@ function create({host,root}){
  const prefix='ki-lens-'+(++instanceId)+'-';
  const records=new Map(),maps=new Map();
  const transparency=view.matchMedia('(prefers-reduced-transparency: reduce)');
- let nextFilter=0,frame=0,warmup=0,started=false,disposed=false,background='',probe=null;
+ let nextFilter=0,frame=0,timer=0,lastPaint=0,warmup=0,started=false,disposed=false,background='',probe=null;
  const element=(tag,attrs)=>{
   const node=doc.createElementNS(ns,tag);
   for(const [key,value]of Object.entries(attrs))node.setAttribute(key,String(value));
@@ -75,11 +75,12 @@ function create({host,root}){
   ctx.putImageData(reflections,0,0);
   const reflection=canvas.toDataURL();
   const id=prefix+(++nextFilter);
-  const filter=element('filter',{id,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse',x:-28,y:-28,width:w+56,height:h+56,'color-interpolation-filters':'sRGB'});
+  const filter=element('filter',{id,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse',x:-18,y:-18,width:w+36,height:h+36,'color-interpolation-filters':'sRGB'});
   filter.append(
    element('feImage',{href:field,x:0,y:0,width:w,height:h,preserveAspectRatio:'none',result:'lensField'}),
+   element('feGaussianBlur',{in:'lensField',edgeMode:'duplicate',stdDeviation:.5,result:'smoothField'}),
    element('feGaussianBlur',{in:'SourceGraphic',stdDeviation:material.blur,result:'softScene'}),
-   element('feDisplacementMap',{in:'softScene',in2:'lensField',scale:material.displacement,xChannelSelector:'R',yChannelSelector:'G',result:'bentScene'})
+   element('feDisplacementMap',{in:'softScene',in2:'smoothField',scale:material.displacement,xChannelSelector:'R',yChannelSelector:'G',result:'bentScene'})
   );
   filter.append(element('feOffset',{in:'bentScene',dx:-optical.bias,dy:-optical.bias,result:'centered'}));
   filter.append(element('feColorMatrix',{in:'centered',type:'saturate',values:material.saturation}));
@@ -139,7 +140,7 @@ function create({host,root}){
   records.delete(target);
  }
  function update(){
-  frame=0;
+  frame=0;lastPaint=Date.now();
   if(disposed||!host.isConnected||doc.hidden)return;
   const room=host.closest('#chatRoom');if(room&&!room.classList.contains('active'))return;
   const surface=root.querySelector('.surface'),history=root.querySelector('.history');
@@ -158,6 +159,7 @@ function create({host,root}){
    const record=records.get(target)||makeRecord(target);
    const borderRadius=view.getComputedStyle(target).borderTopLeftRadius;
    const radius=Math.round(borderRadius.includes('%')?Math.min(w,h)/2:Math.min(parseFloat(borderRadius)||20,w/2,h/2));
+   record.optics.style.setProperty('--liquid-radius',radius+'px');
    const profile=target.matches('.tools')?'panel':target.matches('.input-capsule')?'composer':target.matches('.name')?'contact':'control';
    const material=shader(w,h,radius,profile);
    if(!material)continue;
@@ -178,7 +180,7 @@ function create({host,root}){
    }
   }
  }
- function schedule(){if(!disposed&&started&&!frame)frame=view.requestAnimationFrame(update);}
+ function schedule(){if(disposed||!started||frame||timer||doc.hidden)return;const wait=Math.max(0,32-(Date.now()-lastPaint));if(wait)timer=view.setTimeout(()=>{timer=0;if(!disposed)frame=view.requestAnimationFrame(update);},wait);else frame=view.requestAnimationFrame(update);}
  function setBackground(src){
   src=src||'';
   if(background===src)return;
@@ -219,7 +221,7 @@ function create({host,root}){
  }
  return {schedule,setBackground,invalidate,dispose(){
   disposed=true;
-  view.cancelAnimationFrame(frame);view.cancelAnimationFrame(warmup);
+  view.cancelAnimationFrame(frame);view.clearTimeout(timer);view.cancelAnimationFrame(warmup);
   resize?.disconnect();
   root.removeEventListener('scroll',schedule,true);
   root.removeEventListener('load',schedule,true);
