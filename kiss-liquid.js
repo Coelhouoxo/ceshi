@@ -32,10 +32,10 @@ function luminance(data){
 }
 
 const profiles={
- control:{blur:.25,saturation:1.12,displacement:72,rimWidth:2.6},
- contact:{blur:.25,saturation:1.16,displacement:72,rimWidth:3.2},
- composer:{blur:.35,saturation:1.14,displacement:72,rimWidth:3.1},
- panel:{blur:1.6,saturation:1.17,displacement:72,rimWidth:10}
+ control:{blur:.25,saturation:1.12,displacement:32,rimWidth:2.6},
+ contact:{blur:.25,saturation:1.16,displacement:32,rimWidth:3.2},
+ composer:{blur:.35,saturation:1.14,displacement:32,rimWidth:3.1},
+ panel:{blur:1.6,saturation:1.17,displacement:32,rimWidth:10}
 };
 function create({host,root}){
  const doc=host.ownerDocument,view=doc.defaultView,ns='http://www.w3.org/2000/svg';

@@ -249,3 +249,9 @@
 #musicSheet .mu-account-group>.mu-row:last-child{border-bottom:0;color:#ff3b30}
 #musicSheet .mu-account-group .mu-row-copy b{font-size:16px;font-weight:450}
 @media(max-height:740px){#musicApp .mu-player:not(.mu-queue) .mu-player-top-space{margin-bottom:22px}}
+
+/* Full-page sheet headers must stay outside the sheet flex layout. */
+#musicSheet.mu-full-page>.mu-floating-sheet-nav{position:absolute!important;left:24px!important;right:24px!important;top:calc(max(env(safe-area-inset-top),38px) + 13px)!important;bottom:auto!important;width:auto!important;height:42px!important;min-height:42px;flex:none;z-index:6}
+#musicSheet.mu-full-page>.mu-floating-sheet-nav>.mu-icon{position:relative!important;left:auto!important;top:auto!important;flex:none;width:42px;height:42px}
+#musicSheet.mu-full-page>.mu-floating-sheet-nav>h2{position:absolute!important;left:50%!important;top:50%;translate:-50% -50%;width:max-content;max-width:calc(100% - 116px);height:auto;margin:0}
+#musicSheet.mu-full-page .mu-page-sheet{background:#fff!important}
