@@ -320,3 +320,5 @@
 #musicTogether[data-tone=light]{--mu-ink:#fff;--lg-fill:linear-gradient(145deg,#172b42bb,#172b4270);background:#172b42aa;color:#fff}
 #musicTogether[data-tone=light] .mu-together-top,#musicTogether[data-tone=light] .mu-time{color:#ffffffc9}
 #musicTogether[data-tone=light] button{color:#fff}
+/* Invitation confirmation reuses the same readable native-style song card. */
+#musicSheet .mu-invite-profile+.mu-chat-card.mu-song-card{background:#b5b2b7;color:#fff}
