@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const commerceStyle=document.createElement('link');commerceStyle.rel='stylesheet';commerceStyle.href='commerce.css?v=3&layout=1';root.append(commerceStyle);
     const richStyle=document.createElement('link');richStyle.rel='stylesheet';richStyle.href='chat-cards.css?v=2';root.append(richStyle);
     const whiteStyle=document.createElement('link');whiteStyle.rel='stylesheet';whiteStyle.href='white-theme.css?v=2';root.append(whiteStyle);
-    const mcpStyle=document.createElement('link');mcpStyle.rel='stylesheet';mcpStyle.href='mcp/ios.css?v=3&layout=1';root.append(mcpStyle);const contactsStyle=document.createElement('link');contactsStyle.rel='stylesheet';contactsStyle.href='contacts.css?v=3';root.append(contactsStyle);
+    const mcpStyle=document.createElement('link');mcpStyle.rel='stylesheet';mcpStyle.href='mcp/ios.css?v=4&layout=1';root.append(mcpStyle);const contactsStyle=document.createElement('link');contactsStyle.rel='stylesheet';contactsStyle.href='contacts.css?v=3';root.append(contactsStyle);
     const extra = document.createElement('style');
     extra.textContent = `
         .contact-avatar,.contact .name{pointer-events:auto}
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const musicCardStyle=document.createElement('link');musicCardStyle.rel='stylesheet';musicCardStyle.setAttribute('data-keep-color','');musicCardStyle.href='music-chat.css?v=2';root.append(musicCardStyle);
+    const musicCardStyle=document.createElement('link');musicCardStyle.rel='stylesheet';musicCardStyle.setAttribute('data-keep-color','');musicCardStyle.href='music-chat.css?v=3';root.append(musicCardStyle);
     function cleanClone(node) {
         const clone = node.cloneNode(true);
         for (const el of [clone, ...clone.querySelectorAll('*')]) {

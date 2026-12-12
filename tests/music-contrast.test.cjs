@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{ink,luminance}=require('../music-contrast.js');
+test('floating labels choose white over the navy player and dark over light chat',()=>{assert.equal(ink([16,48,74]),'light');assert.equal(ink([255,255,255]),'dark');assert.equal(ink([244,244,248]),'dark');assert.equal(ink([25,25,30]),'light');assert.equal(ink([240,210,120]),'dark');});
+test('contrast uses linear-light luminance rather than raw RGB average',()=>{assert.equal(luminance([0,0,0]),0);assert.equal(luminance([255,255,255]),1);assert(luminance([128,128,128])<.22);assert(luminance([0,255,0])>luminance([255,0,0]));});

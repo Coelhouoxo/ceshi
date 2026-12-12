@@ -137,3 +137,6 @@
 
 /* Additional clearance for Android system bars. */
 .chat26-character-nav{padding-top:calc(10px + var(--android-top-offset,0px))}
+
+/* Legacy dialog titles must not introduce an opaque rectangular header. */
+.chat-sheet26 :is(.glass-popup-title,.photo-modal-title,.edit-header-title,.cat-popup-header,.wb-header){background:none!important;box-shadow:none!important}

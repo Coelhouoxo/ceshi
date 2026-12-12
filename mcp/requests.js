@@ -23,7 +23,7 @@
     closeModal?.();
     const previous=document.activeElement,overlay=document.createElement('div');
     overlay.id='mcp-request-dialog';overlay.className='mc-modal';
-    overlay.innerHTML=`<section class="mc-modal-sheet mc-picker-sheet" role="dialog" aria-modal="true" aria-label="${h(title)}"><header><span>${h(title)}</span><button type="button" aria-label="关闭">×</button></header><div class="mc-picker-body"></div></section>`;
+    overlay.innerHTML=`<section class="mc-modal-sheet mc-picker-sheet" role="dialog" aria-modal="true" aria-label="${h(title)}"><header><span>${h(title)}</span><button type="button" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button></header><div class="mc-picker-body"></div></section>`;
     document.body.append(overlay);window.MiuMCPIcons?.(overlay);
     const onKey=event=>{if(event.key==='Escape')close();if(event.key==='Tab'){const focusable=[...overlay.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href]')];const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};
     const close=()=>{document.removeEventListener('keydown',onKey);overlay.remove();if(closeModal===close)closeModal=null;previous?.focus?.();};

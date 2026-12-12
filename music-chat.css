@@ -1,11 +1,39 @@
-/* Shared by the regular chat and its Shadow DOM presentation. */
-.music-msg-bubble{padding:0!important;background:transparent!important;box-shadow:none!important;min-width:0!important}.mu-chat-card{width:260px;max-width:65vw;display:flex;align-items:center;gap:11px;padding:14px;border-radius:20px;background:linear-gradient(135deg,#d8dfebdd,#ecedf4dd);color:#24252a;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;box-sizing:border-box;text-align:left;overflow:hidden}.mu-chat-card .mu-art{width:49px;height:49px;border-radius:8px;flex-shrink:0}.mu-chat-card .mu-card-copy{min-width:0;flex:1}.mu-chat-card b{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu-chat-card small{font-size:11px;color:#83838e;display:block;margin-top:3px}.mu-chat-card .mu-card-play{width:31px;height:31px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fa2d55;color:white;flex-shrink:0}.mu-chat-card .mu-card-play .mu-svg{width:15px;height:15px}.mu-chat-card.mu-lyric-card{display:block;position:relative;padding:18px;background:linear-gradient(120deg,#cad7e6,#eef0f7)}.mu-lyric-card blockquote{font-size:17px;font-weight:550;margin:0 0 12px;white-space:pre-line;line-height:1.6;overflow-wrap:anywhere}.mu-lyric-card small{font-size:10px}.mu-chat-card.mu-invite-card .mu-card-play{background:#ffffff88;color:#fa2d55}.mu-chat-card.mu-failed{opacity:.6}
-.mu-chat-card .mu-art{object-fit:cover;aspect-ratio:1;display:block;background:#e7e9ef}
+/* One card implementation in the main document and the chat shadow root. */
+.music-msg-bubble{padding:0!important;background:transparent!important;box-shadow:none!important;min-width:0!important}
+.mu-chat-card,.mu-chat-card *{box-sizing:border-box}
+.mu-chat-card{width:282px;max-width:min(72vw,310px);display:flex;align-items:center;gap:10px;padding:11px;border-radius:16px;background:linear-gradient(135deg,#e9e9ee,#dedee5);color:#151519;cursor:pointer;font:13px/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC",sans-serif;text-align:left;overflow:hidden;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.mu-chat-card .mu-art{object-fit:cover;aspect-ratio:1;display:block;width:54px;height:54px;border-radius:7px;flex:none;background:#d9dce2;box-shadow:0 1px 3px #00000012}
+.mu-chat-card .mu-card-copy{min-width:0;flex:1;display:block}
+.mu-chat-card b{font-size:13px;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;overflow-wrap:anywhere;text-overflow:ellipsis;line-height:1.25}
+.mu-chat-card small{font-size:11px;color:#898991;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-card-brand{display:flex;align-items:center;gap:1px;color:#93939b;font-size:11px;line-height:13px;margin-top:3px;letter-spacing:-.3px}
+.mu-card-brand svg{width:10px;height:12px;display:block;flex:none;fill:currentColor;stroke:none}
+.mu-chat-card .mu-card-play{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#ff2d55;color:#fff;flex:none;margin-left:2px}
+.mu-chat-card .mu-card-play .mu-svg{width:14px;height:14px}
 .mu-chat-card .mu-svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.mu-chat-card:focus-visible{outline:2px solid #fa2d55;outline-offset:3px}
-.mu-chat-card{flex-shrink:0;max-width:min(65vw,280px);line-height:1.4;-webkit-tap-highlight-color:transparent}
-.music-message .mu-chat-card{margin:0}
-
-/* Music keeps its accent when the surrounding phone chrome is neutralized. */
+.mu-chat-card.mu-lyric-card{display:block;padding:13px;background:linear-gradient(128deg,#31516f,#9babbe);color:#fff}
+.mu-lyric-card .mu-card-quote{font-size:16px;line-height:1.45;font-weight:550;margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere;padding-left:19px;position:relative}
+.mu-lyric-card .mu-card-quote:before{content:'“';position:absolute;left:0;top:-5px;font-size:31px;font-family:Georgia,serif;color:#ffffffcf}
+.mu-lyric-card .mu-lyric-source{display:flex;align-items:center;gap:8px}
+.mu-lyric-card .mu-art{width:29px;height:29px;border-radius:4px}
+.mu-lyric-card b{font-size:10px;font-weight:500;-webkit-line-clamp:1}
+.mu-lyric-card .mu-card-brand{font-size:9px;color:#ffffffb8;line-height:11px;margin-top:1px}
+.mu-lyric-card .mu-card-brand svg{width:8px;height:10px}
+.mu-invite-card .mu-card-play{background:#ffffffb8;color:#ff2d55;width:29px;height:29px}
+.mu-invite-card .mu-card-play .mu-svg{width:20px;height:20px}
+.mu-invite-card .mu-card-invite-heading{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.mu-invite-card .mu-card-invite-heading b{font-size:12px;white-space:nowrap;display:block;overflow:hidden}
+.mu-card-portraits{display:flex;padding-left:0;flex:none}
+.mu-card-portraits img{width:17px;height:17px;border:1px solid #f5f5f8;border-radius:50%;object-fit:cover;background:#e3e6ec;display:block}
+.mu-card-portraits img+img{margin-left:-5px}
+.mu-invite-card small.mu-card-track{font-size:11px;font-weight:550;color:#3f3f46;margin-top:0}
+.mu-invite-card small.mu-invite-state{font-size:10px;color:#96969f;margin-top:4px}
+.mu-invite-card[data-invite-state=loading] .mu-invite-state{color:#7c7c88}
+.mu-invite-spinner{width:15px;height:15px;display:inline-block;flex:none;border:1.8px solid currentColor;border-right-color:transparent;border-bottom-color:transparent;border-radius:50%;animation:mu-invite-spin .85s linear infinite}
+@keyframes mu-invite-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.mu-invite-spinner{animation-duration:2s}}
+.mu-chat-card:focus-visible{outline:2px solid #ff2d55;outline-offset:3px}.mu-chat-card.mu-failed{opacity:.6}.music-message .mu-chat-card{margin:0}
 .tool[data-tool=music] .tool-icon,#toolsMainMenu [data-chat-tool=music] .chat26-tool-icon{background:linear-gradient(155deg,#ff637c,#fa234c)!important;color:#fff!important}
 .tool[data-tool=music] .tool-icon svg{width:25px;height:25px;fill:currentColor;stroke:none}
+
+.mu-chat-card.mu-song-card{background:#b5b2b7;color:#fff;min-height:80px}.mu-song-card .mu-art{width:55px;height:55px}.mu-song-card .mu-card-artist,.mu-song-card .mu-card-brand{color:#ffffffc9}

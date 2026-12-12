@@ -298,3 +298,25 @@
 #musicApp .mu-floating-player-top>.mu-spacer{width:34px;flex:none}
 
 #musicApp .mu-floating-player-top>.mu-handle{position:absolute;left:50%;top:3px;translate:-50% 0;margin:0!important}
+/* Participants replace the status sentence, leaving the playback rhythm intact. */
+#musicApp .mu-floating-player-top .mu-session-avatars{display:flex;align-items:center;justify-content:center;background:none!important;padding:0 3px!important;width:49px!important;height:35px!important;border-radius:20px;pointer-events:auto}
+#musicApp .mu-session-avatars .mu-avatar{width:27px;height:27px;border:1.5px solid #ffffffb0;border-radius:50%;object-fit:cover;box-shadow:0 1px 5px #0003}
+#musicApp .mu-session-avatars .mu-avatar+.mu-avatar{margin-left:-9px}
+#musicTogether .mu-together-track{display:flex;align-items:center;gap:10px;background:none;padding:0;text-align:left;min-width:0;flex:1}
+#musicTogether .mu-together-track>.mu-art{width:43px;height:43px;border-radius:8px;flex:none}
+#musicTogether .mu-together-track .mu-row-copy{min-width:0;flex:1}
+#musicTogether .mu-together-track b,#musicTogether .mu-together-track small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#musicTogether .mu-together-track small{color:inherit;opacity:.58}
+#musicTogether .mu-together-top{gap:7px}
+#musicTogether .mu-together-top>.mu-duration{white-space:nowrap}
+#musicTogether .mu-together-top>.mu-icon{width:25px;height:25px;flex:none}
+#musicFloat{--float-ink:#1c1c1e;--float-muted:#69696f}
+#musicFloat :is(.mu-float-copy,.mu-float-clock,.mu-float-marker){color:var(--float-ink);text-shadow:none}
+#musicFloat .mu-float-lyric,#musicFloat .mu-float-clock{color:var(--float-muted)}
+#musicFloat [data-tone=light]{--float-ink:#fff;--float-muted:#ffffffe0;text-shadow:0 1px 3px #0005}
+#musicFloat [data-tone=dark]{--float-ink:#1c1c1e;--float-muted:#59595f;text-shadow:0 1px 2px #ffffff40}
+#musicFloat .mu-float-marker:before{border-color:currentColor}
+#musicFloat .mu-float-marker:after{background:currentColor;opacity:.4}
+#musicTogether[data-tone=light]{--mu-ink:#fff;--lg-fill:linear-gradient(145deg,#172b42bb,#172b4270);background:#172b42aa;color:#fff}
+#musicTogether[data-tone=light] .mu-together-top,#musicTogether[data-tone=light] .mu-time{color:#ffffffc9}
+#musicTogether[data-tone=light] button{color:#fff}

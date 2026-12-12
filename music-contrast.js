@@ -1,0 +1,20 @@
+/* Sample a handful of backdrop points only while a shared-listening window is visible. */
+(function(root){'use strict';
+function luminance(rgb){return rgb.slice(0,3).reduce((sum,c,i)=>{const v=c/255;return sum+(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)*[.2126,.7152,.0722][i];},0);}
+function ink(rgb){return luminance(rgb)<.36?'light':'dark';}
+const api={luminance,ink};if(typeof module!=='undefined')module.exports=api;if(!root.document)return;
+const doc=root.document,images=new Map();let frame=0,last=0,timer=0;
+function color(value){const m=String(value).match(/rgba?\(([^)]+)\)/);if(!m)return null;const v=m[1].split(/[, /]+/).filter(Boolean).map(Number);return v.length>=3&&v.every(Number.isFinite)?v:null;}
+function imageSample(src,rect,x,y,size,position){let cached=images.get(src);if(!cached){const image=new Image();if(/^https?:/.test(src))image.crossOrigin='anonymous';cached={image,ctx:null,failed:false};images.set(src,cached);image.onload=()=>{try{const canvas=doc.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,64,64);ctx.getImageData(0,0,1,1);cached.ctx=ctx;cached.width=image.naturalWidth;cached.height=image.naturalHeight;schedule();}catch{cached.failed=true;}};image.onerror=()=>cached.failed=true;image.src=src;if(images.size>24)images.delete(images.keys().next().value);}
+ if(!cached.ctx)return null;const scale=size==='contain'?Math.min(rect.width/cached.width,rect.height/cached.height):Math.max(rect.width/cached.width,rect.height/cached.height),w=cached.width*scale,h=cached.height*scale,parts=String(position||'50% 50%').split(' '),fraction=(v)=>v?.endsWith('%')?parseFloat(v)/100:v==='left'||v==='top'?0:v==='right'||v==='bottom'?1:.5;const dx=(rect.width-w)*fraction(parts[0]),dy=(rect.height-h)*fraction(parts[1]||parts[0]),u=(x-rect.left-dx)/w,v=(y-rect.top-dy)/h;if(u<0||u>1||v<0||v>1)return null;return [...cached.ctx.getImageData(Math.max(0,Math.min(63,Math.floor(u*64))),Math.max(0,Math.min(63,Math.floor(v*64))),1,1).data].slice(0,3);
+}
+function backdrop(x,y){let stack=doc.elementsFromPoint(x,y);for(const host of stack){if(host.shadowRoot?.elementsFromPoint){stack=[...host.shadowRoot.elementsFromPoint(x,y),...stack];break;}}
+ for(const n of stack){if(!n||n.closest?.('#musicFloat,#musicTogether,.lg-optics,.liquid-optics'))continue;const s=root.getComputedStyle(n),rect=n.getBoundingClientRect();if(n.tagName==='IMG'){const pixel=imageSample(n.currentSrc||n.src,rect,x,y,s.objectFit,s.objectPosition);if(pixel)return pixel;}
+ const bg=s.backgroundImage,url=bg.match(/url\(["']?(.*?)["']?\)/)?.[1];if(url){const pixel=imageSample(url,rect,x,y,s.backgroundSize,s.backgroundPosition);if(pixel)return pixel;}
+ const stops=bg.match(/rgba?\([^)]+\)/g);if(stops?.length){const colors=stops.map(color).filter(c=>c&&(c[3]??1)>.5);if(colors.length)return colors.reduce((a,c)=>a.map((v,i)=>v+c[i]/colors.length),[0,0,0]);}
+ const c=color(s.backgroundColor);if(c&&(c[3]??1)>.65)return c.slice(0,3);
+ }return [255,255,255];}
+function update(target){if(!target||target.hidden||!target.getClientRects().length)return;const groups=target.id==='musicFloat'?[...target.querySelectorAll('.mu-float-clock,.mu-float-copy,.mu-float-marker')]:[target];for(const group of groups){const r=group.getBoundingClientRect(),samples=[.2,.5,.8].map(t=>backdrop(r.left+r.width*t,r.top+r.height*.5)),rgb=samples.reduce((a,c)=>a.map((v,i)=>v+c[i]/samples.length),[0,0,0]),tone=ink(rgb);if(group.dataset.tone!==tone)group.dataset.tone=tone;}}
+function schedule(){if(frame||timer)return;const wait=Math.max(0,40-(Date.now()-last));if(wait){timer=setTimeout(()=>{timer=0;schedule();},wait);return;}frame=requestAnimationFrame(()=>{frame=0;last=Date.now();update(doc.getElementById('musicFloat'));update(doc.getElementById('musicTogether'));});}
+api.update=target=>{if(target&&!target.hidden)schedule();};root.MiuMusicContrast=api;doc.addEventListener('scroll',schedule,{capture:true,passive:true});root.addEventListener('resize',schedule,{passive:true});
+})(typeof window==='undefined'?globalThis:window);
