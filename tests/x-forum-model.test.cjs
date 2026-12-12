@@ -11,3 +11,10 @@ test('backup rejects object overrides and excessive nesting',()=>{
  assert.throws(()=>M.validateBackup(JSON.parse('{"identity":{"__proto__":{}}}')),/无效字段/);
  assert.throws(()=>M.validateBackup(Array.from({length:52}).reduce(a=>[a],{})),/嵌套/);
 });
+
+test('large avatar data URLs survive attribute escaping without weakening escaping',()=>{
+ const src='data:image/jpeg;base64,'+'abcd'.repeat(32000)+'/9k=';
+ assert.equal(M.esc(M.image(src)),src);
+ assert.equal(M.esc(src+'"&'),src+'&quot;&amp;');
+ assert.equal(M.esc('x'.repeat(21000)).length,20000);
+});
