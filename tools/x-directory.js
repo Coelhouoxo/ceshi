@@ -4,7 +4,7 @@ const groups=[
  ['首页与发现','home 首页|explore 探索|search 搜索结果|post 帖子详情|compose 发帖|drafts 草稿|history 历史记录'],
  ['个人主页与账号','profile 个人主页|profile-edit 编辑个人资料|follow 关注与粉丝|find-people 发现用户|accounts 切换账号|new-account 添加账号|lists 名单|list-detail 名单详情'],
  ['通知与私信','notifications 通知|chat 聊天|requests 消息请求|new-chat 新私信|conversation 私信对话|chat-info 对话信息|chat-notifications 聊天通知|chat-appearance 对话外观|chat-history 聊天记录'],
- ['设置与账号资料','settings 设置与隐私|account-settings 账号资料|account-identity 账号身份|account-privacy 账号信息保护|identities 身份方案|display 外观与显示|notification-settings 通知设置'],
+ ['设置与账号资料','settings 设置与隐私|guide 图文教程|account-settings 账号资料|account-identity 账号身份|account-privacy 账号信息保护|identities 身份方案|display 外观与显示|notification-settings 通知设置'],
  ['内容偏好','content-preferences 内容偏好|feed-preferences 推荐与关注|trend-preferences 趋势话题|refresh-preferences 内容刷新|interaction-preferences 互动生成|muted-accounts 已隐藏的账号'],
  ['互动对象与场景','people 互动对象|role-picker 关联角色|person-edit 账号设定编辑|relationships 人物关系|relationship-edit 编辑关系|scene 场景与资料|scene-edit 场景编辑|resources 关联资料|presets 场景方案'],
  ['对话体验与记忆','dialogue-settings 对话体验|reply-preferences 回复偏好|media-preferences 表情与媒体|memory 记忆与总结|memory-detail 记录详情|reply-errors 最近回复问题'],
@@ -16,7 +16,7 @@ const note=document.getElementById('sampleNote');
 const inFrame=new URLSearchParams(location.search).get('view');
 if(!inFrame){
  note.querySelector('h1').textContent='X · 全部界面';
- note.querySelector('p').textContent='55 个页面和 13 种操作。点击进入实机界面，浏览器返回键可回到目录。仅使用临时示例，不读取个人数据或调用模型。';
+ note.querySelector('p').textContent='56 个页面和 13 种操作。点击进入实机界面，浏览器返回键可回到目录。仅使用临时示例，不读取个人数据或调用模型。';
  note.querySelector('button').textContent='打开 X 首页';
  note.querySelector('button').onclick=()=>location.search='view=home';
  const nav=document.createElement('nav');
