@@ -20,3 +20,7 @@ All images are stored locally to avoid third-party image requests while viewing 
 | camera.jpg | https://images.unsplash.com/photo-1516035069371-29a1b244cc32 |
 | candle.jpg | https://images.unsplash.com/photo-1603006905003-be475563bc59 |
 | bag.jpg | https://images.unsplash.com/photo-1553062407-98eeb64c6a62 |
+
+## X forum
+
+The forum generation, conversation and persistence engine in x-forum-engine.js is adapted from [karenbrow085-debug/kiss forum_app.js](https://github.com/karenbrow085-debug/kiss/blob/main/forum_app.js). The X presentation layer, navigation, storage adapters and tests are implemented for this app.

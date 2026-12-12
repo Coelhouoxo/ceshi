@@ -21,7 +21,7 @@
      <link rel="manifest" href="manifest.json?v=7">
     <link rel="stylesheet" href="style.css?layout=1">
     <link rel="stylesheet" href="conversation.css?v=22&layout=1">
-    <link rel="stylesheet" href="forum_app.css?layout=1">
+    <link rel="stylesheet" href="x-forum.css?v=1" data-keep-color>
     <link rel="stylesheet" href="check_phone.css?layout=1">
     <link rel="stylesheet" href="check-phone-retro.css?v=7&layout=1">
     <link rel="stylesheet" href="gallery_app.css?layout=1">
@@ -66,8 +66,8 @@
                             <button type="button" class="miu-app-name" data-home-launch-label onclick="openDesktopSettings('api')"><span data-home-text="shortcut-API">API</span></button>
                         </div>
                         <div class="miu-app" data-home-item="dock-forum" style="--column:3">
-                            <button type="button" class="miu-tile" data-home-edit-icon onclick="openApp('Page 4')" aria-label="论坛"><img id="dockIcon4" alt="" draggable="false"></button>
-                            <button type="button" class="miu-app-name" data-home-launch-label onclick="openApp('Page 4')"><span data-home-text="shortcut-论坛">论坛</span></button>
+                            <button type="button" class="miu-tile" data-home-edit-icon onclick="openApp('Page 4')" aria-label="X"><img id="dockIcon4" alt="" draggable="false"></button>
+                            <button type="button" class="miu-app-name" data-home-launch-label onclick="openApp('Page 4')"><span data-home-text="shortcut-论坛">X</span></button>
                         </div>
                         <div class="miu-app" data-home-item="books" style="--column:4">
                             <button type="button" class="miu-tile" data-home-edit-icon onclick="openDesktopSettings('books')" aria-label="世界书"><img id="miuIcon-books" alt="" draggable="false" data-home-image></button>
@@ -916,7 +916,7 @@
                     <label class="ios-api-field"><span>日常聊天</span><select id="iosRoute-chat"><option value="main">主 API</option></select></label>
                     <label class="ios-api-field"><span>总结</span><select id="iosRoute-summary"><option value="main">主 API</option></select></label>
                     <label class="ios-api-field"><span>日记</span><select id="iosRoute-diary"><option value="main">主 API</option></select></label>
-                    <label class="ios-api-field"><span>论坛</span><select id="iosRoute-forum"><option value="main">主 API</option></select></label>
+                    <label class="ios-api-field"><span>X</span><select id="iosRoute-forum"><option value="main">主 API</option></select></label>
                     <label class="ios-api-field"><span>查手机</span><select id="iosRoute-check_phone"><option value="main">主 API</option></select></label>
                     <label class="ios-api-field"><span>MCP 工具决策</span><select id="iosRoute-mcp"><option value="main">主 API</option></select></label><label class="ios-api-field"><span>好友验证</span><select id="iosRoute-quiz"><option value="main">主 API</option></select></label></div>
                     </section>
@@ -1227,7 +1227,7 @@
         <span class="personal-row-icon dock3"><span class="personal-mini-icon "><i class="fa-solid fa-wallet" aria-hidden="true"></i><img id="personalEditDock3" alt="" hidden></span></span><span class="personal-row-label">钱包</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
     </button></div>
         <div class="personal-group" data-personal-panel="apps" hidden><button type="button" class="personal-row" data-personal-open="dock4">
-        <span class="personal-row-icon dock4"><span class="personal-mini-icon "><i class="fa-solid fa-users" aria-hidden="true"></i><img id="previewDock4" alt="" hidden></span></span><span class="personal-row-label">论坛</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
+        <span class="personal-row-icon dock4"><span class="personal-mini-icon "><i class="fa-solid fa-users" aria-hidden="true"></i><img id="previewDock4" alt="" hidden></span></span><span class="personal-row-label">X</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
     </button><button type="button" class="personal-row" data-personal-open="app5">
         <span class="personal-row-icon app5"><span class="personal-mini-icon "><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i><img id="previewApp5" alt="" hidden></span></span><span class="personal-row-label">查手机</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
     </button><button type="button" class="personal-row" data-personal-open="app6">
@@ -1305,7 +1305,9 @@
     <input type="file" id="musicFileInput" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac" style="display: none;" onchange="handleMusicFile(event)">
     <script data-cfasync="false" src="couple-space.js"></script>
     <script data-cfasync="false" src="wallet.js"></script>
-    <script data-cfasync="false" src="forum_app.js"></script>
+    <script data-cfasync="false" src="x-forum-model.js?v=1"></script>
+    <script data-cfasync="false" src="x-forum-engine.js?v=1"></script>
+    <script data-cfasync="false" src="x-forum.js?v=1"></script>
     <script src="gallery_app.js"></script>
     <script src="else-app.js?v=8"></script>
     <script data-cfasync="false" src="conversation.js?v=11"></script>
@@ -1335,7 +1337,7 @@
     <script defer src="music-app.js?v=19"></script>
     <script data-cfasync="false" src="api-settings.js?v=worldbook-1" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
-    <script src="desktop-icons.js?v=4" defer></script>
+    <script src="desktop-icons.js?v=5" defer></script>
     <script src="home-layout.js?v=3" defer></script>
     <script src="home-tone.js?v=1" defer></script>
     <script src="home-dock-liquid.js?v=6" defer></script>
