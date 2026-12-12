@@ -328,4 +328,11 @@
 #musicApp .mu-session-avatars .mu-session-pair{display:flex;align-items:center;flex:none;padding-left:0}
 #musicApp .mu-session-avatars .mu-avatar{width:42px;height:42px;border-width:1.5px}
 #musicApp .mu-session-avatars .mu-avatar+.mu-avatar{margin-left:-13px}
-#musicApp .mu-session-avatars .mu-session-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-align:right;font-size:12px;line-height:1.4;font-weight:500;max-width:110px;white-space:normal;text-shadow:0 1px 3px #0002}
+#musicApp .mu-session-wave{display:flex;align-items:center;justify-content:center;gap:3px;width:21px;height:20px;flex:none;color:inherit}
+#musicApp .mu-session-wave i{display:block;width:2px;border-radius:2px;background:currentColor;height:8px;transform-origin:center;animation:mu-session-pulse .9s ease-in-out infinite alternate;animation-play-state:paused}
+#musicApp .mu-session-wave i:nth-child(2){height:16px;animation-delay:-.3s}
+#musicApp .mu-session-wave i:nth-child(3){height:20px;animation-delay:-.6s}
+#musicApp .mu-session-wave i:nth-child(4){height:12px;animation-delay:-.15s}
+#musicApp[data-mu-playing=true] .mu-session-wave i{animation-play-state:running}
+@keyframes mu-session-pulse{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#musicApp .mu-session-wave i{animation:none}}
