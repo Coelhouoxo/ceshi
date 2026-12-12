@@ -4,7 +4,7 @@
  const esc=v=>text(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function image(v){const s=text(v,32*1024*1024).trim();if(/^assets\/[a-zA-Z0-9_./-]+$/.test(s)&&!s.includes('..'))return s;if(/^data:image\/(?:png|jpe?g|webp|gif|avif|svg\+xml);/i.test(s)||/^blob:/.test(s))return s;try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}}
  const handle=v=>text(v,40).trim().replace(/^@/,'').replace(/[^a-zA-Z0-9_]/g,'').toLowerCase();
- const count=n=>{n=Math.max(0,Number(n)||0);return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?(n/1e4).toFixed(1).replace(/\.0$/,'')+'万':n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':String(n);};
+ const count=n=>{n=Math.max(0,Number(n)||0);return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?(n/1e4).toFixed(1).replace(/\.0$/,'')+'万':n.toLocaleString('en-US');};
  function owner(p,accounts=[],settings={}){if(p?.authorType!=='user')return null;if(p.accountId!=null)return String(p.accountId);const h=handle(p.handle||p.authorHandle);if(!h)return 'main';const found=accounts.filter(a=>handle(a.identity?.userHandle)===h);if(found.length===1)return String(found[0].id);if(handle(settings.userHandle)===h)return String(settings.monoAccountId||'main');return null;}
  function visible(p,account,accounts,settings){return p.visibility!=='self'||owner(p,accounts,settings)===String(account);}
  function likes(record,account){return Array.isArray(record.monoLikedBy)?record.monoLikedBy.includes(account):account==='main'&&!!record.liked;}
