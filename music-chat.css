@@ -5,3 +5,7 @@
 .mu-chat-card:focus-visible{outline:2px solid #fa2d55;outline-offset:3px}
 .mu-chat-card{flex-shrink:0;max-width:min(65vw,280px);line-height:1.4;-webkit-tap-highlight-color:transparent}
 .music-message .mu-chat-card{margin:0}
+
+/* Music keeps its accent when the surrounding phone chrome is neutralized. */
+.tool[data-tool=music] .tool-icon,#toolsMainMenu [data-chat-tool=music] .chat26-tool-icon{background:linear-gradient(155deg,#ff637c,#fa234c)!important;color:#fff!important}
+.tool[data-tool=music] .tool-icon svg{width:25px;height:25px;fill:currentColor;stroke:none}

@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const musicCardStyle=document.createElement('link');musicCardStyle.rel='stylesheet';musicCardStyle.href='music-chat.css?v=1';root.append(musicCardStyle);
+    const musicCardStyle=document.createElement('link');musicCardStyle.rel='stylesheet';musicCardStyle.setAttribute('data-keep-color','');musicCardStyle.href='music-chat.css?v=2';root.append(musicCardStyle);
     function cleanClone(node) {
         const clone = node.cloneNode(true);
         for (const el of [clone, ...clone.querySelectorAll('*')]) {
