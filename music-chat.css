@@ -41,12 +41,12 @@
 /* All three cards retain the same hierarchy while their material follows the scene. */
 .mu-chat-card{width:286px;max-width:min(74vw,310px)}
 .mu-chat-card.mu-song-card{min-height:96px;padding:13px 14px;border-radius:22px;gap:12px}
-.mu-song-card .mu-art{width:65px;height:65px;border-radius:7px}
+.mu-song-card .mu-art{width:55px;height:55px;border-radius:7px}
 .mu-song-card b{font-size:14px;font-weight:550;-webkit-line-clamp:3;line-height:1.24}
 .mu-song-card .mu-card-play{width:31px;height:31px}.mu-song-card .mu-card-play .mu-svg{width:15px;height:15px}
 .mu-song-card .mu-card-artist,.mu-song-card .mu-card-brand{font-size:12px;line-height:14px}
-.mu-lyric-card .mu-card-quote{font-size:16px;font-weight:500;line-height:1.5;padding-left:23px;margin-bottom:12px}
-.mu-lyric-card .mu-card-quote:before{left:0;top:-4px;font-size:33px;color:inherit;opacity:.85}
+.mu-lyric-card .mu-card-quote{font-size:16px;font-weight:500;line-height:1.5;padding:0 0 0 26px;margin:0 0 12px}
+.mu-lyric-card .mu-card-quote:before{left:0;top:-2px;font-size:30px;color:inherit;opacity:.85}
 .mu-invite-card{padding:11px 12px;border-radius:17px}.mu-invite-card .mu-card-invite-heading{margin-bottom:3px}.mu-invite-card .mu-card-invite-heading b{font-size:12px}
 .mu-invite-card .mu-card-portraits img{width:19px;height:19px}.mu-invite-card .mu-card-portraits img+img{margin-left:-6px}
 .mu-chat-card[data-tone=dark],#musicSheet .mu-invite-profile+.mu-chat-card.mu-song-card[data-tone=dark]{background:#dedce3e8;color:#19191e}
