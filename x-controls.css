@@ -316,3 +316,11 @@
 #xForumRoot .x-guide-art span{font-size:34px;font-weight:700;color:var(--x-muted);opacity:.4}
 #xForumRoot .x-guide h2{font-size:19px;margin:16px 0 8px}
 #xForumRoot .x-guide p{font-size:14px;line-height:1.7;color:var(--x-muted);margin:0 0 16px}
+
+#xForumRoot .x-guide-index{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+#xForumRoot .x-guide-index a{display:flex;align-items:center;gap:8px;padding:12px 8px;border-radius:10px;background:var(--x-soft);color:var(--x-ink);font-size:13px;text-decoration:none}
+#xForumRoot .x-guide-index svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}
+#xForumRoot .x-guide section{scroll-margin-top:12px}
+#xForumRoot .x-guide ol{padding-left:24px;font-size:14px;line-height:1.75}
+#xForumRoot .x-guide li{padding:0 0 10px 3px}
+#xForumRoot .x-guide-intro{margin-top:20px}

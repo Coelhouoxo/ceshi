@@ -2,38 +2,76 @@
 (function(){'use strict';
 const B=window.XForumBridge,M=window.XForumModel;if(!B||!M)return;
 const $=id=>document.getElementById(id),esc=M.esc,clone=M.copy,uid=()=>crypto.randomUUID();
-const paths={back:'<path d="m10 5-7 7 7 7M3 12h18"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',chevron:'<path d="m9 5 7 7-7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',home:'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/>',search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',orbit:'<path d="M17.98 4.29A9 9 0 0 0 4.29 17.98M6.02 19.71A9 9 0 0 0 19.71 6.02M3 21 21 3"/>',bell:'<path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4l-2 4ZM10 21h4"/>',chat:'<path d="M21 11.5a9 9 0 0 1-9 9c-1.6 0-3-.3-4.3-1L3 21l1.5-4.5A9 9 0 1 1 21 11.5Z"/>',plus:'<path d="M12 4v16M4 12h16"/>',user:'<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',people:'<circle cx="9" cy="7" r="3"/><circle cx="18" cy="8" r="2.5"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M16 14a5 5 0 0 1 6 5v2"/>',userPlus:'<circle cx="9" cy="7" r="3.5"/><path d="M2 21v-3a7 7 0 0 1 13-3M19 13v8M15 17h8"/>',gear:'<path d="m9 3-1 3-3 1-2 3 2 2-1 4 3 2 3-1 3 3 3-2 1-4 3-2-1-4-4-1-2-3-4-1Z"/><circle cx="12" cy="12" r="3"/>',more:'<circle cx="12" cy="5" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="12" cy="19" r=".9"/>',horizontal:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',heart:'<path d="M12 21 4 13C-3 6 6-1 12 6 18-1 27 6 20 13l-8 8Z"/>',repeat:'<path d="m3 7 4-4 4 4M7 3v14a2 2 0 0 0 2 2h5M21 17l-4 4-4-4m4 4V7a2 2 0 0 0-2-2h-5"/>',views:'<path d="M4 21V11M9 21V3M14 21v-8M19 21V7"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4V3Z"/>',share:'<circle cx="18" cy="4" r="2.5"/><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="20" r="2.5"/><path d="m7 11 9-6M7 13l9 6"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 5 5 3-3 4 4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/>',edit:'<path d="m14 4 6 6M3 21l2-7L16 3a3 3 0 0 1 4 4L9 19l-6 2Z"/>',refresh:'<path d="M21 3v6h-6M20 9a8.5 8.5 0 1 0 0 7"/>',filter:'<path d="M3 7h8m4 0h6M3 17h4m4 0h10M11 3v8M7 13v8"/>',hash:'<path d="m9 3-3 18M18 3l-3 18M3 9h18M2 16h18"/>',quote:'<path d="M4 11h6v9H3v-9l4-7h4l-4 7Zm11 0h6v9h-7v-9l4-7h4l-4 7Z"/>',pin:'<path d="m8 3 1 7-4 4v2h14v-2l-4-4 1-7H8ZM12 16v6"/>',camera:'<path d="M3 6h4l2-3h6l2 3h4v15H3V6Z"/><circle cx="12" cy="13" r="4"/>',link:'<path d="m10 7 3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8"/>',location:'<path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/>',book:'<path d="M3 4c4-1 7 0 9 2 2-2 5-3 9-2v16c-4-1-7 0-9 2-2-2-5-3-9-2V4ZM12 6v16"/>',layers:'<path d="m2 8 10-6 10 6-10 6L2 8Zm0 5 10 6 10-6M2 18l10 6 10-6"/>',archive:'<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v13h14V8M9 12h6"/>',download:'<path d="M12 2v13m-5-5 5 5 5-5M3 17v4h18v-4"/>',upload:'<path d="M12 16V3m-5 5 5-5 5 5M3 17v4h18v-4"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1"/>',moon:'<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>',check:'<path d="m5 12 4 4L20 5"/>',send:'<path d="m3 3 19 9L3 21l4-9-4-9Zm4 9h15"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 8h.01M16 8h.01M7 14a5 5 0 0 0 10 0"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',stop:'<rect x="5" y="5" width="14" height="14" rx="1"/>',file:'<path d="M5 2h9l5 5v15H5V2Zm9 0v6h5M8 12h8M8 16h8"/>',shield:'<path d="m12 2 9 4v6c0 6-9 10-9 10S3 18 3 12V6l9-4Z"/>',logout:'<path d="M9 3H3v18h6M8 12h14m-5-5 5 5-5 5"/>',play:'<path d="m8 4 12 8-12 8V4Z"/>',mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 5 10 8L22 5"/>',spark:'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z"/>'};
-paths.reply='<path d="M20.8 10.7c0 4.6-3.9 8.2-9 8.2l-4.4 2.4.8-3.1C4.9 17 2.7 14.1 2.7 10.7a9.1 8.1 0 0 1 18.1 0Z"/>';
-paths.chat='<path d="M21.5 11.5a9.1 9.1 0 0 1-9.4 9.2c-1.6 0-2.9-.3-4.1-.8l-5.4 1.4 1.3-5.1a9.2 9.2 0 0 1 8.2-14 9.1 9.1 0 0 1 9.4 9.3Z"/>';
-paths.home='<path d="M2.7 9.9 12 2.8l9.3 7.1v11H15v-7.1H9v7.1H2.7Z"/>';
-paths.bell='<path d="M3 17.6c2.1-2.9 2.4-5 2.4-8.1a6.6 6.6 0 0 1 13.2 0c0 3.1.3 5.2 2.4 8.1H3ZM9.7 20a2.6 2.6 0 0 0 4.6 0"/>';
-paths.orbit='<path d="M4.3 16.8A9.4 9.4 0 0 1 17.1 4M19.7 7.2A9.4 9.4 0 0 1 7 20"/><path fill="currentColor" stroke="none" d="M.3 23.7 11.6 10 23.7.3 12.5 14Z"/>';
-paths.globe='<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/>';
-paths.badge='<path fill="currentColor" stroke="none" d="m12 0 3.2 2.2 4-.1 1.1 3.7 3.2 2.4-1.2 3.8 1.2 3.8-3.2 2.4-1.1 3.7-4-.1L12 24l-3.2-2.2-4 .1-1.1-3.7-3.2-2.4L1.7 12 .5 8.2l3.2-2.4 1.1-3.7 4 .1Z"/><path stroke="white" stroke-width="2.5" d="m7.3 12 3.2 3.2 6.2-6.6"/>';
+const paths={
+ "back": "<path d=\"m10 5-7 7 7 7M3 12h18\"/>",
+ "close": "<path d=\"m6 6 12 12M18 6 6 18\"/>",
+ "chevron": "<path d=\"m9 5 7 7-7 7\"/>",
+ "down": "<path d=\"m6 9 6 6 6-6\"/>",
+ "home": "<path d=\"M2.7 9.9 12 2.8l9.3 7.1v11H15v-7.1H9v7.1H2.7Z\"/>",
+ "search": "<circle cx=\"10.45\" cy=\"10.45\" r=\"7.75\"/><path d=\"m16 16 5.6 5.6\"/>",
+ "orbit": "<path d=\"M17.98 4.29A9 9 0 0 0 4.29 17.98M6.02 19.71A9 9 0 0 0 19.71 6.02\"/><path fill=\"currentColor\" stroke=\"none\" d=\"m1.2 22.8 9.4-12.2L22.8 1.2l-9.4 12.2Z\"/>",
+ "bell": "<path d=\"M3 17.6c2.1-2.9 2.4-5 2.4-8.1a6.6 6.6 0 0 1 13.2 0c0 3.1.3 5.2 2.4 8.1H3ZM9.7 20a2.6 2.6 0 0 0 4.6 0\"/>",
+ "chat": "<path d=\"M21.5 11.5a9.1 9.1 0 0 1-9.4 9.2c-1.6 0-2.9-.3-4.1-.8l-5.4 1.4 1.3-5.1a9.2 9.2 0 0 1 8.2-14 9.1 9.1 0 0 1 9.4 9.3Z\"/>",
+ "plus": "<path d=\"M4.5 12h15M12 4.5v15\"/>",
+ "user": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-3a8 8 0 0 1 16 0v3\"/>",
+ "people": "<circle cx=\"9\" cy=\"7\" r=\"3\"/><circle cx=\"18\" cy=\"8\" r=\"2.5\"/><path d=\"M2 21v-3a7 7 0 0 1 14 0v3M16 14a5 5 0 0 1 6 5v2\"/>",
+ "userPlus": "<circle cx=\"9.3\" cy=\"7\" r=\"4.25\"/><path d=\"M1.8 20v-1.3c0-3.3 3.2-5.4 7.5-5.4 2.1 0 3.7.4 5 1.2m4.2-1.5v8m-4-4h8\"/>",
+ "gear": "<path d=\"m10 2-.7 2.1-2.1.9L5 4.2 2.8 7l1.1 2-.6 2-1.8 1.4.6 3.2 2.4.5 1.2 1.8-.1 2.3 3.2 1.3 1.6-1.6h3.2l1.6 1.6 3.2-1.3-.1-2.3 1.2-1.8 2.4-.5.6-3.2-1.8-1.4-.6-2 1.1-2L19 4.2l-2.2.8-2.1-.9L14 2Z\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/>",
+ "more": "<circle cx=\"12\" cy=\"5\" r=\".9\"/><circle cx=\"12\" cy=\"12\" r=\".9\"/><circle cx=\"12\" cy=\"19\" r=\".9\"/>",
+ "horizontal": "<circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/>",
+ "heart": "<path d=\"M12 21 4 13C-3 6 6-1 12 6 18-1 27 6 20 13l-8 8Z\"/>",
+ "repeat": "<path d=\"m1.7 7 3.5-3.6L8.8 7M5.2 4v12.2A2.8 2.8 0 0 0 8 19h6M22.3 17l-3.5 3.6-3.6-3.6m3.6 3V7.8A2.8 2.8 0 0 0 16 5h-6\"/>",
+ "views": "<path stroke-width=\"2.1\" d=\"M4 20v-7m5.3 7V3m5.4 17V7M20 20V10\"/>",
+ "bookmark": "<path d=\"M5 3.4A1.4 1.4 0 0 1 6.4 2h11.2A1.4 1.4 0 0 1 19 3.4V22l-7-5-7 5V3.4Z\"/>",
+ "share": "<path d=\"M12 15V2.7m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5\"/>",
+ "image": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"8\" cy=\"8\" r=\"1.5\"/><path d=\"m3 17 6-6 5 5 3-3 4 4\"/>",
+ "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6v6l4 2\"/>",
+ "list": "<circle cx=\"4\" cy=\"5\" r=\"1.4\"/><circle cx=\"4\" cy=\"12\" r=\"1.4\"/><circle cx=\"4\" cy=\"19\" r=\"1.4\"/><path d=\"M9 5h12M9 12h12M9 19h12\"/>",
+ "edit": "<path d=\"m14 4 6 6M3 21l2-7L16 3a3 3 0 0 1 4 4L9 19l-6 2Z\"/>",
+ "refresh": "<path d=\"M21 3v6h-6M20 9a8.5 8.5 0 1 0 0 7\"/>",
+ "filter": "<path d=\"M3 7h8m4 0h6M3 17h4m4 0h10M11 3v8M7 13v8\"/>",
+ "hash": "<path d=\"m9 3-3 18M18 3l-3 18M3 9h18M2 16h18\"/>",
+ "quote": "<path d=\"M4 11h6v9H3v-9l4-7h4l-4 7Zm11 0h6v9h-7v-9l4-7h4l-4 7Z\"/>",
+ "pin": "<path d=\"m8 3 1 7-4 4v2h14v-2l-4-4 1-7H8ZM12 16v6\"/>",
+ "camera": "<path d=\"M3 6h4l2-3h6l2 3h4v15H3V6Z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/>",
+ "link": "<path d=\"m10 7 3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8\"/>",
+ "location": "<path d=\"M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 0 1 14 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>",
+ "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 2v6M17 2v6M3 11h18\"/>",
+ "book": "<path d=\"M3 4c4-1 7 0 9 2 2-2 5-3 9-2v16c-4-1-7 0-9 2-2-2-5-3-9-2V4ZM12 6v16\"/>",
+ "layers": "<path d=\"m2 8 10-6 10 6-10 6L2 8Zm0 5 10 6 10-6M2 18l10 6 10-6\"/>",
+ "archive": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 8v13h14V8M9 12h6\"/>",
+ "download": "<path d=\"M12 2v13m-5-5 5 5 5-5M3 17v4h18v-4\"/>",
+ "upload": "<path d=\"M12 16V3m-5 5 5-5 5 5M3 17v4h18v-4\"/>",
+ "trash": "<path d=\"M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7\"/>",
+ "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1\"/>",
+ "moon": "<path d=\"M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z\"/>",
+ "check": "<path d=\"m5 12 4 4L20 5\"/>",
+ "send": "<path d=\"m2.5 3.2 19 8.8-19 8.8L6 12l-3.5-8.8ZM6 12h15\"/>",
+ "mic": "<rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\"/><path d=\"M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6\"/>",
+ "smile": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 8h.01M16 8h.01M7 14a5 5 0 0 0 10 0\"/>",
+ "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6M12 7h.01\"/>",
+ "stop": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"1\"/>",
+ "file": "<path d=\"M5 2h9l5 5v15H5V2Zm9 0v6h5M8 12h8M8 16h8\"/>",
+ "shield": "<path d=\"m12 2 9 4v6c0 6-9 10-9 10S3 18 3 12V6l9-4Z\"/>",
+ "logout": "<path d=\"M9 3H3v18h6M8 12h14m-5-5 5 5-5 5\"/>",
+ "play": "<path d=\"m8 4 12 8-12 8V4Z\"/>",
+ "mail": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"m2 5 10 8L22 5\"/>",
+ "spark": "<path d=\"m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z\"/>",
+ "reply": "<path d=\"M21.4 10.7a9.4 8.3 0 0 1-9.4 8.4l-4.2 2.6.6-3.3a9.4 8.3 0 1 1 13-7.7Z\"/>",
+ "globe": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"4.2\" ry=\"9.5\"/><path d=\"M3 12h18\"/>",
+ "badge": "<path fill=\"currentColor\" stroke=\"none\" d=\"m12 0 3.2 2.2 4-.1 1.1 3.7 3.2 2.4-1.2 3.8 1.2 3.8-3.2 2.4-1.1 3.7-4-.1L12 24l-3.2-2.2-4 .1-1.1-3.7-3.2-2.4L1.7 12 .5 8.2l3.2-2.4 1.1-3.7 4 .1Z\"/><path stroke=\"white\" stroke-width=\"2.5\" d=\"m7.3 12 3.2 3.2 6.2-6.6\"/>",
+ "gif": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"3\"/><path stroke-width=\"1.55\" d=\"M9 10a2.1 2.1 0 0 0-4 .8v2.4a2 2 0 0 0 4 0V12H7.6M12 9v6M15.3 15V9H19m-3.7 3H18\"/>",
+ "sliders": "<path d=\"M2 7h5m5 0h10M2 17h10m5 0h5\"/><circle cx=\"9.5\" cy=\"7\" r=\"2.5\"/><circle cx=\"14.5\" cy=\"17\" r=\"2.5\"/>",
+ "identity": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2.5\"/><circle cx=\"8\" cy=\"10\" r=\"2\"/><path d=\"M4.7 16a3.3 3.3 0 0 1 6.6 0M14 9h5m-5 4h4\"/>",
+ "diamond": "<path d=\"m2 9 5-6h10l5 6-10 12L2 9Zm0 0h20M9 3 7 9l5 12 5-12-3-6\"/>",
+ "cube": "<path d=\"m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5M12 12v10\"/>",
+ "database": "<ellipse cx=\"12\" cy=\"5.5\" rx=\"8.6\" ry=\"3.5\"/><path d=\"M3.4 5.5v13c0 4.6 17.2 4.6 17.2 0v-13m-17.2 6.4c0 4.6 17.2 4.6 17.2 0\"/>",
+ "tag": "<path d=\"M3 11.5 12.5 2H21v8.5L11.5 20a2 2 0 0 1-3 0L3 14.5a2 2 0 0 1 0-3Z\"/><circle cx=\"16.7\" cy=\"6.4\" r=\"1.3\"/>",
+ "folder": "<path d=\"M2 19V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Zm0-9h20\"/>",
+ "expand": "<path d=\"M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6\"/>"
+};
 function verified(a){const record=a.type==='ai'?s.settings.aiParticipants.find(r=>String(r.charId)===String(a.id)):a.type==='npc'?s.settings.npcs?.find(r=>String(r.id)===String(a.id)):a.id===active()?s.settings:s.accounts.find(r=>r.id===a.id)?.identity;return !!(record?.monoVerified||record?.verified||a.verified)}
 const badge=a=>verified(a)?icon('badge','x-verified'):'';
-Object.assign(paths,{
- gif:'<rect x="2" y="4" width="20" height="16" rx="3"/><path stroke-width="1.55" d="M9 10a2.1 2.1 0 0 0-4 .8v2.4a2 2 0 0 0 4 0V12H7.6M12 9v6M15.3 15V9H19m-3.7 3H18"/>',
- sliders:'<path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
- list:'<circle cx="4" cy="5" r="1.4"/><circle cx="4" cy="12" r="1.4"/><circle cx="4" cy="19" r="1.4"/><path d="M9 5h12M9 12h12M9 19h12"/>',
- identity:'<rect x="2" y="4" width="20" height="16" rx="2.5"/><circle cx="8" cy="10" r="2"/><path d="M4.7 16a3.3 3.3 0 0 1 6.6 0M14 9h5m-5 4h4"/>',
- diamond:'<path d="m2 9 5-6h10l5 6-10 12L2 9Zm0 0h20M9 3 7 9l5 12 5-12-3-6"/>',
- cube:'<path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5M12 12v10"/>',
- database:'<ellipse cx="12" cy="5.5" rx="8.6" ry="3.5"/><path d="M3.4 5.5v13c0 4.6 17.2 4.6 17.2 0v-13m-17.2 6.4c0 4.6 17.2 4.6 17.2 0"/>',
- tag:'<path d="M3 11.5 12.5 2H21v8.5L11.5 20a2 2 0 0 1-3 0L3 14.5a2 2 0 0 1 0-3Z"/><circle cx="16.7" cy="6.4" r="1.3"/>',
- folder:'<path d="M2 19V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Zm0-9h20"/>',
- expand:'<path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/>',
- reply:'<path d="M21.4 10.7a9.4 8.3 0 0 1-9.4 8.4l-4.2 2.6.6-3.3a9.4 8.3 0 1 1 13-7.7Z"/>',
- share:'<path d="M12 15V2.7m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
- send:'<path d="m2.5 3.2 19 8.8-19 8.8L6 12l-3.5-8.8ZM6 12h15"/>',
- bookmark:'<path d="M5 3.4A1.4 1.4 0 0 1 6.4 2h11.2A1.4 1.4 0 0 1 19 3.4V22l-7-5-7 5V3.4Z"/>',
- repeat:'<path d="m1.7 7 3.5-3.6L8.8 7M5.2 4v12.2A2.8 2.8 0 0 0 8 19h6M22.3 17l-3.5 3.6-3.6-3.6m3.6 3V7.8A2.8 2.8 0 0 0 16 5h-6"/>',
- views:'<path stroke-width="2.1" d="M4 20v-7m5.3 7V3m5.4 17V7M20 20V10"/>',
- search:'<circle cx="10.45" cy="10.45" r="7.75"/><path d="m16 16 5.6 5.6"/>',
- plus:'<path d="M4.5 12h15M12 4.5v15"/>',
- userPlus:'<circle cx="9.3" cy="7" r="4.25"/><path d="M1.8 20v-1.3c0-3.3 3.2-5.4 7.5-5.4 2.1 0 3.7.4 5 1.2m4.2-1.5v8m-4-4h8"/>',
- gear:'<path d="m10 2-.7 2.1-2.1.9L5 4.2 2.8 7l1.1 2-.6 2-1.8 1.4.6 3.2 2.4.5 1.2 1.8-.1 2.3 3.2 1.3 1.6-1.6h3.2l1.6 1.6 3.2-1.3-.1-2.3 1.2-1.8 2.4-.5.6-3.2-1.8-1.4-.6-2 1.1-2L19 4.2l-2.2.8-2.1-.9L14 2Z"/><circle cx="12" cy="12" r="3.5"/>'
-});
 const icon=(name,cls='')=>'<svg class="'+cls+'" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||paths.info)+'</svg>';
 const logo='<svg class="x-brand" viewBox="0 0 24 24" role="img" aria-label="X"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.471l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933ZM17.61 20.644h2.039L6.486 3.24H4.298L17.61 20.644Z"/></svg>';
 let editDrafts=false;let page,root,route={name:'home'},stack=[],s,aux={drafts:[],history:[],lists:[],seen:[]},compose={text:'',images:[],author:'self',reply:null,quote:null,id:null},draftTimer,toastTimer,busy=false,error='',modal=null,recording=null,profileDraft=null,query='',searchTab='popular',homeTab='recommend',exploreTab='explore',historyTab='bookmarks',notificationTab='all',profileTab='posts',peopleTab='roles',presetTab='scene',mediaItems=[],mediaIndex=0,chatReply=null,dmDrafts=new Map(),scrolls=new Map(),opened=false,bootPromise;
@@ -136,12 +174,7 @@ function renderConversation(){const c=conversation();if(!c)return header('聊天
 function renderChatInfo(){const c=conversation();if(!c)return header('对话信息');return header('对话信息')+bodyMain('<section class="x-info-hero">'+avatar(c.avatar)+'<h2>'+esc(c.name)+'</h2><small>@'+esc(c.handle||'')+'</small><p>'+button('chat-profile','查看主页','x-outline')+'</p></section>'+row('chat-notifications','通知','','bell',{id:c.id})+row('chat-appearance','对话外观','','edit',{id:c.id})+row('reply-preferences','回复偏好','','chat',{id:c.id})+row('memory','记忆','','layers',{id:c.id})+row('chat-history','聊天记录','','clock',{id:c.id})+button('clear-chat','清除记录','x-text-button',{id:c.id}));}
 const tabbedRoutes=new Set(['post','compose','history','people','scene','scene-edit','dialogue-settings','storage','new-chat','new-account','accounts']);
 const groups=[['account-settings','账号资料','查看和更新你的个人资料、账号身份与方案，或切换账号。','user'],['content-preferences','内容偏好','管理你在 X 上看到的内容类型、话题趋势与生成偏好。','sliders'],['people','互动对象','管理已关联角色、自定义账号与人物关系。','people'],['dialogue-settings','对话体验','管理私信回复、表情与记忆。','chat'],['scene','场景与资料','编辑世界背景、关联资料与场景方案。','layers'],['storage','数据与存储','管理数据使用、媒体存储与备份，优化应用空间。','database']];
-function renderGuide(){const steps=[
- ['scene','orbit','设置场景','点击底栏的 Grok 图标，进入场景与资料。填写世界背景，再关联世界书和互动角色。'],
- ['home','home','浏览与发布','首页切换推荐和关注。点击蓝色加号发布帖子，帖子下方依次是回复、转帖、喜欢、浏览量、书签和分享。'],
- ['chat','chat','开始私信','进入聊天，点击右下角的新建按钮选择对象。对话右上角可以调整回复偏好、记忆和聊天背景。'],
- ['settings','gear','调整与备份','在设置中调整内容生成和显示偏好。数据与存储提供导入、导出和清理功能。']
- ];return header('图文教程')+bodyMain('<div class="x-guide">'+steps.map(([dest,i,title,copy],n)=>'<section><div class="x-guide-art">'+icon(i)+'<span>0'+(n+1)+'</span></div><h2>'+title+'</h2><p>'+copy+'</p>'+nav(dest,'前往'+title,'x-button x-outline')+'</section>').join('')+'</div>');}
+function renderGuide(){const chapters=[["scene","orbit","先设置场景",["点击底栏中央的 Grok 图标进入“场景与资料”，再打开“场景描述”。","填写场景名称和世界背景。例如“海滨城市日常”，补充时代、地点和人物活动范围。","在公共互动规则中写明发帖口吻与剧情限制，点击右上角保存。"],"世界背景决定生成内容。只有浏览、编辑和手动发帖时，不需要请求模型。"],["resources","layers","关联资料和角色",["打开“场景与资料 → 关联资料”，选择需要使用的世界书。","进入“设置与隐私 → 互动对象”，添加已有关联角色，或切换到自定义账号创建人物。","打开人物资料调整称呼、用户名与设定。人物关系在“互动对象 → 人物关系”中维护。"],"世界书补充背景，角色资料决定人物身份与说话方式。"],["home","home","更新与浏览首页",["“为你推荐”显示当前场景的动态，“正在关注”筛选已关注的人和话题。","在场景页点右上角刷新，生成新的首页动态。生成前请先在小手机中配置可用的模型。","进入“内容偏好 → 内容刷新”调整每轮数量、自动更新间隔，并保存设置。"],"生成中请等待完成。失败时查看错误提示，再检查模型地址、密钥与网络。"],["compose","plus","发布帖子与草稿",["点击首页右下角蓝色加号，选择发布身份并输入正文。","工具栏可以添加图片、GIF、表情或地点。发布前检查当前身份和内容。","点击右上角发布。未完成的文字可以保存为草稿，之后从发帖页的草稿入口继续编辑。"],"手动发帖会保存当前填写的内容。角色是否自动回应由互动生成设置决定。"],["home","heart","帖子下方每个图标",["对话气泡是回复，双箭头是转帖或引用，爱心是喜欢。","柱状图显示浏览量，书签保存帖子，向上箭头打开分享选项。","帖子右上角的更多菜单提供隐藏、管理等操作，可用项目随帖子所属账号变化。"],"点击正文进入详情查看评论。喜欢与书签可再次点击取消。"],["explore","search","搜索与关注",["点击底栏放大镜，输入关键词，切换热门、最新、用户、媒体和列表。","点击用户头像进入主页，再点击关注。已关注账号的内容可在首页关注栏目查看。","搜索没有结果时可使用页面提供的更新话题操作，按当前场景请求生成。"],"趋势来自当前场景已有的内容。更新话题需要可用模型。"],["chat","chat","私信、附件与消息请求",["进入底栏聊天，点击新建私信，选择一个对象。","输入文字后点击发送。输入栏附件入口可添加图片等内容，表情入口可选择已有表情。","陌生账号的消息位于消息请求，接受后进入正常对话。长按消息可查看消息操作。"],"自动回复开关在互动生成中调整。关闭时仍可手动发送和管理消息。"],["dialogue-settings","sliders","回复偏好和记忆",["设置中的“对话体验”调整默认回复偏好和表情匹配。","对话右上角打开对话信息，可以为当前对话设置回复偏好、静音和聊天背景。","记忆页可以查看已有总结、调整总结要求或手动生成总结。先选中具体对话再操作。"],"上下文条数决定生成时参考多少条消息。当前对话设置与新对话默认设置的作用范围不同。"],["accounts","user","账号、身份与信息保护",["头像侧栏或账号资料页进入切换账号，可以添加和切换账号。","个人资料用于公开展示，账号身份用于描述当前场景中的自己，身份方案用于保存和复用。","内容偏好右上角更多菜单可以进入账号信息保护，设置未公开身份是否允许在剧情中被查实。"],"切换账号前确认发布身份。不同账号的私信、草稿和书签分别管理。"],["display","sun","主题、字号与媒体",["在头像侧栏进入外观与显示，可以选择浅色、暗色或跟随系统。","拖动字号滑杆查看下方预览，紧凑布局减少信息流间距。","关闭媒体预览会隐藏信息流图片。聊天背景在具体对话的信息页单独设置。"],"显示设置即时生效，关闭媒体预览不会删除已保存的图片。"],["storage","database","备份、导入与清理",["进入“设置与隐私 → 数据与存储”，打开备份页导出当前账号数据。","导入前先保留现有备份，选择正确的 X 数据文件，并仔细阅读确认提示。","清理生成内容会移除生成的公开帖子和评论，用户帖子与私信保留。对话清空在对应对话信息页操作。"],"删除和清理前先备份。导出的文件请放在你能找到的位置。"]];return header('图文教程')+bodyMain('<div class="x-guide"><p class="x-guide-intro">按章节查看操作步骤，也可以直接打开对应页面。</p><nav class="x-guide-index" aria-label="教程目录">'+chapters.map(([,i,title],n)=>'<a href="#x-help-'+n+'">'+icon(i)+'<span>'+esc(title)+'</span></a>').join('')+'</nav>'+chapters.map(([dest,i,title,steps,note],n)=>'<section id="x-help-'+n+'"><div class="x-guide-art">'+icon(i)+'<span>'+String(n+1).padStart(2,'0')+'</span></div><h2>'+esc(title)+'</h2><ol>'+steps.map(copy=>'<li>'+esc(copy)+'</li>').join('')+'</ol><p>'+esc(note)+'</p>'+nav(dest,'打开对应页面','x-button x-outline')+'</section>').join('')+'</div>');}
 function renderSettings(){const q=route.q||'';return header('设置与隐私')+'<div class="x-search-wide"><label>'+icon('search')+'<input data-search-settings aria-label="搜索设置" placeholder="搜索设置" value="'+esc(q)+'"></label></div>'+bodyMain(groups.filter(r=>(r[1]+r[2]).includes(q)).map(([name,title,desc,i])=>row(name,title,desc,i)).join('')+(q&&'外观与显示主题字号布局'.includes(q)?row('display','外观与显示','主题、字号与布局','sun'):'')+(!q||'图文教程使用帮助'.includes(q)?row('guide','图文教程','场景、发帖、私信与数据管理','book'):''));}
 function renderAccountSettings(){return header('账号资料')+bodyMain('<section class="x-info-hero">'+avatar(me().avatar)+'<h2>'+esc(me().name)+badge(me())+'</h2><small>@'+esc(me().handle)+'</small></section>'+row('profile-edit','个人资料','编辑你的头像、名称、简介与其他公开信息。','edit')+row('account-identity','账号身份','编辑此账号在场景中的身份。','identity')+row('identities','身份方案','查看与管理当前的身份方案。','diamond')+row('accounts','切换账号','添加或切换其他账号。','repeat'));}
 function renderContentPreferences(){return header('内容偏好',{right:ib('preference-menu','horizontal','更多偏好')})+bodyMain(row('feed-preferences','推荐与关注','设置进入 X 时默认显示的栏目','home',{},s.settings.xDefaultTab==='following'?'正在关注':'为你推荐')+row('trend-preferences','趋势话题','话题来源与搜索更新','hash')+row('refresh-preferences','内容刷新','每轮数量与自动更新','refresh')+row('interaction-preferences','互动生成','角色与路人互动方式','spark'));}
@@ -182,13 +215,13 @@ function renderBackup(){
  const chats=s.conversations,items=chats.reduce((n,c)=>n+(c.messages||[]).length,0);
  return header('备份与恢复')+bodyMain(actRow('export-account','导出本账号','导出账号数据与设置（含当前对话）','download')+row('chat','导出当前对话','选择会话，在对话信息中打开聊天记录','chat')+'<section class="x-section">'+button('import-account','选择账号备份文件','x-wide')+'</section><section class="x-section"><h3>备份内容摘要</h3><div class="x-content-box">'+[['对话记录',items+' 条'],['本账号帖子',s.posts.filter(own).length+' 条'],['账号资料','包含']].map(([k,v])=>'<div class="x-inline-pair">'+k+'<span>'+v+'</span></div>').join('')+'</div></section>');
 }
-function renderStorage(){return header('数据与存储')+bodyMain('<p class="x-note">以下操作仅针对 X 数据，备份对应当前账号。</p>'+row('backup','导出数据','导出当前账号的身份、帖子与私信','download')+actRow('import-account','导入数据','选择 X 账号备份文件','upload')+row('media-storage','媒体存储','查看 X 中的图片与语音占用','image')+actRow('clear-generated','清理生成内容','保留用户发布的帖子与私信','trash'));
+function renderStorage(){return header('数据与存储')+bodyMain('<p class="x-note">以下操作仅针对 X 数据，备份对应当前账号。</p>'+row('backup','备份与恢复','导出或导入当前账号的身份、帖子与私信','download')+row('media-storage','媒体存储','查看 X 中的图片与语音占用','image')+actRow('clear-generated','清理生成内容','保留用户发布的帖子与私信','trash'));
 }
 function renderChatHistory(){const c=conversation(),q=route.q||'';return header('聊天记录')+bodyMain(actRow('export-chat','导出当前对话','只导出此账号的这段私信','download',{id:c?.id})+actRow('import-chat','导入此对话备份','恢复前会显示确认信息','upload',{id:c?.id})+'<div class="x-search-wide"><label>'+icon('search')+'<input data-search-history aria-label="搜索聊天记录" placeholder="搜索这段对话" value="'+esc(q)+'"></label></div>'+((c?.messages||[]).filter(m=>q&&String(m.content).includes(q)).map(m=>'<section class="x-section"><small>'+esc((m.sender==='user'?'你':c.name)+' · '+fullTime(m.timestamp))+'</small><p>'+esc(m.content)+'</p></section>').join('')||'<p class="x-note">输入关键词查找此对话。</p>'));
 }
 function renderLists(){return header('名单',{right:ib('new-list','plus','新建名单')})+bodyMain(aux.lists.map(l=>row('list-detail',l.name,l.members.length+' 位成员','list',{id:l.id})).join('')||empty('把想看的人放在一起','创建一个名单，集中查看这些账号的动态。',{action:'new-list',label:'创建名单',icon:'list'}));}
 function renderListDetail(){const l=aux.lists.find(l=>l.id===route.id);if(!l)return header('名单')+bodyMain(empty('名单不存在','返回名单页重新选择。'));const posts=publicPosts().filter(p=>l.members.includes(person(p).key));return header(l.name,{subtitle:l.members.length+' 位成员',right:ib('list-menu','more','名单选项',{id:l.id})})+bodyMain(posts.map(p=>post(p)).join('')||empty('名单还很安静','为名单添加账号，或等待他们发布内容。',{action:'list-members',label:'管理成员',icon:'list'}));}
-function renderSimple(){const c=conversation(),o=c?.chatOptions||{};switch(route.name){
+function renderSimple(){const c=conversation(),o=c?.chatOptions||s.settings.xChatDefaults||{};switch(route.name){
  case'account-identity':return header('账号身份',{right:button('save-identity','保存').replace('x-button ','x-header-save ')})+bodyMain('<form data-form="identity">'+field('userIdentity','你在此场景中的身份',s.settings.userIdentity||'','textarea')+'</form>');
  case'account-privacy':return header('账号信息保护')+bodyMain(toggle('保护账号信息','开启后，角色不能通过剧情调查获知此账号未公开的身份。',s.settings.monoAccountProtection!==false,'monoAccountProtection')+'<form data-form="dossier">'+field('monoAccountDossier','场景中的补充资料',s.settings.monoAccountDossier||'','textarea')+'<div class="x-form-actions">'+button('save-dossier','保存资料','x-wide')+'</div></form>');
  case'feed-preferences':return prefRadio('推荐与关注','选择进入 X 时默认打开的栏目。','xDefaultTab',[['recommend','为你推荐'],['following','正在关注']],s.settings.xDefaultTab||'recommend');
@@ -198,7 +231,7 @@ function renderSimple(){const c=conversation(),o=c?.chatOptions||{};switch(route
  case'notification-settings':return header('通知')+bodyMain(toggle('显示通知角标','显示当前账号的回复与提及数量。',s.settings.xNotifications!==false,'xNotifications')+row('muted-accounts','已隐藏的账号','','shield'));
  case'chat-notifications':return header('聊天通知')+bodyMain(toggle('静音此对话','仍会接收消息，在列表中保留记录。',!!o.muted,'muted','conversation'));
  case'chat-appearance':return header('对话外观')+bodyMain(actRow('chat-background','更换聊天背景','选择一张本地图片','image')+actRow('clear-background','恢复默认背景','','refresh'));
- case'media-storage':{const bytes=JSON.stringify(s.posts).length+JSON.stringify(s.conversations).length;return header('媒体存储')+bodyMain('<section class="x-section"><h2>'+Math.max(.01,bytes/1024/1024).toFixed(2)+' MB</h2><p class="x-note" style="padding:12px 0">X 中帖子与当前账号私信的数据体积估算，包含内嵌媒体。</p></section>'+actRow('export-account','备份当前账号','','download')+row('storage','数据管理','','archive'));}
+ case'media-storage':{const bytes=JSON.stringify(s.posts).length+JSON.stringify(s.conversations).length;return header('媒体存储')+bodyMain('<section class="x-section"><h2>'+Math.max(.01,bytes/1024/1024).toFixed(2)+' MB</h2><p class="x-note" style="padding:12px 0">X 中帖子与当前账号私信的数据体积估算，包含内嵌媒体。</p></section>'+row('backup','备份与恢复','','download'));}
  default:return header('X')+bodyMain(empty('页面暂不可用','请返回上一页继续。',{icon:'info'}));}}
 const views={guide:renderGuide,backup:renderBackup,home:renderHome,explore:renderExplore,search:renderSearch,post:renderDetail,profile:renderProfile,'profile-edit':renderProfileEdit,compose:renderCompose,drafts:renderDrafts,follow:renderFollow,'find-people':renderFindPeople,history:renderHistory,notifications:renderNotifications,chat:()=>renderChatList(false),requests:()=>renderChatList(true),'new-chat':renderNewChat,conversation:renderConversation,'chat-info':renderChatInfo,settings:renderSettings,'account-settings':renderAccountSettings,'content-preferences':renderContentPreferences,'dialogue-settings':renderDialogueSettings,scene:renderScene,'scene-edit':renderSceneEdit,resources:renderResources,people:renderPeople,'role-picker':renderRolePicker,'person-edit':renderPersonEdit,relationships:renderRelationships,'relationship-edit':renderRelationshipEdit,accounts:renderAccounts,'new-account':renderNewAccount,presets:()=>renderPresets(false),identities:()=>renderPresets(true),display:renderDisplay,'refresh-preferences':renderRefresh,'interaction-preferences':renderInteractionPreferences,'reply-preferences':renderReplyPreferences,memory:renderMemory,'memory-detail':renderMemoryDetail,'reply-errors':renderReplyErrors,storage:renderStorage,'chat-history':renderChatHistory,lists:renderLists,'list-detail':renderListDetail};
 function safeError(value){let text=String(value||'操作未完成，请重试');const cfg=window.getApiCredentials?.('forum');if(cfg?.key)text=text.split(cfg.key).join('[已隐藏]');return text.replace(/https?:\/\/\S+/g,'[服务地址]').replace(/Bearer\s+\S+/gi,'[已隐藏]').slice(0,500);}
