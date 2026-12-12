@@ -16,7 +16,7 @@ body:has(#userMaskPage.active) #wechat-bottom-nav{display:none!important}
 #apiSettingsPage .ios-api-utilities .ios-api-row-text small{display:block;font-size:12px!important;line-height:1.3;margin-top:3px}
 #apiSettingsPage .ios-api-row[aria-checked=true] .ios-api-switch{background:#34c759}
 #apiSettingsPage .ios-api-row[aria-checked=true] .ios-api-switch::after{transform:translateX(18px)}
-#fontSettingsPage .api-header{background:#f2f2f7;border:0;color:#1c1c1e;padding-top:max(12px,env(safe-area-inset-top))}
+#fontSettingsPage .api-header{background:#f2f2f7;border:0;color:#1c1c1e;padding-top:calc(max(12px,env(safe-area-inset-top)) + var(--android-top-offset, 0px))}
 #fontSettingsPage .api-back-btn{color:#007aff}
 #fontSettingsPage .ios-font-content{display:block;min-height:0;padding:20px 16px calc(32px + env(safe-area-inset-bottom));overflow-y:auto;background:#f2f2f7}
 .ios-font-preview{text-align:center;padding:32px 16px;margin:0 0 22px;background:white;border-radius:26px;color:#1c1c1e}
@@ -39,7 +39,7 @@ body:has(#userMaskPage.active) #wechat-bottom-nav{display:none!important}
 #fontLoadStatus{font-size:13px!important;color:#23864a;padding:0 12px 8px;overflow-wrap:anywhere}
 #fontLoadStatus.font-error{color:#c9342d}
 #backup-modal{z-index:4000!important;align-items:flex-end!important;padding:12px!important;box-sizing:border-box;background:#0005;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#backup-modal .modal-card{width:100%!important;max-width:480px!important;max-height:calc(90dvh - env(safe-area-inset-top));overflow-y:auto;border:1px solid #fff9;border-radius:30px!important;background:#f2f2f7!important;padding:22px 18px max(18px,env(safe-area-inset-bottom))!important;color:#1c1c1e;box-shadow:0 12px 60px #0002;box-sizing:border-box}
+#backup-modal .modal-card{width:100%!important;max-width:480px!important;max-height:calc(90dvh - calc(env(safe-area-inset-top) + var(--android-top-offset, 0px)));overflow-y:auto;border:1px solid #fff9;border-radius:30px!important;background:#f2f2f7!important;padding:22px 18px max(18px,env(safe-area-inset-bottom))!important;color:#1c1c1e;box-shadow:0 12px 60px #0002;box-sizing:border-box}
 #backup-modal .modal-title{font-size:21px!important;font-weight:650;margin:0 0 20px;text-align:center}
 #backup-modal .storage-status-box{border-radius:16px!important;background:#e7e7ec!important;padding:14px!important}
 #backup-modal .modal-btn{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:50px;box-sizing:border-box;margin:0!important;border:0!important;border-bottom:1px solid #e5e5ea!important;border-radius:0!important;background:white!important;padding:13px 15px!important;font-size:16px!important;font-weight:400;color:#007aff!important;text-align:left}

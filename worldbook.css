@@ -78,3 +78,6 @@
 @media (max-width:360px) { .wb26 .wb26-scroll, .wb26 .wb26-editor-scroll { padding-left:16px; padding-right:16px; } .wb26 .wb26-segments button { font-size:11px; } }
 
 #wbDetailPage .wb26-scroll{padding-bottom:32px}
+
+/* Additional clearance for Android system bars. */
+.wb26 .wb26-nav{padding-top:calc(14px + var(--android-top-offset,0px));min-height:calc(72px + var(--android-top-offset,0px))}#wbCreateModal .wb26-nav{padding-top:calc(8px + var(--android-top-offset,0px))}

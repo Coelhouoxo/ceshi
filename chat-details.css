@@ -6,7 +6,7 @@
 #csRoot button,#csPopup button{font:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;background:none;color:inherit}
 #csRoot button:disabled,#csPopup button:disabled{opacity:.45;cursor:default}
 #csRoot svg{width:23px;height:23px;flex:none}
-.cs-nav{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;min-height:65px;padding:calc(env(safe-area-inset-top,0px) + 12px) 17px 8px;flex:none;background:#f2f2f7e6;z-index:2}
+.cs-nav{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;min-height:65px;padding:calc(calc(env(safe-area-inset-top,0px) + var(--android-top-offset, 0px)) + 12px) 17px 8px;flex:none;background:#f2f2f7e6;z-index:2}
 .cs-nav h1{font-size:18px!important;font-weight:650;text-align:center;line-height:1.25;margin:0}
 #csRoot .cs-glass{background:linear-gradient(150deg,#ffffffdf,#ffffff96);border:1px solid #fff9;box-shadow:0 3px 10px #2428450d,inset 0 1px 0 #fff9;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
 #csRoot .cs-back{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;justify-self:start}

@@ -18,7 +18,7 @@
 /* Inbox geometry follows the supplied 690 px reference, excluding its status bar. */
 #view-messages.active{
  position:relative;overflow:hidden;width:100%;max-width:480px;align-self:center;margin-inline:auto;
- padding:env(safe-area-inset-top,0px) 0 0!important;container-type:inline-size;
+ padding:calc(env(safe-area-inset-top,0px) + var(--android-top-offset, 0px)) 0 0!important;container-type:inline-size;
  color:#161616;background:#fff;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
 }
 #view-messages .inbox-heading{position:relative;z-index:20;padding:4.1cqw 4.1cqw .25cqw;flex:none}
@@ -104,7 +104,7 @@
     --incoming-color: #e9e9eb;
     --sent-end: #229bf6f0;
     --sent-surface: linear-gradient(165deg, #29a4f7f0, var(--sent-end));
-    --chat-top: max(52px, env(safe-area-inset-top, 0px));
+    --chat-top: calc(max(52px, env(safe-area-inset-top, 0px)) + var(--android-top-offset, 0px));
     --lower-clearance: max(27px, calc(env(safe-area-inset-bottom, 0px) - 7px));
     --glass-tint: linear-gradient(145deg, #ffffff88, #ffffff35 55%, #ffffff70);
     --edge-fade-top: #f8f8f8db;

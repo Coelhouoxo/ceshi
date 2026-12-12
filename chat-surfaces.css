@@ -131,3 +131,9 @@
 #addCharModal .chat26-round{border-radius:50%!important;display:grid!important;place-items:center!important;flex:none!important;width:42px!important;height:42px!important;padding:0!important}
 #addCharModal .chat26-save{border-radius:24px!important;min-height:42px!important;height:auto!important;padding:9px 12px!important;flex:none!important}
 #addCharModal .chat26-avatar-button{border-radius:50%!important;min-height:92px!important;height:92px!important;width:92px!important;padding:0!important;flex:none!important}
+
+#toolsMainMenu [data-chat-tool=music] .tool-icon-box{background:linear-gradient(155deg,#ff637c,#fa234c)!important;color:#fff!important;border-radius:50%}
+#toolsMainMenu [data-chat-tool=music] .tool-icon-box>svg{width:23px;height:23px;stroke-width:1.7}
+
+/* Additional clearance for Android system bars. */
+.chat26-character-nav{padding-top:calc(10px + var(--android-top-offset,0px))}

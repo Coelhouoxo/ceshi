@@ -10,7 +10,7 @@
   flex-direction: column;
   background: #f4f5f7;
   color: #20232c;
-  padding-top: env(safe-area-inset-top);
+  padding-top: calc(env(safe-area-inset-top) + var(--android-top-offset, 0px));
   font:
     16px/1.5 -apple-system,
     BlinkMacSystemFont,

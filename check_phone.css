@@ -63,7 +63,7 @@
 /* ★★★ 新增：锁屏界面的退出按钮 ★★★ */
 .ls-exit-btn {
     position: absolute;
-    top: max(20px, env(safe-area-inset-top)); /* 适配手机刘海屏 */
+    top: calc(max(20px, env(safe-area-inset-top)) + var(--android-top-offset, 0px)); /* 适配手机刘海屏 */
     left: 20px;
     width: 36px; height: 36px;
     background: rgba(0, 0, 0, 0.25);
@@ -216,8 +216,8 @@
 /* 顶部标题栏 */
 .cp-app-header {
     /* 核心修复：去掉硬编码的 25px，内容区基础高度设为 45px，加上系统状态栏高度 */
-    height: calc(45px + env(safe-area-inset-top, 20px));
-    padding-top: env(safe-area-inset-top, 20px);
+    height: calc(45px + calc(env(safe-area-inset-top, 20px) + var(--android-top-offset, 0px)));
+    padding-top: calc(env(safe-area-inset-top, 20px) + var(--android-top-offset, 0px));
     
     display: flex;
     align-items: center;

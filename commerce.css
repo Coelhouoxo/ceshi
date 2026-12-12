@@ -16,7 +16,7 @@
     "Helvetica Neue",
     "PingFang SC",
     sans-serif;
-  padding-top: env(safe-area-inset-top);
+  padding-top: calc(env(safe-area-inset-top) + var(--android-top-offset, 0px));
   --accent: #06a563;
   --soft: #edf5ef;
   --ink: #071b13;

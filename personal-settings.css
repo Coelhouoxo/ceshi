@@ -221,3 +221,6 @@
 .home-preset-confirm p{margin:0 0 10px;overflow-wrap:anywhere}
 .home-preset-confirm button{margin:8px 8px 0 0}
 .home-preset-empty{text-align:center;padding:20px 0}
+
+/* Additional clearance for Android system bars. */
+.personal-header{padding-top:var(--android-top-offset,0px);height:calc(58px + var(--android-top-offset,0px));box-sizing:border-box}.personal-header .personal-back{top:calc(50% + var(--android-top-offset,0px)/2)}

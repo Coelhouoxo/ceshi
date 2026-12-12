@@ -28,10 +28,10 @@
 #musicApp .mu-player-top-space{height:10px;min-height:10px;margin-bottom:34px;flex:none}
 #musicApp:has(.mu-player) .mu-floating-player-top>.mu-icon{background:linear-gradient(145deg,#ffffff26,#ffffff0c)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:50%;height:34px!important;width:34px!important}
 /* Full-page Music dialogs use the same independent controls. */
-#musicSheet .mu-floating-sheet-nav{position:absolute;inset:calc(max(env(safe-area-inset-top),38px) + 13px) 24px auto;z-index:5;margin:0!important;background:none;pointer-events:none;min-height:39px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+#musicSheet .mu-floating-sheet-nav{position:absolute;inset:calc(calc(max(env(safe-area-inset-top),38px) + var(--android-top-offset, 0px)) + 13px) 24px auto;z-index:5;margin:0!important;background:none;pointer-events:none;min-height:39px;display:flex;align-items:center;gap:12px;justify-content:space-between}
 #musicSheet .mu-floating-sheet-nav>*{pointer-events:auto}
 #musicSheet .mu-floating-sheet-nav>h2{border-radius:999px;padding:9px 16px;margin:auto;font-size:17px;min-width:0;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#musicSheet.mu-full-page .mu-page-sheet{padding-top:calc(max(env(safe-area-inset-top),38px) + 76px)}
+#musicSheet.mu-full-page .mu-page-sheet{padding-top:calc(calc(max(env(safe-area-inset-top),38px) + var(--android-top-offset, 0px)) + 76px)}
 #musicSheet:not(.mu-full-page) .mu-sheet{display:flex;flex-direction:column;position:relative;overflow:hidden}
 #musicSheet:not(.mu-full-page) .mu-sheet>.mu-header{position:absolute;inset:32px 24px auto;z-index:5;pointer-events:none;background:none}
 #musicSheet:not(.mu-full-page) .mu-sheet>.mu-header>h2{padding:8px 15px;border-radius:999px;max-width:75%;font-size:18px}
@@ -41,9 +41,13 @@
 :is(body,#csRoot) .fc-button:is(.chat26-save,.mask-blue-pill){--lg-fill:linear-gradient(155deg,#4c9fff,#007aff);--lg-shadow:inset 0 1px 1px #ffffff70,0 4px 14px #007aff22;color:white!important}
 /* The chat canvas has no full-width opaque wash beneath its top buttons. */
 :host .floating-header{background:none!important;border:0!important;box-shadow:none!important}
-:host .edge-top{display:none!important}
+:host .edge-top{display:block!important}
 #musicSheet .mu-floating-sheet-nav>h2,#musicSheet:not(.mu-full-page) .mu-sheet>.mu-header>h2{position:absolute;left:50%;translate:-50% 0;max-width:calc(100% - 116px);width:max-content}
 #musicSheet.mu-alert-overlay .mu-header>h2{position:static;translate:none;max-width:100%;width:100%}
 :host .surface{--history-mask:linear-gradient(#000 0,#000 calc(100% - 65px),#000d 100%)}
 
 .fc-header .fc-title:empty{visibility:hidden!important;padding:0!important;min-height:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important}
+
+/* The account photo sits inside a separate raised glass control. */
+#musicApp .mu-floating-top .mu-profile{width:46px;height:46px;padding:4px;overflow:visible;background:linear-gradient(145deg,#ffffffb0,#ffffff38);box-shadow:inset 0 1px 1px #fff,0 4px 14px #18283920}
+#musicApp .mu-floating-top .mu-profile>img{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;object-fit:cover;pointer-events:none}

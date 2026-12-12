@@ -1,5 +1,5 @@
 /* A single scoped iOS 6 material system; no live backdrop filters or animation loops. */
-#phone-system-overlay{--cp-status:calc(env(safe-area-inset-top,0px) + 22px);--cp-blue:#4d678a;--cp-stripe:repeating-linear-gradient(90deg,#d7dce3 0 2px,#d1d7e0 2px 4px);background:#111;transition:opacity .2s;font:15px/1.4 "Helvetica Neue",Arial,"PingFang SC",sans-serif;color:#24272b;color-scheme:light}
+#phone-system-overlay{--cp-status:calc(calc(env(safe-area-inset-top,0px) + var(--android-top-offset, 0px)) + 22px);--cp-blue:#4d678a;--cp-stripe:repeating-linear-gradient(90deg,#d7dce3 0 2px,#d1d7e0 2px 4px);background:#111;transition:opacity .2s;font:15px/1.4 "Helvetica Neue",Arial,"PingFang SC",sans-serif;color:#24272b;color-scheme:light}
 #phone-system-overlay *,#cp-selector-overlay *{box-sizing:border-box}
 #phone-system-overlay [hidden],#cp-selector-overlay [hidden]{display:none!important}
 #phone-system-overlay button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -8,7 +8,7 @@
 #phone-system-overlay .phone-bezel{background:#292d30;font-family:inherit;contain:layout paint}
 #phone-system-overlay .phone-screen-layer,#phone-system-overlay .lock-screen-panel{background:#828b90 url('check-phone-wallpaper.svg') center/cover no-repeat}
 #phone-system-overlay .phone-screen-layer{position:absolute;inset:0;pointer-events:none}
-#phone-system-overlay .cp-status-bar{position:absolute;inset:0 0 auto;height:var(--cp-status);padding:env(safe-area-inset-top,0px) 6px 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(#24282c,#070809);color:white;font-size:12px;font-weight:700;z-index:10010;text-shadow:0 -1px #000;pointer-events:none}
+#phone-system-overlay .cp-status-bar{position:absolute;inset:0 0 auto;height:var(--cp-status);padding:calc(env(safe-area-inset-top,0px) + var(--android-top-offset, 0px)) 6px 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(#24282c,#070809);color:white;font-size:12px;font-weight:700;z-index:10010;text-shadow:0 -1px #000;pointer-events:none}
 #phone-system-overlay .cp-status-bar span:last-child{text-align:right}
 #phone-system-overlay .cp-status-bar time{font-size:12px}
 #phone-system-overlay .lock-screen-panel{padding:var(--cp-status) 0 0;cursor:default;z-index:30;transition:transform .3s cubic-bezier(.25,.75,.3,1);will-change:auto}

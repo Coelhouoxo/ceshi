@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script src="platform-layout.js?v=1"></script>
     <meta charset="UTF-8">
 <!-- 核心：viewport-fit=cover 让页面占满刘海 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
@@ -18,25 +19,25 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <!-- 引入样式文件 -->
      <link rel="manifest" href="manifest.json?v=7">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="conversation.css?v=22">
-    <link rel="stylesheet" href="forum_app.css">
-    <link rel="stylesheet" href="check_phone.css">
-    <link rel="stylesheet" href="check-phone-retro.css?v=7">
-    <link rel="stylesheet" href="gallery_app.css">
+    <link rel="stylesheet" href="style.css?layout=1">
+    <link rel="stylesheet" href="conversation.css?v=22&layout=1">
+    <link rel="stylesheet" href="forum_app.css?layout=1">
+    <link rel="stylesheet" href="check_phone.css?layout=1">
+    <link rel="stylesheet" href="check-phone-retro.css?v=7&layout=1">
+    <link rel="stylesheet" href="gallery_app.css?layout=1">
     <link rel="stylesheet" href="else-app.css?v=3">
     <link rel="stylesheet" href="home.css?v=18">
-    <link rel="stylesheet" href="api-settings.css?v=4">
-    <link rel="stylesheet" href="personal-settings.css?v=3">
-    <link rel="stylesheet" href="settings-hub.css?v=2">
-    <link rel="stylesheet" href="app-fixes.css?v=5">
-    <link rel="stylesheet" href="masks.css?v=2">
-    <link rel="stylesheet" href="diary.css?v=2">
-    <link rel="stylesheet" href="moments.css?v=2">
-    <link rel="stylesheet" href="chat-details.css?v=3">
-    <link rel="stylesheet" href="heart-voice.css?v=5">
-<link rel="stylesheet" href="mcp/ios.css?v=3">
-<link rel="stylesheet" href="couple-pages.css?v=9"><link rel="stylesheet" href="wallet-native.css?v=4"><link rel="stylesheet" href="commerce.css?v=3"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=2"><link rel="stylesheet" href="chat-surfaces.css?v=2"><link rel="stylesheet" href="sticker-library.css?v=2"><link rel="stylesheet" href="contacts.css?v=3"></head>
+    <link rel="stylesheet" href="api-settings.css?v=5">
+    <link rel="stylesheet" href="personal-settings.css?v=4">
+    <link rel="stylesheet" href="settings-hub.css?v=2&layout=1">
+    <link rel="stylesheet" href="app-fixes.css?v=5&layout=1">
+    <link rel="stylesheet" href="masks.css?v=2&layout=1">
+    <link rel="stylesheet" href="diary.css?v=2&layout=1">
+    <link rel="stylesheet" href="moments.css?v=2&layout=1">
+    <link rel="stylesheet" href="chat-details.css?v=3&layout=1">
+    <link rel="stylesheet" href="heart-voice.css?v=5&layout=1">
+<link rel="stylesheet" href="mcp/ios.css?v=3&layout=1">
+<link rel="stylesheet" href="couple-pages.css?v=9&layout=1"><link rel="stylesheet" href="wallet-native.css?v=4&layout=1"><link rel="stylesheet" href="commerce.css?v=3&layout=1"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=3"><link rel="stylesheet" href="chat-surfaces.css?v=4"><link rel="stylesheet" href="sticker-library.css?v=2"><link rel="stylesheet" href="contacts.css?v=4"></head>
 <body>
     <div class="phone-frame" id="phoneFrame">
         <main class="miu-home" aria-label="小手机桌面">
@@ -1171,10 +1172,6 @@
         <h1>个性设置</h1>
     </header>
     <div class="personal-scroll">
-        <h2 class="personal-caption">主页</h2>
-        <div class="personal-group"><button type="button" class="personal-row" id="homePresetsOpen">
-            <span class="personal-row-icon apps"><i class="fa-regular fa-clone" aria-hidden="true"></i></span><span class="personal-row-label">主页预设</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
-        </button></div>
         <h2 class="personal-caption">壁纸</h2>
         <div class="personal-group personal-pair">
             <div class="personal-pair-item">
@@ -1205,6 +1202,10 @@
     </button><button type="button" class="personal-row" data-personal-open="apps">
         <span class="personal-row-icon apps"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i></span><span class="personal-row-label">桌面 App 图标</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
     </button></div>
+        <h2 class="personal-caption">主页</h2>
+        <div class="personal-group"><button type="button" class="personal-row" id="homePresetsOpen">
+            <span class="personal-row-icon apps"><i class="fa-regular fa-clone" aria-hidden="true"></i></span><span class="personal-row-label">主页预设</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
+        </button></div>
     </div>
     <dialog id="homePresetsDialog" class="personal-dialog home-presets" aria-labelledby="homePresetsTitle">
         <div class="personal-dialog-header"><button type="button" class="personal-back" id="homePresetsClose" aria-label="关闭主页预设"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 id="homePresetsTitle">主页预设</h2></div>
@@ -1313,23 +1314,24 @@
     <script defer src="chat-options.js?v=1"></script>
     <script defer src="chat-reactions.js?v=2"></script>
     <script defer src="chat-replies.js?v=2"></script>
-    <script defer src="kiss-bridge.js?v=flows-1"></script>
+    <script defer src="kiss-bridge.js?v=flows-3"></script>
     <script defer src="heart-voice-model.js?v=2"></script>
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
     <script src="worldbook-model.js?v=2"></script>
     <script data-cfasync="false" src="script.js?v=music-1"></script>
-    <link rel="stylesheet" href="music-app.css?v=2" data-keep-color>
-    <link rel="stylesheet" href="music-approved.css?v=13" data-keep-color>
+    <link rel="stylesheet" href="music-chat.css?v=1" data-keep-color>
+    <link rel="stylesheet" href="music-app.css?v=2&layout=1" data-keep-color>
+    <link rel="stylesheet" href="music-approved.css?v=13&layout=1" data-keep-color>
     <link rel="stylesheet" href="liquid-glass.css?v=4" data-keep-color>
-    <link rel="stylesheet" href="floating-controls.css?v=2" data-keep-color>
-    <script defer src="floating-controls.js?v=2"></script>
+    <link rel="stylesheet" href="floating-controls.css?v=3&layout=1" data-keep-color>
+    <script defer src="floating-controls.js?v=4"></script>
     <script defer src="glass-scene.js?v=3"></script>
-    <script defer src="liquid-glass.js?v=9"></script>
+    <script defer src="liquid-glass.js?v=10"></script>
     <script defer src="music-model.js?v=3"></script>
     <script defer src="music-gateway.js?v=4"></script>
     <script defer src="music-icons.js?v=3"></script>
-    <script defer src="music-app.js?v=13"></script>
+    <script defer src="music-app.js?v=14"></script>
     <script data-cfasync="false" src="api-settings.js?v=worldbook-1" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="desktop-icons.js?v=4" defer></script>
@@ -2437,7 +2439,7 @@
 <script src="mcp/view-base.js?v=3"></script>
 <script src="mcp/view.js?v=4"></script>
 <script src="mcp/app.js?v=4"></script>
-<script src="account-flow.js?v=3"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=2"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=2"></script><script src="sticker-library.js?v=3"></script><script src="contact-link-model.js?v=2"></script><script src="contacts.js?v=3"></script></body>
+<script src="account-flow.js?v=4"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=2"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=2"></script><script src="sticker-library.js?v=3"></script><script src="contact-link-model.js?v=2"></script><script src="contacts.js?v=3"></script></body>
 </html>
 
 

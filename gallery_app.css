@@ -60,7 +60,7 @@
   display: none;
 }
 .gal-header {
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 18px;
+  padding: calc(12px + calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px))) 20px 18px;
   background: #fff;
 }
 .gal-topline {
@@ -545,7 +545,7 @@
   z-index: 20;
   display: flex;
   flex-direction: column;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 0
+  padding: calc(10px + calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px))) 0
     calc(20px + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }

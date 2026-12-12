@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const L=require('../platform-layout.js');
+test('Android receives 12px extra clearance while iOS and desktop keep native safe-area behavior',()=>{assert.equal(L.topOffset('Mozilla Android 17 Mobile'),12);for(const ua of ['iPhone OS 26','iPad OS','Macintosh','Windows NT'])assert.equal(L.topOffset(ua),0);const calls=[],html={style:{setProperty:(k,v)=>calls.push([k,v])},dataset:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../platform-layout.js'),'utf8'),{window:{document:{documentElement:html},navigator:{userAgent:'Android 17'}}});assert.deepEqual(calls,[['--android-top-offset','12px']]);assert.equal(html.dataset.platform,'android');});

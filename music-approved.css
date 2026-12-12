@@ -1,5 +1,5 @@
 /* Measurements follow the selected four-screen preview, rather than a desktop layout. */
-#musicApp{width:100%;max-width:430px;left:50%;right:auto;transform:translateX(-50%);--mu-top:max(env(safe-area-inset-top),38px);box-shadow:0 0 0 1px #242a3210}
+#musicApp{width:100%;max-width:430px;left:50%;right:auto;transform:translateX(-50%);--mu-top:calc(max(env(safe-area-inset-top),38px) + var(--android-top-offset, 0px));box-shadow:0 0 0 1px #242a3210}
 #musicApp .mu-scroll{padding:calc(var(--mu-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 155px)}
 #musicApp .mu-large-header{justify-content:flex-start;margin:0 0 28px;gap:12px;min-height:40px}
 #musicApp .mu-large-header h1{font-size:34px;line-height:40px;letter-spacing:-1px;font-weight:750;flex:1;text-align:left}
@@ -60,7 +60,7 @@
 #musicApp .mu-lyrics-list button{font-size:29px!important;font-weight:650;line-height:1.5;margin:0 0 25px;letter-spacing:-.6px;color:#a7bad478!important}
 #musicApp .mu-lyrics-list button.current{color:#fff!important}
 #musicSheet.mu-full-page{background:#0000;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:stretch;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:430px}
-#musicSheet.mu-full-page .mu-page-sheet{max-width:none;max-height:100%;width:100%;height:100%;border-radius:0;background:#fff;padding:calc(max(env(safe-area-inset-top),38px) + 13px) 24px calc(env(safe-area-inset-bottom) + 156px);box-shadow:none;position:relative;scrollbar-width:none}
+#musicSheet.mu-full-page .mu-page-sheet{max-width:none;max-height:100%;width:100%;height:100%;border-radius:0;background:#fff;padding:calc(calc(max(env(safe-area-inset-top),38px) + var(--android-top-offset, 0px)) + 13px) 24px calc(env(safe-area-inset-bottom) + 156px);box-shadow:none;position:relative;scrollbar-width:none}
 #musicSheet.mu-full-page .mu-header{position:relative;justify-content:center;margin:0 0 24px;min-height:39px}
 #musicSheet.mu-full-page .mu-header>.mu-icon{position:absolute;left:-12px;background:none;color:#fa2d55}
 #musicSheet.mu-full-page .mu-header h2{font-size:17px;font-weight:600}
@@ -251,7 +251,7 @@
 @media(max-height:740px){#musicApp .mu-player:not(.mu-queue) .mu-player-top-space{margin-bottom:22px}}
 
 /* Full-page sheet headers must stay outside the sheet flex layout. */
-#musicSheet.mu-full-page>.mu-floating-sheet-nav{position:absolute!important;left:24px!important;right:24px!important;top:calc(max(env(safe-area-inset-top),38px) + 13px)!important;bottom:auto!important;width:auto!important;height:42px!important;min-height:42px;flex:none;z-index:6}
+#musicSheet.mu-full-page>.mu-floating-sheet-nav{position:absolute!important;left:24px!important;right:24px!important;top:calc(calc(max(env(safe-area-inset-top),38px) + var(--android-top-offset, 0px)) + 13px)!important;bottom:auto!important;width:auto!important;height:42px!important;min-height:42px;flex:none;z-index:6}
 #musicSheet.mu-full-page>.mu-floating-sheet-nav>.mu-icon{position:relative!important;left:auto!important;top:auto!important;flex:none;width:42px;height:42px}
 #musicSheet.mu-full-page>.mu-floating-sheet-nav>h2{position:absolute!important;left:50%!important;top:50%;translate:-50% -50%;width:max-content;max-width:calc(100% - 116px);height:auto;margin:0}
 #musicSheet.mu-full-page .mu-page-sheet{background:#fff!important}

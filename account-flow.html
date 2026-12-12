@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<script src="platform-layout.js?v=1"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
@@ -123,7 +124,7 @@
     }
   /* Insets are supplied by the outer viewport: iframe env() can be zero on iOS. */
 body { padding: 0; display: block; background: #fff; }
-.app { width: 100%; min-height: 100svh; border: 0; border-radius: 0; box-shadow: none; padding: var(--account-top, 32px) max(0px, env(safe-area-inset-right)) var(--account-bottom, 24px) max(0px, env(safe-area-inset-left)); }
+.app { width: 100%; min-height: 100svh; border: 0; border-radius: 0; box-shadow: none; padding: var(--account-top, calc(32px + var(--android-top-offset, 0px))) max(0px, env(safe-area-inset-right)) var(--account-bottom, 24px) max(0px, env(safe-area-inset-left)); }
 .topbar { flex-shrink: 0; }
 .back { width: auto; min-width: 60px; padding: 0 10px; font-size: 16px; }
 #intro { gap: 16px; }

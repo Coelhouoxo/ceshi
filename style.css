@@ -1,6 +1,6 @@
 :root {
     /* 定义常用变量，方便统一修改 */
-    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-top: calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px));
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --header-base-height: 15px;
     --footer-base-height: 20px;
@@ -1098,7 +1098,7 @@ body.has-wallpaper {
     z-index: var(--z-settings);
     transform: translateX(100%); 
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); 
-    padding-top: env(safe-area-inset-top, 0px); 
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px));
     box-sizing: border-box;
 }
 .api-settings-page.active { transform: translateX(0); }
@@ -1434,7 +1434,7 @@ textarea.modal-input { height: 80px; resize: none; }
     bottom: 0 !important;
     width: 100% !important;
     box-sizing: border-box !important;
-    padding-top: env(safe-area-inset-top) !important;
+    padding-top: calc(env(safe-area-inset-top) + var(--android-top-offset, 0px)) !important;
     z-index: var(--z-chatroom) !important;
     background-color: var(--bg-color) !important;
     display: flex;
@@ -1636,8 +1636,8 @@ textarea.modal-input { height: 80px; resize: none; }
     position: relative;
     width: 90% !important;
     min-height: 140px;
-    height: calc(175px + env(safe-area-inset-top, 0px));
-    margin-top: calc(0px - env(safe-area-inset-top, 0px)) !important;
+    height: calc(175px + calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px)));
+    margin-top: calc(0px - calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px))) !important;
     margin-right: auto !important;
     margin-bottom: 15px !important;
     margin-left: auto !important;
@@ -1649,7 +1649,7 @@ textarea.modal-input { height: 80px; resize: none; }
     display: flex;
     justify-content: center;
     align-items: center;
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px));
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
 }
@@ -1668,7 +1668,7 @@ textarea.modal-input { height: 80px; resize: none; }
     z-index: var(--z-settings);
     transform: translateX(100%); 
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); 
-    padding-top: env(safe-area-inset-top, 0px); 
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px));
     box-sizing: border-box;
 }
 .chat-settings-page.active { transform: translateX(0); }
@@ -1840,7 +1840,7 @@ textarea.modal-input { height: 80px; resize: none; }
     z-index: var(--z-settings);
     transform: translateX(100%); 
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); 
-    padding-top: env(safe-area-inset-top, 0px); 
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px));
     box-sizing: border-box;
 }
 .wb-settings-page.active { transform: translateX(0); }
@@ -1992,7 +1992,7 @@ textarea.modal-input { height: 80px; resize: none; }
     display: none; 
     flex-direction: column; 
     align-items: center; 
-    padding-top: calc(50px + env(safe-area-inset-top, 0px)); 
+    padding-top: calc(50px + calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px)));
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto; 
     -webkit-overflow-scrolling: touch;
@@ -4534,7 +4534,7 @@ textarea.wb-entry-input { height: 80px; resize: none; font-family: inherit; }
     align-items: center;
     justify-content: space-between;
     padding: 0 15px;
-    padding-top: env(safe-area-inset-top, 0px); /* 适配刘海屏 */
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px)); /* 适配刘海屏 */
     box-shadow: 0 1px 0 rgba(0,0,0,0.05);
     animation: slideDownFade 0.2s ease-out;
 }
@@ -6713,7 +6713,7 @@ textarea.wb-entry-input { height: 80px; resize: none; font-family: inherit; }
 #msg-notification-toast {
     position: fixed;
     /* 适配刘海屏，距离顶部有一点距离 */
-    top: calc(10px + env(safe-area-inset-top)); 
+    top: calc(10px + calc(env(safe-area-inset-top) + var(--android-top-offset, 0px)));
     left: 50%;
     
     /* 默认位置：藏在屏幕上方外面，而且是不透明度为0，且不可见 */
@@ -7227,7 +7227,7 @@ textarea.wb-entry-input { height: 80px; resize: none; font-family: inherit; }
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: calc(10px + env(safe-area-inset-top)) 15px 10px 15px;
+    padding: calc(10px + calc(env(safe-area-inset-top) + var(--android-top-offset, 0px))) 15px 10px 15px;
     
     /* ★ 改为白色文字和图标 ★ */
     color: #ffffff; 
@@ -8572,7 +8572,7 @@ textarea.wb-entry-input { height: 80px; resize: none; font-family: inherit; }
 .wallet-nav-bar {
     position: relative;
     z-index: var(--z-content);
-    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-top: calc(10px + calc(env(safe-area-inset-top) + var(--android-top-offset, 0px)));
     padding-bottom: 5px; 
     padding-left: 15px;
     padding-right: 15px;
@@ -8853,7 +8853,7 @@ textarea.wb-entry-input { height: 80px; resize: none; font-family: inherit; }
     background-color: #FFF2F4 !important; 
     display: flex;
     flex-direction: column;
-    padding-top: env(safe-area-inset-top);
+    padding-top: calc(env(safe-area-inset-top) + var(--android-top-offset, 0px));
     box-sizing: border-box;
     overflow: hidden;
     transform: translateX(100%);
@@ -9333,7 +9333,7 @@ textarea.wb-entry-input { height: 80px; resize: none; font-family: inherit; }
     overflow: hidden;
     transform: translateX(100%);  /* 默认藏在右边 */
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-    padding-top: env(safe-area-inset-top, 0px);  /* 适配刘海屏 */
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--android-top-offset, 0px));  /* 适配刘海屏 */
     box-sizing: border-box;
 }
 

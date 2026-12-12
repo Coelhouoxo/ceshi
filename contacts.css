@@ -50,3 +50,6 @@
 .cl-compact-profile h2{font-size:17px}.cl-compact-profile .cl-subtitle{font-size:11px}
 .cl-preferences{margin-top:24px;border-top:.5px solid #dce3ed;padding-top:14px}.cl-preferences summary{cursor:pointer;min-height:40px;padding:10px 4px;font-size:13px;color:#74869d}
 .cl-preferences .cl-group{margin-top:10px}
+
+/* Additional clearance for Android system bars. */
+.cl-nav{padding-top:calc(16px + var(--android-top-offset,0px))}@media(max-width:360px){.cl-nav{padding-top:calc(13px + var(--android-top-offset,0px))}}

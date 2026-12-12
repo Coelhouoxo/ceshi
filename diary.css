@@ -1,7 +1,7 @@
 /* Approved iCity diary preview: scoped to the diary module. */
 #view-diary.icity-diary-app{--diary-paper:#fff;--diary-canvas:#f0eeee;--diary-ink:#1d1d1f;--diary-muted:#aaa;--diary-blue:#76a8df;--diary-rule:#ecebeb;position:relative!important;overflow:hidden!important;padding:0!important;background:var(--diary-canvas)!important;color:var(--diary-ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC",sans-serif}
 #chatAppPage:has(#view-diary.active) #wechat-bottom-nav{display:none!important}
-#icityDiaryApp{height:100%;width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;min-height:0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:var(--diary-canvas)}
+#icityDiaryApp{height:100%;width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;min-height:0;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top,0px) + var(--android-top-offset, 0px));background:var(--diary-canvas)}
 .icity-diary-app button,.icity-diary-app input,.icity-diary-app textarea{font-family:inherit;color:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .icity-diary-app button{border:0;background:none;cursor:pointer;min-height:36px;padding:4px;font-size:15px!important;line-height:1.4}
 .icity-diary-app button:disabled{opacity:.4;cursor:default}
