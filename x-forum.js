@@ -7,15 +7,15 @@ const paths={
  "close": "<path d=\"m6 6 12 12M18 6 6 18\"/>",
  "chevron": "<path d=\"m9 5 7 7-7 7\"/>",
  "down": "<path d=\"m6 9 6 6 6-6\"/>",
- "home": "<path d=\"M2.7 9.9 12 2.8l9.3 7.1v11H15v-7.1H9v7.1H2.7Z\"/>",
- "search": "<circle cx=\"10.45\" cy=\"10.45\" r=\"7.75\"/><path d=\"m16 16 5.6 5.6\"/>",
- "orbit": "<path d=\"M17.98 4.29A9 9 0 0 0 4.29 17.98M6.02 19.71A9 9 0 0 0 19.71 6.02\"/><path fill=\"currentColor\" stroke=\"none\" d=\"m1.2 22.8 9.4-12.2L22.8 1.2l-9.4 12.2Z\"/>",
- "bell": "<path d=\"M3 17.6c2.1-2.9 2.4-5 2.4-8.1a6.6 6.6 0 0 1 13.2 0c0 3.1.3 5.2 2.4 8.1H3ZM9.7 20a2.6 2.6 0 0 0 4.6 0\"/>",
- "chat": "<path d=\"M21.5 11.5a9.1 9.1 0 0 1-9.4 9.2c-1.6 0-2.9-.3-4.1-.8l-5.4 1.4 1.3-5.1a9.2 9.2 0 0 1 8.2-14 9.1 9.1 0 0 1 9.4 9.3Z\"/>",
+ "home": "<path d=\"M3 10q0-1.4 1.1-2.2l6.6-4.5q1.3-.9 2.6 0l6.6 4.5Q21 8.6 21 10v9a2 2 0 0 1-2 2h-4v-4.5a3 3 0 0 0-6 0V21H5a2 2 0 0 1-2-2Z\"/>",
+ "search": "<circle cx=\"10.7\" cy=\"10.7\" r=\"8\"/><path d=\"m16.4 16.4 5.1 5.1\" style=\"stroke-linecap:square\"/>",
+ "orbit": "<path stroke=\"none\" fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M0 23.5Q5 18.6 4 15.3C1 7.2 9.3-.1 17.7 4.8L14.9 5.9C8.4 3.7 3.2 11 7.3 16.8ZM24 .5Q19.8 5.3 20.9 9.2C23.3 17.6 14.5 24.3 7.1 19.5L9.8 18.3C15.9 20.3 20.5 14.6 18.6 9.5Q18.2 8.4 16.9 9.5L9.2 15.3Z\"/>",
+ "bell": "<path d=\"M4 17 5 9a7.05 7.05 0 0 1 14 0l1 8ZM8 17a4 4 0 0 0 8 0\" style=\"stroke-linejoin:miter\"/>",
+ "chat": "<path d=\"M2.4 20.1c1.4-2.6 1.1-3.8.65-5.4A9.65 9.1 0 1 1 8.5 20q-3.1 1.25-6.1.1Z\"/>",
  "plus": "<path d=\"M4.5 12h15M12 4.5v15\"/>",
  "user": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-3a8 8 0 0 1 16 0v3\"/>",
  "people": "<circle cx=\"9\" cy=\"7\" r=\"3\"/><circle cx=\"18\" cy=\"8\" r=\"2.5\"/><path d=\"M2 21v-3a7 7 0 0 1 14 0v3M16 14a5 5 0 0 1 6 5v2\"/>",
- "userPlus": "<circle cx=\"9.3\" cy=\"7\" r=\"4.25\"/><path d=\"M1.8 20v-1.3c0-3.3 3.2-5.4 7.5-5.4 2.1 0 3.7.4 5 1.2m4.2-1.5v8m-4-4h8\"/>",
+ "userPlus": "<circle cx=\"10.4\" cy=\"6.3\" r=\"3.5\"/><path style=\"stroke-linecap:butt;stroke-linejoin:miter\" d=\"M11.4 21H3.5v-1a7.2 7.2 0 0 1 10-6.75M17.5 14v8m-4-4h8\"/>",
  "gear": "<path d=\"m10 2-.7 2.1-2.1.9L5 4.2 2.8 7l1.1 2-.6 2-1.8 1.4.6 3.2 2.4.5 1.2 1.8-.1 2.3 3.2 1.3 1.6-1.6h3.2l1.6 1.6 3.2-1.3-.1-2.3 1.2-1.8 2.4-.5.6-3.2-1.8-1.4-.6-2 1.1-2L19 4.2l-2.2.8-2.1-.9L14 2Z\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/>",
  "more": "<circle cx=\"12\" cy=\"5\" r=\".9\"/><circle cx=\"12\" cy=\"12\" r=\".9\"/><circle cx=\"12\" cy=\"19\" r=\".9\"/>",
  "horizontal": "<circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/>",
@@ -68,12 +68,16 @@ const paths={
  "database": "<ellipse cx=\"12\" cy=\"5.5\" rx=\"8.6\" ry=\"3.5\"/><path d=\"M3.4 5.5v13c0 4.6 17.2 4.6 17.2 0v-13m-17.2 6.4c0 4.6 17.2 4.6 17.2 0\"/>",
  "tag": "<path d=\"M3 11.5 12.5 2H21v8.5L11.5 20a2 2 0 0 1-3 0L3 14.5a2 2 0 0 1 0-3Z\"/><circle cx=\"16.7\" cy=\"6.4\" r=\"1.3\"/>",
  "folder": "<path d=\"M2 19V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Zm0-9h20\"/>",
- "expand": "<path d=\"M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6\"/>"
+ "expand": "<path d=\"M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6\"/>",
+ "homeSolid": "<path stroke=\"none\" fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M2 10Q2 8.3 3.55 7.2L10 2.7Q12 1.3 14 2.7L20.45 7.2Q22 8.3 22 10V18.8A3.2 3.2 0 0 1 18.8 22H14.2V16.8A2.2 2.2 0 0 0 9.8 16.8V22H5.2A3.2 3.2 0 0 1 2 18.8Z\"/>",
+ "accountMore": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path stroke=\"none\" fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 6a1.2 1.2 0 1 0 .01 0M12 10.8a1.2 1.2 0 1 0 .01 0M12 15.6a1.2 1.2 0 1 0 .01 0\"/>",
+ "help": "<circle cx=\"12\" cy=\"12\" r=\"9.4\"/><path d=\"M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14m0 3v.1\"/>",
+ "drawerList": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2.5\"/><path d=\"M9 9h6m-6 4h6\"/>"
 };
 function verified(a){const record=a.type==='ai'?s.settings.aiParticipants.find(r=>String(r.charId)===String(a.id)):a.type==='npc'?s.settings.npcs?.find(r=>String(r.id)===String(a.id)):a.id===active()?s.settings:s.accounts.find(r=>r.id===a.id)?.identity;return !!(record?.monoVerified||record?.verified||a.verified)}
 const badge=a=>verified(a)?icon('badge','x-verified'):'';
 const icon=(name,cls='')=>'<svg class="'+cls+'" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||paths.info)+'</svg>';
-const logo='<svg class="x-brand" viewBox="0 0 24 24" role="img" aria-label="X"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.471l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933ZM17.61 20.644h2.039L6.486 3.24H4.298L17.61 20.644Z"/></svg>';
+const logo='<svg class="x-brand" viewBox="0 0 100 100" role="img" aria-label="X"><path fill-rule="evenodd" d="M1 1h30l24 34L85 1h12L61 42l39 57H69L43 62 12 99H0l38-44ZM16 9l58 82h10L26 9Z"/></svg>';
 let editDrafts=false;let page,root,route={name:'home'},stack=[],s,aux={drafts:[],history:[],lists:[],seen:[]},compose={text:'',images:[],author:'self',reply:null,quote:null,id:null},draftTimer,toastTimer,busy=false,error='',modal=null,recording=null,profileDraft=null,query='',searchTab='popular',homeTab='recommend',exploreTab='explore',historyTab='bookmarks',notificationTab='all',profileTab='posts',peopleTab='roles',presetTab='scene',mediaItems=[],mediaIndex=0,chatReply=null,dmDrafts=new Map(),scrolls=new Map(),opened=false,bootPromise;
 const attrs=o=>Object.entries(o||{}).map(([k,v])=>' '+k+'="'+esc(v)+'"').join('');
 const action=(name,body,cls='',data={},label)=>'<button type="button" class="'+cls+'" data-x="'+name+'"'+attrs(Object.fromEntries(Object.entries(data).map(([k,v])=>['data-'+k,typeof v==='object'?JSON.stringify(v):v])))+(label?' aria-label="'+esc(label)+'"':'')+'>'+body+'</button>';
@@ -121,7 +125,7 @@ function syncEntry(){
 function tabs(items,selected,kind){return '<nav class="x-tabs" role="tablist">'+items.map(([id,label,ico])=>action(kind,(ico?icon(ico):'')+esc(label)+(kind==='home-tab'&&id==='recommend'?icon('down'):''),'',{value:id,selected:id===selected},label).replace('data-selected="true"','role="tab" aria-selected="true"').replace('data-selected="false"','role="tab" aria-selected="false"')).join('')+'</nav>';}
 function header(title,options={}){const cancel=['compose','profile-edit','new-chat'].includes(route.name);
 const lead=cancel?action('back','取消','x-cancel'):options.avatar?action('drawer',avatar(me().avatar),'x-head-avatar',{},'打开菜单'):options.close?ib('close','close','返回小手机'):ib('back','back','返回');return '<header class="x-head '+(options.center||['profile-edit','new-chat','chat-info'].includes(route.name)?'x-centered':'')+'">'+lead+(options.search?'<form class="x-head-search" data-form="search">'+icon('search')+'<input aria-label="搜索 X" name="search" value="'+esc(options.search===true?'':options.search)+'" placeholder="搜索 X" autocomplete="off"></form>':options.logo?'<h1>'+logo+'</h1>':'<div class="x-head-title"><h1>'+esc(title)+'</h1>'+(options.subtitle?'<small>'+esc(options.subtitle)+'</small>':'')+'</div>')+'<div class="x-head-right">'+(options.right||'')+'</div></header>';}
-function bottom(current){const unread=s.conversations.reduce((n,c)=>n+(c.chatOptions?.muted||c.xRequest?0:Number(c.unread)||0),0),notice=s.settings.xNotifications===false?0:notifications().filter(n=>!aux.seen.includes(n.key)).length;return '<nav class="x-nav" aria-label="X 主导航">'+[['home','home','首页'],['explore','search','探索'],['scene','orbit','场景与资料'],['notifications','bell','通知'],['chat','chat','聊天']].map(([name,i,label])=>'<button type="button" data-x="nav" data-route="'+name+'" aria-label="'+label+'"'+(current===name?' aria-current="page"':'')+'>'+icon(i,name===current&&['home','bell','chat'].includes(i)?'x-fill':'')+((name==='notifications'?notice:name==='chat'?unread:0)?'<span class="x-unread">'+Math.min(99,name==='notifications'?notice:unread)+'</span>':'')+'</button>').join('')+'</nav>';}
+function bottom(current){const unread=s.conversations.reduce((n,c)=>n+(c.chatOptions?.muted||c.xRequest?0:Number(c.unread)||0),0),notice=s.settings.xNotifications===false?0:notifications().filter(n=>!aux.seen.includes(n.key)).length;return '<nav class="x-nav" aria-label="X 主导航">'+[['home','home','首页'],['explore','search','探索'],['scene','orbit','场景与资料'],['notifications','bell','通知'],['chat','chat','聊天']].map(([name,i,label])=>'<button type="button" data-x="nav" data-route="'+name+'" aria-label="'+label+'"'+(current===name?' aria-current="page"':'')+'>'+icon(name===current&&i==='home'?'homeSolid':i,name===current&&['bell','chat'].includes(i)?'x-fill':'')+((name==='notifications'?notice:name==='chat'?unread:0)?'<span class="x-unread">'+Math.min(99,name==='notifications'?notice:unread)+'</span>':'')+'</button>').join('')+'</nav>';}
 function row(routeName,title,desc='',ico='info',args={},value=''){return nav(routeName,icon(ico)+'<span class="x-row-copy"><strong>'+esc(title)+'</strong>'+(desc?'<small>'+esc(desc)+'</small>':'')+'</span>'+(value?'<span class="x-row-value">'+esc(value)+'</span>':'')+icon('chevron','x-chevron'),'x-row',args);}
 function actRow(x,title,desc='',ico='info',data={}){return action(x,icon(ico)+'<span class="x-row-copy"><strong>'+esc(title)+'</strong>'+(desc?'<small>'+esc(desc)+'</small>':'')+'</span>'+icon('chevron','x-chevron'),'x-row',data);}
 const button=(x,label,cls='',data={})=>action(x,esc(label),'x-button '+cls,data);
@@ -245,7 +249,14 @@ function paintModal(){root.querySelector('.x-modal-wrap')?.remove();if(!modal)re
 function closeModal(){modal=null;root.querySelector('.x-modal-wrap')?.remove();}
 function confirmAction(title,message,label,fn){showSheet(title,'<p>'+esc(message)+'</p>'+button('confirm-operation',label,(/清|删|移除|拒绝/.test(label)?'x-danger ':'')+'x-wide')+button('close-modal','取消','x-outline x-wide'),{dialog:true});pendingConfirm=fn;}
 let pendingConfirm=null;
-function drawer(){showSheet('菜单',avatar(me().avatar)+'<h2>'+esc(me().name)+badge(me())+'</h2><div class="x-meta">@'+esc(me().handle)+'</div><div class="x-profile-stats"><span><b>'+(s.settings.followedUsers?.length||0)+'</b> 正在关注</span><span><b>'+M.count(s.settings.userFollowers)+'</b> 粉丝</span></div><div class="x-drawer-menu">'+[['profile','user','个人资料'],['history','clock','历史记录'],['lists','list','名单'],['accounts','people','账号管理'],['settings','gear','设置与隐私']].map(([r,i,l])=>nav(r,icon(i)+esc(l),'',r==='profile'?{key:me().key}:{})).join('')+'</div><div class="x-drawer-bottom">'+nav('display',icon('sun')+'外观','x-icon-button')+ib('close','logout','返回小手机')+'</div>',{drawer:true});}
+function drawer(){
+ const user=me(),key=user.key;
+ const menu=[['profile','user','个人资料'],['chat','chat','私信'],['people','people','互动对象'],['history','bookmark','历史'],['lists','drawerList','列表'],['scene','orbit','场景与资料'],['drafts','edit','草稿']];
+ const links=[['refresh-preferences','clock','自动更新'],['settings','gear','设置和隐私'],['guide','help','帮助中心']];
+ const item=([r,i,label])=>nav(r,icon(i)+label,'',r==='profile'?{key}:{});
+ const named=(r,body,label,args={})=>action('nav',body,'',{route:r,args},label);
+ showSheet('菜单','<div class="xd-user">'+named('profile',avatar(user.avatar),'查看个人资料',{key})+named('accounts',icon('accountMore'),'切换或添加账号')+'</div><h2>'+esc(user.name)+badge(user)+'</h2><div class="x-meta">@'+esc(user.handle)+'</div><div class="x-profile-stats">'+nav('follow','<b>'+esc(M.count(s.settings.followedUsers?.length||0))+'</b> 正在关注','',{key,tab:'following'})+nav('follow','<b>'+esc(M.count(s.settings.userFollowers||0))+'</b> 关注者','',{key,tab:'followers'})+'</div><div class="x-drawer-menu">'+menu.map(item).join('')+'</div><div class="xd-links">'+links.map(item).join('')+'</div><div class="x-drawer-bottom">'+named('display',icon('sun'),'外观与显示')+ib('close','logout','返回小手机')+'</div>',{drawer:true});
+}
 function formData(name){const form=root.querySelector('form[data-form="'+name+'"]');return Object.fromEntries(form?new FormData(form):[]);}
 function patchFormDraft(){if(!profileDraft)return;for(const n of root.querySelectorAll('form input,form textarea'))if(n.name)profileDraft[n.name]=n.type==='checkbox'?n.checked:n.value;}
 function readFile(file,kind='image'){return new Promise((resolve,reject)=>{if(!file)return reject(Error('未选择文件'));if(file.size>25*1024*1024)return reject(Error('文件超过 25 MB，请选择较小的文件'));if(kind==='image'&&!/^image\//.test(file.type))return reject(Error('请选择图片文件'));const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(file);});}
