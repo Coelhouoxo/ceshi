@@ -1,7 +1,7 @@
 /* Shared control metrics from the 390 px reference frames. */
 #xForumRoot{
  --unit:clamp(.85px,.25641cqw,1.12px);
- --gutter:clamp(14px,4.55cqw,21px);
+ --gutter:4.62cqw;
  --rule:color-mix(in srgb,var(--x-ink) 8%,var(--x-bg));
  --outline:color-mix(in srgb,var(--x-ink) 21%,var(--x-bg));
  --press:color-mix(in srgb,var(--x-ink) 7%,transparent);
@@ -30,8 +30,8 @@
 #xForumRoot svg{stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 #xForumRoot button svg{stroke-width:1.75}
 #xForumRoot .x-brand,#xForumRoot .x-verified{stroke:none}
-#xForumRoot .x-head{padding-inline:var(--gutter);gap:clamp(12px,4cqw,19px);height:calc(var(--x-top) + clamp(54px,15.2cqw,65px));min-height:calc(var(--x-top) + clamp(54px,15.2cqw,65px));border:0}
-#xForumRoot .x-head h1{font-size:clamp(18px,5.25cqw,23px);font-weight:700;line-height:1.3;letter-spacing:-.025em}
+#xForumRoot .x-head{border-bottom:1px solid var(--rule);padding-inline:var(--gutter);gap:clamp(12px,4cqw,19px);height:calc(var(--x-top) + 14.36cqw);min-height:calc(var(--x-top) + 14.36cqw);border:0}
+#xForumRoot .x-head h1{font-size:5.13cqw;font-weight:700;line-height:1.3;letter-spacing:-.025em}
 #xForumRoot .x-head .x-icon-button{height:40px;width:32px;flex-shrink:0}
 #xForumRoot .x-head .x-head-right{gap:14px}
 #xForumRoot .x-head .x-head-title small{font-size:12px;line-height:1.2;margin:2px 0 0}
@@ -45,7 +45,7 @@
 #xForumRoot .x-head-right .x-text-button{font-size:15px}
 #xForumRoot .x-button{display:inline-flex;justify-content:center;align-items:center;min-height:39px;padding:8px 19px;font-size:15px;font-weight:650;border-radius:100px;line-height:1.28;white-space:nowrap}
 #xForumRoot .x-button.x-outline{border:1px solid var(--outline)}
-#xForumRoot .x-button.x-wide{width:100%;height:auto;min-height:46px;padding:11px 16px;border-radius:11px;font-size:16px}
+#xForumRoot .x-button.x-wide{width:100%;height:auto;min-height:46px;padding:11px 16px;border-radius:10px;font-size:15px}
 #xForumRoot :is(.x-welcome,.x-info-hero) .x-wide,#xForumRoot[data-route=account-settings] .x-wide{border-radius:99px}
 #xForumRoot .x-text-button{font-size:15px;line-height:1.4;font-weight:550}
 #xForumRoot .x-pill{height:34px;gap:5px;border:1px solid var(--outline);font-size:14px;padding:0 12px;color:var(--x-ink)}
@@ -53,12 +53,13 @@
 #xForumRoot :is(.x-search-wide label,.x-head-search):focus-within{box-shadow:inset 0 0 0 1.3px var(--x-blue);color:var(--x-blue);background:var(--x-bg)}
 #xForumRoot :is(.x-search-wide,.x-head-search) input{font-size:15px;line-height:1.3;color:var(--x-ink);background:transparent;border:0;box-shadow:none;outline:none}
 #xForumRoot input::placeholder,#xForumRoot textarea::placeholder{color:var(--x-muted);opacity:.87}
-#xForumRoot .x-tabs{height:clamp(42px,12.3cqw,52px);min-height:0;overflow-y:hidden;align-items:stretch}
-#xForumRoot .x-tabs button{font-size:clamp(13px,3.95cqw,17px);font-weight:500;gap:6px;padding:6px;line-height:1.25;white-space:nowrap}
+#xForumRoot .x-head:has(+.x-tabs),#xForumRoot .x-head:has(+.x-search-wide){border-bottom-color:transparent}
+#xForumRoot .x-tabs{height:12.31cqw;min-height:0;overflow-y:hidden;align-items:stretch}
+#xForumRoot .x-tabs button{font-size:3.85cqw;font-weight:500;gap:6px;padding:6px;line-height:1.25;white-space:nowrap}
 #xForumRoot .x-tabs button[aria-selected=true]{font-weight:720;color:var(--x-ink)}
 #xForumRoot .x-tabs button[aria-selected=true]:after{height:2.6px;bottom:0;left:8%;right:8%;border-radius:3px}
 #xForumRoot .x-tabs button:focus-visible{outline-offset:-3px}
-#xForumRoot .x-nav{height:calc(clamp(54px,15.9cqw,68px) + env(safe-area-inset-bottom));padding-inline:3px;justify-content:space-between;background:var(--x-bg)}
+#xForumRoot .x-nav{height:calc(15.38cqw + env(safe-area-inset-bottom));padding-inline:3px;justify-content:space-between;background:var(--x-bg)}
 #xForumRoot .x-nav button{height:100%;min-width:0;flex:1}
 #xForumRoot .x-nav button svg{width:clamp(23px,6.4cqw,28px);height:clamp(23px,6.4cqw,28px);stroke-width:1.95}
 #xForumRoot .x-nav .x-unread{top:calc(50% - 19px);left:calc(50% + 2px);min-width:17px;height:17px;line-height:15px;font-size:11px;padding-inline:4px;font-weight:600}
@@ -71,18 +72,18 @@
 #xForumRoot .x-empty p{font-size:.97em;line-height:1.6}
 #xForumRoot .x-empty>svg{height:36px;width:36px;stroke-width:1.65}
 #xForumRoot .x-empty .x-button{min-height:40px;padding-inline:23px;margin-top:17px}
-#xForumRoot .x-row{gap:clamp(11px,3.85cqw,18px);padding:clamp(13px,4.1cqw,20px) var(--gutter);min-height:clamp(62px,19cqw,88px);border-color:var(--rule)}
-#xForumRoot .x-row-copy strong{font-size:1.06em;font-weight:670;line-height:1.38}
-#xForumRoot .x-row-copy small{margin-top:3px;font-size:.89em;line-height:1.45;color:var(--x-muted)}
+#xForumRoot .x-row{gap:clamp(11px,3.85cqw,18px);padding:3.59cqw var(--gutter);min-height:18.46cqw;border-color:var(--rule)}
+#xForumRoot .x-row-copy strong{font-size:1em;font-weight:600;line-height:1.38}
+#xForumRoot .x-row-copy small{margin-top:3px;font-size:.87em;line-height:1.45;color:var(--x-muted)}
 #xForumRoot .x-row-value{font-size:.88em;line-height:1.35}
 #xForumRoot .x-row>svg{width:clamp(21px,6.1cqw,26px);height:clamp(21px,6.1cqw,26px);stroke-width:1.7}
 #xForumRoot .x-row>svg.x-chevron{width:17px;height:17px;stroke-width:1.75}
 #xForumRoot .x-row .x-button{min-height:32px;padding:5px 16px;font-size:.91em}
 #xForumRoot .x-row:has(>.x-switch){cursor:pointer}
-#xForumRoot .x-row .x-switch{background:#e1e2e6;width:44px;height:24px;padding:2px;border-radius:24px}
+#xForumRoot .x-row .x-switch{background:#e1e2e6;width:40px;height:23px;padding:2px;border-radius:24px}
 #xForumRoot .x-row .x-switch[aria-checked=true]{background:var(--x-blue)}
-#xForumRoot .x-row .x-switch:after{width:20px;height:20px;box-shadow:0 1px 3px #0002}
-#xForumRoot .x-row .x-switch[aria-checked=true]:after{transform:translateX(20px)}
+#xForumRoot .x-row .x-switch:after{width:19px;height:19px;box-shadow:0 1px 3px #0002}
+#xForumRoot .x-row .x-switch[aria-checked=true]:after{transform:translateX(17px)}
 #xForumRoot .x-row input:is([type=checkbox],[type=radio]){appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:5px;background:transparent;padding:0;border:1.35px solid var(--x-muted);margin:0}
 #xForumRoot .x-row input[type=radio]{border-radius:50%}
 #xForumRoot .x-row input[type=radio]:checked{border:1.5px solid var(--x-blue);background:radial-gradient(circle closest-side,var(--x-blue) 72%,transparent 75%)}
@@ -95,7 +96,7 @@
 #xForumRoot .x-field small{font-size:.83em;line-height:1.42}
 #xForumRoot .x-form-actions{padding:0 var(--gutter) 20px}
 #xForumRoot .x-section{padding:17px var(--gutter);line-height:1.52}
-#xForumRoot .x-section h3,#xForumRoot .x-list-title{font-weight:700;font-size:1.14em;line-height:1.42;letter-spacing:-.015em}
+#xForumRoot .x-section h3,#xForumRoot .x-list-title{font-weight:700;font-size:1.067em;line-height:1.42;letter-spacing:-.015em}
 #xForumRoot .x-list-title{padding:16px var(--gutter) 6px}
 #xForumRoot .x-content-box{border-radius:11px;line-height:1.62;font-size:.97em;background:var(--x-soft);padding:13px 15px}
 #xForumRoot .x-note{font-size:.89em;padding:14px var(--gutter)}
@@ -110,9 +111,10 @@
 #xForumRoot .x-post-head .x-meta{font-size:.9em}
 #xForumRoot .x-post>.x-post-copy{min-width:0}
 #xForumRoot .x-post .x-author{display:inline-block;font-weight:700}
-#xForumRoot .x-post{padding:clamp(13px,4.16cqw,19px) clamp(10px,3cqw,15px) clamp(12px,3.7cqw,17px) clamp(11px,3.6cqw,16px);gap:clamp(9px,3cqw,14px)}
-#xForumRoot .x-post .x-post-text{font-size:1.05em;line-height:1.48}
-#xForumRoot .x-post .x-media-grid:not(.x-multi) img{max-height:85cqw;object-position:center}
+#xForumRoot .x-post{padding:3.59cqw 3.08cqw 3.08cqw 3.59cqw;gap:2.56cqw}
+#xForumRoot .x-post>.x-avatar{width:10.77cqw;height:10.77cqw;object-fit:cover}
+#xForumRoot .x-post .x-post-text{font-size:1em;line-height:1.47}
+#xForumRoot .x-post .x-media-grid:not(.x-multi) img{max-height:68cqw;object-position:center}
 #xForumRoot .x-media-grid,#xForumRoot .x-hero{border-radius:clamp(10px,3.1cqw,14px)}
 #xForumRoot .x-quote{border:1px solid var(--rule);display:block;width:100%;text-align:left;padding:9px;border-radius:13px}
 #xForumRoot .x-quote .x-avatar{width:23px;height:23px}
@@ -160,7 +162,7 @@
 #xForumRoot .x-profile-editor-banner{height:35cqw}
 #xForumRoot .x-drawer{width:81.5%;padding:calc(var(--x-top) + 18px) 19px calc(22px + env(safe-area-inset-bottom))}
 #xForumRoot .x-drawer-menu{padding-top:10px;margin-top:19px}
-#xForumRoot .x-drawer-menu button{font-size:1.31em;line-height:1.4;gap:21px;min-height:58px;font-weight:600}
+#xForumRoot .x-drawer-menu button{font-size:1.27em;line-height:1.4;gap:21px;min-height:58px;font-weight:600}
 #xForumRoot .x-drawer .x-profile-stats{margin-top:14px}
 #xForumRoot .x-drawer-bottom .x-icon-button{width:auto}
 #xForumRoot .x-drawer .x-meta{font-size:15px}
@@ -179,7 +181,7 @@
 #xForumRoot[data-route=chat] .x-person-row>.x-row-copy small{margin-top:0}
 #xForumRoot[data-route=chat] .x-person-row>span{align-self:flex-start;min-width:34px;text-align:right}
 #xForumRoot[data-route=chat] .x-person-row>span small{font-size:13px}
-#xForumRoot[data-route=chat] .x-person-row .x-avatar,#xForumRoot[data-route=new-chat] .x-row .x-avatar{width:clamp(52px,16.2cqw,68px);height:auto}
+#xForumRoot[data-route=chat] .x-person-row .x-avatar,#xForumRoot[data-route=new-chat] .x-row .x-avatar{width:13.33cqw;height:13.33cqw}
 #xForumRoot[data-route=chat] [data-x=new-chat]{height:52px;width:52px}
 #xForumRoot .x-request{padding:19px var(--gutter) 20px;gap:14px}
 #xForumRoot .x-request>.x-avatar{width:17cqw;height:17cqw}
@@ -193,7 +195,7 @@
 #xForumRoot .x-chat-title b{font-size:15px;margin-top:4px}
 #xForumRoot .x-messages{padding:13px 15px;gap:10px}
 #xForumRoot .x-message{gap:9px}
-#xForumRoot .x-bubble{font-size:1.01em;line-height:1.47;padding:8px 15px;border-radius:19px;background:var(--x-soft)}
+#xForumRoot .x-bubble{font-size:1em;line-height:1.47;padding:8px 15px;border-radius:19px;background:var(--x-soft)}
 #xForumRoot .x-message-body{max-width:min(78%,306px)}
 #xForumRoot .x-message-body>small{font-size:12px;padding:4px 2px 0;line-height:1.35;font-variant-numeric:tabular-nums}
 #xForumRoot .x-message-photo{max-height:56cqw;border-radius:15px}
@@ -210,14 +212,17 @@
 #xForumRoot .x-attachments button{font-size:15px;padding-block:6px;gap:9px}
 #xForumRoot .x-attachments svg{width:27px;height:27px;stroke-width:1.65}
 /* Account, preference, role, archive and maintenance screens */
-#xForumRoot[data-route=settings] .x-row{min-height:clamp(81px,25.1cqw,110px);gap:clamp(12px,4.8cqw,20px);padding:16px 5px}
-#xForumRoot[data-route=settings] .x-row-copy strong{font-size:1.16em}
-#xForumRoot[data-route=settings] .x-row-copy small{font-size:.94em}
-#xForumRoot:is([data-route=content-preferences],[data-route=dialogue-settings],[data-route=interaction-preferences],[data-route=storage]) .x-row{min-height:clamp(71px,20.4cqw,92px)}
+#xForumRoot[data-route=settings] .x-row{min-height:22.05cqw;gap:clamp(12px,4.8cqw,20px);padding:3.59cqw 1.28cqw}
+#xForumRoot[data-route=settings] .x-row-copy strong{font-size:1.067em}
+#xForumRoot[data-route=settings] .x-row-copy small{font-size:.867em}
+#xForumRoot:is([data-route=content-preferences],[data-route=dialogue-settings],[data-route=interaction-preferences],[data-route=storage]) .x-row{min-height:19.49cqw}
 #xForumRoot:is([data-route=account-settings],[data-route=chat-info],[data-route=person-edit]) .x-info-hero h2{font-size:1.48em;font-weight:680}
-#xForumRoot[data-route=account-settings] .x-info-hero .x-avatar{width:31cqw;height:31cqw;margin-bottom:9px}
+#xForumRoot[data-route=account-settings] .x-info-hero .x-avatar{width:24.62cqw;height:24.62cqw;margin-bottom:9px}
 #xForumRoot[data-route=account-settings] .x-section{border:0;padding-top:18px}
-#xForumRoot[data-route=account-settings] .x-row{min-height:74px}
+#xForumRoot[data-route=account-settings] .x-row{min-height:17.44cqw;border:0;padding-block:3.08cqw}
+#xForumRoot[data-route=account-settings] .x-info-hero{padding:3.08cqw 5.13cqw 5.64cqw;border:0}
+#xForumRoot[data-route=account-settings] .x-info-hero h2{font-size:4.62cqw}
+#xForumRoot[data-route=account-settings] .x-row-copy small{font-size:3.08cqw}
 #xForumRoot[data-route=accounts] .x-row{min-height:84px;gap:14px}
 #xForumRoot[data-route=accounts] .x-row>.x-avatar{width:61px;height:61px}
 #xForumRoot[data-route=accounts] [data-x=primary-account]{font-size:13px}
@@ -281,7 +286,7 @@
 #xForumRoot .x-sheet .x-dialog-wrap .x-wide{min-height:44px}
 #xForumRoot .x-toast{bottom:calc(80px + env(safe-area-inset-bottom));border-radius:14px;padding:13px 16px;left:var(--gutter);right:var(--gutter);font-size:14px;line-height:1.4}
 #xForumRoot .x-error{max-height:23vh;overflow:auto;margin:9px var(--gutter);font-size:14px;flex-shrink:0}
-#xForumRoot .x-busy-bar{top:calc(var(--x-top) + clamp(54px,15.2cqw,65px))}
+#xForumRoot .x-busy-bar{top:calc(var(--x-top) + 14.36cqw)}
 #xForumRoot .x-intro .x-welcome{margin-top:9cqh}
 #xForumRoot .x-welcome h2{font-size:1.76em;line-height:1.26}
 #xForumRoot .x-welcome .x-row{padding:15px 6px}
