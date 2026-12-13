@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="else-app.css?v=3">
     <link rel="stylesheet" href="home.css?v=18">
     <link rel="stylesheet" href="api-settings.css?v=5">
-    <link rel="stylesheet" href="personal-settings.css?v=4">
+    <link rel="stylesheet" href="personal-settings.css?v=5">
     <link rel="stylesheet" href="settings-hub.css?v=2&layout=1">
     <link rel="stylesheet" href="app-fixes.css?v=5&layout=1">
     <link rel="stylesheet" href="masks.css?v=2&layout=1">
@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="chat-details.css?v=3&layout=1">
     <link rel="stylesheet" href="heart-voice.css?v=5&layout=1">
 <link rel="stylesheet" href="mcp/ios.css?v=4&layout=1">
-<link rel="stylesheet" href="couple-pages.css?v=9&layout=1"><link rel="stylesheet" href="wallet-native.css?v=5&layout=1"><link rel="stylesheet" href="commerce.css?v=3&layout=1"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=3"><link rel="stylesheet" href="chat-surfaces.css?v=5"><link rel="stylesheet" href="sticker-library.css?v=2"><link rel="stylesheet" href="contacts.css?v=4"></head>
+<link rel="stylesheet" href="couple-pages.css?v=9&layout=1"><link rel="stylesheet" href="wallet-native.css?v=6&layout=1"><link rel="stylesheet" href="commerce.css?v=3&layout=1"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=3"><link rel="stylesheet" href="chat-surfaces.css?v=5"><link rel="stylesheet" href="sticker-library.css?v=2"><link rel="stylesheet" href="contacts.css?v=4"></head>
 <body>
     <div class="phone-frame" id="phoneFrame">
         <main class="miu-home" aria-label="小手机桌面">
@@ -1201,7 +1201,7 @@
         <span class="personal-row-icon dock"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></span><span class="personal-row-label">Dock 栏</span><span class="personal-row-preview" aria-hidden="true"><span class="personal-mini-icon tone-1"><i class="fa-solid fa-comment" aria-hidden="true"></i><img id="previewDock1" alt="" hidden></span><span class="personal-mini-icon tone-2"><i class="fa-solid fa-heart" aria-hidden="true"></i><img id="previewDock2" alt="" hidden></span><span class="personal-mini-icon tone-3"><i class="fa-solid fa-wallet" aria-hidden="true"></i><img id="previewDock3" alt="" hidden></span></span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
     </button><button type="button" class="personal-row" data-personal-open="apps">
         <span class="personal-row-icon apps"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i></span><span class="personal-row-label">桌面 App 图标</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
-    </button></div>
+    </button><button type="button" class="personal-row" id="ir-open"><span class="personal-row-icon apps"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></span><span class="personal-row-label">清除自定义图标</span><span class="personal-chevron">›</span></button></div>
         <h2 class="personal-caption">主页</h2>
         <div class="personal-group"><button type="button" class="personal-row" id="homePresetsOpen">
             <span class="personal-row-icon apps"><i class="fa-regular fa-clone" aria-hidden="true"></i></span><span class="personal-row-label">主页预设</span><i class="fa-solid fa-chevron-right personal-chevron" aria-hidden="true"></i>
@@ -1214,7 +1214,14 @@
         <p id="homePresetsStatus" role="status" aria-live="polite"></p>
         <div id="homePresetList"></div>
     </dialog>
-    <dialog id="personalEditor" class="personal-dialog" aria-labelledby="personalEditorTitle">
+    <dialog id="iconReset" class="personal-dialog" aria-labelledby="ir-title">
+  <div class="personal-dialog-header"><button type="button" class="personal-back ir-close" aria-label="关闭">×</button><h2 id="ir-title">恢复默认图标</h2></div>
+  <div class="ir-list"></div>
+  <div class="ir-actions"><button id="ir-all">全部清除</button><button id="ir-apply">清除所选</button></div>
+  <div class="ir-confirm" hidden><p role="status"></p><div><button class="ir-cancel">取消</button><button class="ir-ok">确认清除</button></div></div>
+</dialog>
+<script src="icon-reset.js?v=1" defer></script>
+<dialog id="personalEditor" class="personal-dialog" aria-labelledby="personalEditorTitle">
         <div class="personal-dialog-header">
             <button type="button" class="personal-back" id="personalEditorBack" aria-label="关闭"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 id="personalEditorTitle"></h2>
@@ -1236,7 +1243,7 @@
         <div class="personal-group" data-personal-panel="image" hidden>
             <button type="button" class="personal-row" data-personal-source="local"><span class="personal-row-label">从相册选择</span><i class="fa-solid fa-images" aria-hidden="true"></i></button>
             <button type="button" class="personal-row" data-personal-source="link"><span class="personal-row-label">输入图片链接</span><i class="fa-solid fa-link" aria-hidden="true"></i></button>
-            <button type="button" class="personal-row personal-danger" data-personal-source="clear"><span class="personal-row-label">清除壁纸</span><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+            <button type="button" class="personal-row personal-danger" id="ir-one" hidden>恢复默认图标</button><button type="button" class="personal-row personal-danger" data-personal-source="clear"><span class="personal-row-label">清除壁纸</span><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
         </div>
     </dialog>
 </div>
@@ -1329,7 +1336,7 @@
     <link rel="stylesheet" href="floating-controls.css?v=3&layout=1" data-keep-color>
     <script defer src="floating-controls.js?v=4"></script>
     <script defer src="glass-scene.js?v=3"></script>
-    <script defer src="liquid-glass.js?v=10"></script>
+    <script defer src="liquid-glass.js?v=11"></script>
     <script defer src="music-model.js?v=4"></script>
     <script defer src="music-gateway.js?v=4"></script>
     <script defer src="music-icons.js?v=4"></script>

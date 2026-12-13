@@ -1232,7 +1232,7 @@ html.miu-pay-open body {
 }
 #native-wallet > header.nw-root-header > h1 {
   grid-column:2;grid-row:1;justify-self:center;text-align:center!important;max-width:none!important;width:max-content!important;white-space:nowrap;
-  margin-inline:0!important;position:static!important;transform:none!important;
+  margin-inline:0!important;position:relative!important;isolation:isolate;transform:none!important;
   font-size:17px;letter-spacing:0;flex:none;
 }
 #native-wallet > header.nw-root-header > button {
