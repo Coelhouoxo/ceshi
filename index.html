@@ -2094,35 +2094,45 @@
 <div id="offline-chat-overlay" class="jr">
   <div id="offline-bg-layer"></div>
   <header><button aria-label="返回" onclick="exitOfflineStage()" data-jicon="back"></button>
-    <div class="jr-title"><b id="jr-name" data-no-i18n></b><small id="jr-state"></small></div>
-    <button aria-label="线下设置" onclick="openOfflineSettings()" data-jicon="settings"></button></header>
+    <button aria-label="场景与叙事" onclick="openOfflineSettings('scene')" data-jicon="info"></button>
+    <button aria-label="线下设置" onclick="openOfflineSettings()" data-jicon="more"></button></header>
   <main id="offline-messages-container" data-no-i18n></main>
-  <footer><button data-jicon="book" aria-label="楼层管理" onclick="openOfflineSettings('floors')"></button>
-    <div><textarea rows="1" id="offline-msg-input" placeholder="写下动作或对话…" oninput="autoResizeOfflineInput(this)"></textarea>
+  <footer>
+    <div class="jr-tools">
+      <button aria-label="插入引号" id="jr-quote" data-jicon="quote"></button>
+      <button aria-label="撤销输入" id="jr-undo" data-jicon="undo"></button>
+      <button aria-label="重做输入" id="jr-redo" data-jicon="redo"></button>
+      <button aria-label="编辑楼层" id="jr-edit" data-jicon="pen" aria-pressed="false"></button>
+    </div>
+    <div><textarea rows="1" id="offline-msg-input" placeholder="写下你的回应…" oninput="autoResizeOfflineInput(this)"></textarea>
     <button id="jr-send" aria-label="发送" data-jicon="send" onclick="sendOfflineMsg()"></button></div></footer>
 </div>
 <div id="offline-setup-overlay" class="jr">
- <header><button id="jr-back" aria-label="返回" data-jicon="back"></button><b id="jr-heading">线下设置</b><button class="jr-done" onclick="saveOfflineSettings()">保存</button></header>
+ <div class="jr-sheet" role="dialog" aria-modal="true" aria-labelledby="jr-heading">
+ <header><button id="jr-back" aria-label="返回" data-jicon="back"></button><b id="jr-heading">线下设置</b><button class="jr-done" onclick="saveOfflineSettings()">完成</button></header>
+ <nav id="jr-tabs"><button data-tab="style">外观</button><button data-tab="home">剧情</button></nav>
  <main>
   <section data-jpage="home">
-   <div id="jr-profile" data-no-i18n></div>
+   <h3>隐藏楼层</h3>
+   <div class="jr-list">
+    <button id="jr-none">不隐藏</button>
+    <button id="jr-ten">隐藏前 10 层</button>
+    <button id="jr-custom" data-page="floors">自定义范围</button>
+   </div>
+   <h3>总结与记忆</h3>
+   <div class="jr-list">
+    <label>自动总结<input type="checkbox" class="jr-switch" id="offline-mem-auto-toggle"></label>
+    <button data-page="summary">总结间隔<small id="jr-auto"></small></button>
+    <label class="jr-limit">记忆范围<select id="jr-limit"><option value="10">最近 10 层</option><option value="20">最近 20 层</option><option value="30">最近 30 层</option><option value="50">最近 50 层</option><option value="100">最近 100 层</option></select></label>
+    <button data-page="memory">管理记忆<small id="jr-count"></small></button>
+   </div>
    <h3>故事</h3>
-   <div class="jr-list">
-    <button data-page="scene" data-jicon="pen">场景与叙事</button>
-    <button data-page="books" data-jicon="book">关联世界书</button>
-    <button data-page="style" data-jicon="type">阅读与外观</button>
-   </div>
-   <h3>上下文</h3>
-   <div class="jr-list">
-    <button data-page="floors" data-jicon="layers">楼层管理<small id="jr-hidden"></small></button>
-    <button data-page="summary" data-jicon="stars">剧情总结<small id="jr-auto"></small></button>
-    <button data-page="memory" data-jicon="memory">记忆库<small id="jr-count"></small></button>
-   </div>
+   <div class="jr-list"><button data-page="scene">场景与叙事</button><button data-page="books">关联世界书</button></div>
    <p>上下文估算 · <span id="offline-total-tokens"></span> tokens</p>
    <button class="jr-danger" onclick="clearOfflineHistory()">清空线下对话</button>
   </section>
   <section data-jpage="scene" hidden>
-   <h3>场景</h3><textarea id="offline-scene-input" placeholder="地点、时间、你们正在做什么…"></textarea>
+   <h3>标题</h3><div class="jr-list"><label>故事标题<input id="jr-story" maxlength="48" placeholder="未命名"></label></div><h3>场景</h3><textarea id="offline-scene-input" placeholder="地点、时间、你们正在做什么…"></textarea>
    <h3>叙事风格</h3><textarea id="offline-style-input" placeholder="例如，侧重神态和细微动作"></textarea>
    <div class="jr-list"><label>视角<select id="offline-pov-input"><option value="第一人称 (我)">第一人称</option><option value="第二人称 (你)">第二人称</option><option value="第三人称 (Ta/名字)">第三人称</option></select></label>
    <label>期望字数<input id="offline-length-input" placeholder="300 字"></label></div>
@@ -2131,14 +2141,12 @@
   <section data-jpage="books" hidden><h3>选择故事背景</h3><div class="jr-list" id="offline-wb-list"></div></section>
   <section data-jpage="floors" hidden>
     <p>勾选楼层或按范围选择。隐藏和恢复立即生效。隐藏的原文保留，但不显示、不发送给模型。已有总结可在记忆库停用。</p>
-    <div class="jr-list"><label>携带最近楼层<select id="jr-limit"><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label></div>
     <div class="jr-range"><input id="jr-first" type="number" min="1" aria-label="起始楼层"><span>至</span><input id="jr-last" type="number" min="1" aria-label="结束楼层"><button onclick="Journal.range()">选中</button></div>
     <div class="jr-controls"><button id="jr-all" onclick="Journal.all()">全选</button><button onclick="Journal.hide(true)">隐藏</button><button onclick="Journal.hide(false)">恢复</button></div>
     <div class="jr-list" id="jr-floors" data-no-i18n></div>
   </section>
   <section data-jpage="summary" hidden>
    <h3>自动总结</h3><div class="jr-list">
-   <label>自动归档<input type="checkbox" class="jr-switch" id="offline-mem-auto-toggle"></label>
    <label>每隔多少楼<input id="offline-mem-threshold" type="number" min="1" max="500"></label>
    <label>自动总结后隐藏原楼层<input type="checkbox" class="jr-switch" id="jr-after"></label></div>
    <h3>总结要求</h3><textarea id="offline-mem-prompt" placeholder="例如，记录约定、关系变化和重要细节"></textarea>
@@ -2157,7 +2165,7 @@
   <section data-jpage="style" hidden>
    <div class="jr-list"><label>正文字号<select id="jr-size"><option value="15">15</option><option value="17">17</option><option value="19">19</option><option value="21">21</option></select></label>
    <label>显示楼层编号<input class="jr-switch" type="checkbox" id="jr-numbers"></label>
-   <label>对话颜色<input type="text" id="offline-color-input" placeholder="#6254bf"></label></div>
+   <label>对话颜色<input type="text" id="offline-color-input" placeholder="#171717"></label></div>
    <h3>自定义 CSS</h3><textarea id="offlineCssInput" placeholder="仅在线下生效"></textarea>
    <details><summary>管理外观预设</summary>
 <div class="preset-manager-body" id="offlinePresetManagerBody">
@@ -2179,6 +2187,7 @@
                 </div></details>
   </section>
  </main>
+</div>
 </div>
 <!-- ★★★ GitHub 云端备份液态弹窗 ★★★ -->
 <div id="github-backup-overlay" class="glass-popup-overlay">
@@ -2309,8 +2318,8 @@
 <link rel="stylesheet" href="visit.css?v=3">
 <script src="visit.js?v=3"></script>
 <link rel="stylesheet" href="storage-ui.css?v=3">
-<link rel="stylesheet" href="journal.css?v=1">
-<script src="journal.js?v=1"></script>
+<link rel="stylesheet" href="journal.css?v=2">
+<script src="journal.js?v=2"></script>
 <script src="locale.js?v=2"></script>
 <script src="storage-ui.js?v=2"></script>
 </html>
