@@ -882,7 +882,10 @@
                     <button type="button" class="ios-api-row" data-api-view="time" data-api-search="时间感知 自定义 模糊 时间"><span class="ios-api-glyph ios-api-orange" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span><span class="ios-api-row-text">时间感知</span><span id="iosTimeSummary" class="ios-api-summary">真实时间</span><i class="fa-solid fa-chevron-right ios-api-chevron" aria-hidden="true"></i></button></div><div class="ios-api-group ios-api-utilities">
 <button type="button" class="ios-api-row" data-api-search="字体 全局字体 字号 导入 TTF WOFF" onclick="openFontSettings()"><span class="ios-api-glyph ios-api-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 19 6-14 6 14M5 14h8m3-7h6m-3 0v12"/></svg></span><span class="ios-api-row-text">字体</span><i class="fa-solid fa-chevron-right ios-api-chevron" aria-hidden="true"></i></button>
 <button type="button" class="ios-api-row" data-api-search="后台播放保活 循环播放 音频 后台" id="apiKeepAliveToggle" role="switch" aria-checked="false"><span class="ios-api-glyph ios-api-green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4m4-7v10m4-14v18m4-14v10m4-7v4"/></svg></span><span class="ios-api-row-text"><strong>后台播放保活</strong><small id="apiKeepAliveStatus">已关闭</small></span><span class="ios-api-switch" aria-hidden="true"></span></button>
-<button type="button" class="ios-api-row" data-api-search="数据备份与重置 导出 导入 恢复 清空 备份" onclick="openDataModal()"><span class="ios-api-glyph ios-api-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4ZM8 5V2h8v3M8 10h8m-4 0v6m-3-3 3 3 3-3"/></svg></span><span class="ios-api-row-text">数据备份与重置</span><i class="fa-solid fa-chevron-right ios-api-chevron" aria-hidden="true"></i></button>
+</div>
+<div class="ios-api-group">
+<button type="button" class="ios-api-row" id="languageOpen" data-api-search="语言 界面 中文 英语 韩语 日语 language english 한국어 언어 日本語 言語" onclick="StorageUI.language()"><span class="ios-api-glyph ios-api-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 3 14 0M5 17.5q7-3 14 0"/></svg></span><span class="ios-api-row-text">语言</span><span id="langValue"></span><i class="fa-solid fa-chevron-right ios-api-chevron" aria-hidden="true"></i></button>
+<button type="button" class="ios-api-row" id="storageOpen" data-api-search="存储与备份 内存 空间 清理 缓存 快照 数据备份与重置 导出 导入 恢复 清空 storage backup restore cleanup import export 저장 공간 백업 ストレージ バックアップ" onclick="openDataModal()"><span class="ios-api-glyph ios-api-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4ZM8 5V2h8v3M8 10h8m-4 0v6m-3-3 3 3 3-3"/></svg></span><span class="ios-api-row-text">存储与备份</span><i class="fa-solid fa-chevron-right ios-api-chevron" aria-hidden="true"></i></button>
 </div><p id="iosApiNoResults" class="ios-api-note" hidden>没有匹配的设置</p>
                     </section>
                     <section data-api-section="main" hidden>
@@ -1173,11 +1176,6 @@
         <h1>个性设置</h1>
     </header>
     <div class="personal-scroll">
-        <h2 class="personal-caption">系统</h2>
-        <div class="personal-group">
-         <button type="button" class="personal-row" id="languageOpen" onclick="StorageUI.language()"><span class="personal-row-icon hub-lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 3 14 0M5 17.5q7-3 14 0"/></svg></span><span class="personal-row-label">语言</span><span id="langValue"></span><span>›</span></button>
-         <button type="button" class="personal-row" id="storageOpen" onclick="openDataModal()"><span class="personal-row-icon hub-storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 14l2-8q.3-1 2-1h10q1.7 0 2 1l2 8"/><rect x="3" y="12" width="18" height="7" rx="2"/><path d="M6 15.5h2m2 0h2"/></svg></span><span class="personal-row-label">存储与备份</span><span>›</span></button>
-        </div>
         <h2 class="personal-caption">壁纸</h2>
         <div class="personal-group personal-pair">
             <div class="personal-pair-item">
@@ -2410,7 +2408,7 @@
 <script src="account-flow.js?v=4"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6a"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=2"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=2"></script><script src="sticker-library.js?v=3"></script><script src="contact-link-model.js?v=2"></script><script src="contacts.js?v=3"></script></body>
 <link rel="stylesheet" href="visit.css?v=3">
 <script src="visit.js?v=3"></script>
-<link rel="stylesheet" href="storage-ui.css?v=1">
+<link rel="stylesheet" href="storage-ui.css?v=2">
 <script src="locale.js?v=1"></script>
 <script src="storage-ui.js?v=1"></script>
 </html>
