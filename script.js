@@ -183,6 +183,7 @@ db.version(1).stores({
     userMasks: '++id' 
 });
 
+Archive.attach(db);
 let globalData = {};
 let chatList = [];
 let worldBooks = []; 
@@ -205,6 +206,7 @@ let tempSelectedMaskId = null;
 
 async function loadAllDataFromDB() {
     try {
+        await Archive.start();
         const [settings, chats, configs, savedMusic, masks] = await Promise.all([
             db.globalSettings.get('main'), 
             db.chats.toArray(), 
@@ -480,7 +482,8 @@ if (streamToggle) {
                 triggerDailyBackupReminder(); 
             }
         }, 4000); // 延迟4秒，等界面完全稳定后再弹窗
-    } catch (err) { console.error("Database loading failed:", err); }
+        Archive.loaded();
+    } catch (err) { Archive.block("读取存档失败，已停止写入。请检查空间和浏览器权限。",err); }
 }
 
 // =========================================
@@ -541,6 +544,7 @@ function restoreDesktopImage(id, src) {
 }
 
 async function saveData() {
+    if (!Archive.writable()) return false;
     queuePersonalPreview('chatroom');
     // ★★★ 添加安全获取函数，防止元素不存在导致报错 ★★★
     const safeGetValue = (id, defaultVal = '') => {
@@ -666,17 +670,21 @@ async function saveData() {
     };
     
     try {
+        for (const key of ['ghUser','ghToken','ghRepo','ghFilename','ghAutoBackup']) {
+            if (Object.hasOwn(globalData,key)) settingsToSave[key] = globalData[key];
+        }
         Object.assign(globalData, settingsToSave);
-        await db.globalSettings.put(settingsToSave);
-        if (chatList.length > 0) {
-            await db.chats.bulkPut(chatList);
-        }
-        if (apiProfiles.length > 0) {
-            await db.apiConfig.bulkPut(apiProfiles);
-        }
-        console.log('✅ 数据保存成功', new Date().toLocaleTimeString());
-    } catch (e) { 
-        console.error("❌ 保存失败:", e); 
+        const snapshot = structuredClone({settingsToSave, chatList, apiProfiles});
+        await db.transaction('rw',db.globalSettings,db.chats,db.apiConfig,async () => {
+            const previous = await db.globalSettings.get('main');
+            await db.globalSettings.put({...previous,...snapshot.settingsToSave});
+            if (snapshot.chatList.length) await db.chats.bulkPut(snapshot.chatList);
+            if (snapshot.apiProfiles.length) await db.apiConfig.bulkPut(snapshot.apiProfiles);
+        });
+        return true;
+    } catch (e) {
+        Archive.warn("保存失败，本次修改未写入。请检查空间后重试。",e);
+        return false;
     }
 }
 
@@ -1489,95 +1497,7 @@ function clearOfflineWallpaper() {
     refreshBeautifyPage();
 }
 
-async function exportBackup() { try { const settings = await db.globalSettings.get('main'); const chats = await db.chats.toArray(); const configs = await db.apiConfig.toArray(); const backupData = { version: "2.0", timestamp: new Date().toISOString(), settings: settings || {}, chats: chats || [], apiConfig: configs || [] }; const blob = new Blob([JSON.stringify(backupData)], {type: "application/json"}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `backup_${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); alert("备份已开始下载"); } catch (e) { alert("导出失败: " + e.message); } }
-
-async function handleImportFile(input) { 
-    const file = input.files[0]; 
-    if (!file) return; 
-    
-    if (confirm(`【准备导入: ${file.name}】\n\n系统将自动识别备份类型并进行“合并恢复”。\n现有的数据不会丢失，相同的数据会被更新。\n\n确定要导入吗？`)) { 
-        const reader = new FileReader(); 
-        reader.onload = async (e) => { 
-            try { 
-                const data = JSON.parse(e.target.result); 
-                console.log("正在导入备份类型:", data.type || "旧版全量备份");
-
-                // =========================================
-                // ★★★ 新增：相册独立包 (Part 5) 恢复逻辑 ★★★
-                // =========================================
-                if (data.type === 'gallery_split' && Array.isArray(data.galleries)) {
-                    await db.transaction('rw', db.chats, async () => {
-                        for (const item of data.galleries) {
-                            // 1. 找到对应的角色
-                            const chat = await db.chats.get(item.chatId);
-                            if (chat) {
-                                // 2. 恢复相册数据
-                                // 策略：直接覆盖 (Backup Override)，或者你可以改成合并
-                                chat.gallery = item.gallery || []; 
-                                // 3. 写回数据库
-                                await db.chats.put(chat);
-                            }
-                        }
-                    });
-                    alert(`相册数据恢复成功！\n共恢复了 ${data.galleries.length} 个角色的相册。\n页面即将刷新...`);
-                    location.reload();
-                    return; // 结束处理
-                }
-
-                // --- A. 恢复主数据库 (Dexie) ---
-                await db.transaction('rw', db.globalSettings, db.chats, db.apiConfig, db.playlist, db.userMasks, async () => { 
-                    
-                    if (data.settings) await db.globalSettings.put(data.settings); 
-
-                    // 聊天记录 (Chats Split)
-                    if (data.chats && Array.isArray(data.chats) && data.chats.length > 0) {
-                        // 注意：因为我们导出时为了省空间删掉了 gallery
-                        // 如果直接 bulkPut 可能会覆盖掉本地已有的 gallery
-                        // 所以这里我们需要做一个“安全合并”
-                        
-                        for (const newChat of data.chats) {
-                            const oldChat = await db.chats.get(newChat.id);
-                            
-                            // 如果本地有这个角色，且本地有相册，但导入包里没相册(被剥离了)
-                            // 我们要把本地的相册保留下来，塞给导入包
-                            if (oldChat && oldChat.gallery && (!newChat.gallery || newChat.gallery.length === 0)) {
-                                newChat.gallery = oldChat.gallery;
-                            }
-                            // 执行保存
-                            await db.chats.put(newChat);
-                        }
-                    }
-
-                    if (data.apiConfig) await db.apiConfig.bulkPut(data.apiConfig); 
-                    if (data.playlist) await db.playlist.bulkPut(data.playlist);
-                    if (data.userMasks) await db.userMasks.bulkPut(data.userMasks);
-                }); 
-
-                // --- B. 恢复论坛数据 ---
-                if (data.forum && typeof localforage !== 'undefined') {
-                    if (data.forum.settings) await localforage.setItem('forumSettings', data.forum.settings);
-                    if (data.forum.posts) await localforage.setItem('forumPosts', data.forum.posts);
-                    if (data.forum.presets) await localforage.setItem('forumPresets', data.forum.presets);
-                    if (data.forum.dms) await localforage.setItem('forumDirectMessages', data.forum.dms);
-                }
-
-                // --- C. 恢复钱包 ---
-                if (data.wallet) localStorage.setItem('miu_wallet_data', JSON.stringify(data.wallet));
-
-                // --- D. 恢复本地头像 ---
-                if (data.localAvatar) localStorage.setItem('avatarImg', data.localAvatar);
-
-                alert(`导入成功！\n文件: ${file.name}\n页面即将刷新以应用更改`); 
-                location.reload(); 
-            } catch (err) { 
-                alert("恢复失败，文件可能格式错误: " + err.message); 
-                console.error(err);
-            } 
-        }; 
-        reader.readAsText(file); 
-    } 
-    input.value = ''; 
-}
+function handleImportFile(input) { return Archive.importFiles(input); }
 
 function openGeneralSettings() { document.getElementById('generalSettingsPage').classList.add('active'); }
 function closeGeneralSettings() { document.getElementById('generalSettingsPage').classList.remove('active'); }
@@ -3873,9 +3793,10 @@ async function deleteCurrentPreset() {
 }
 
 async function savePresetsToDB() {
-    const settings = await db.globalSettings.get('main') || { id: 'main' };
-    settings.cssPresets = cssPresets;
-    await db.globalSettings.put(settings);
+    await db.transaction('rw',db.globalSettings,async()=>{
+        const settings = await db.globalSettings.get('main') || { id: 'main' };
+        await db.globalSettings.put({...settings, cssPresets});
+    });
     globalData.cssPresets = cssPresets; 
 }
 
@@ -8862,15 +8783,12 @@ function closeHeartVoice() {
 
 async function saveMusicPlaylist() {
     try {
-        await db.playlist.clear(); 
-        if (musicPlaylist.length > 0) {
-            const tracksToSave = musicPlaylist.filter(track => !track.isKeepAlive);
-            
-            if (tracksToSave.length > 0) {
-                await db.playlist.bulkAdd(tracksToSave);
-            }
-        }
-    } catch (e) { console.error("保存音乐失败:", e); }
+        const tracks = musicPlaylist.filter(track=>!track.isKeepAlive);
+        await db.transaction('rw', db.playlist, async()=>{
+            await db.playlist.clear();
+            if(tracks.length) await db.playlist.bulkAdd(tracks);
+        });
+    } catch(e) { Archive.warn('音乐列表未保存，原列表已保留。',e); }
 }
 
 // 2. 处理本地音乐文件 (选择文件 -> 弹窗起名)
@@ -9891,6 +9809,9 @@ function handleToastClick() {
 function openDataModal() {
     const modal = document.getElementById('backup-modal');
     if(modal) {
+        document.body.append(modal);
+        modal.style.setProperty('z-index','2147483600','important');
+        clearTimeout(modal.hideTimer);
         modal.style.display = 'flex';
         // 稍微延时加 opacity 动画
         setTimeout(() => modal.style.opacity = '1', 10);
@@ -9901,85 +9822,20 @@ function closeDataModal() {
     const modal = document.getElementById('backup-modal');
     if(modal) {
         modal.style.opacity = '0';
-        setTimeout(() => modal.style.display = 'none', 300);
+        modal.hideTimer=setTimeout(() => modal.style.display = 'none', 300);
     }
 }
 
 // 2. 导出全量备份 (整合：聊天 + 设置 + 论坛 + 钱包 + 面具 + 音乐)
-async function exportBackup() {
-    try {
-        const btn = document.querySelector('.settings-btn-export'); // 假设按钮有这个类名，仅用于视觉反馈
-        if(btn) btn.innerText = "正在打包...";
+function exportBackup() { return Archive.download(); }
 
-        // 1. 获取论坛数据 (LocalForage)
-        let forumData = {};
-        if (typeof localforage !== 'undefined') {
-            forumData = {
-                settings: await localforage.getItem('forumSettings'),
-                posts: await localforage.getItem('forumPosts'),
-                presets: await localforage.getItem('forumPresets'),
-                dms: await localforage.getItem('forumDirectMessages')
-            };
-        }
-
-        // 2. 获取钱包数据 (LocalStorage)
-        // 注意：这里手动读取 localStorage 里的字符串并转为对象
-        let walletDataExport = null;
-        const walletRaw = localStorage.getItem('miu_wallet_data');
-        if (walletRaw) {
-            try {
-                walletDataExport = JSON.parse(walletRaw);
-            } catch (e) {}
-        }
-
-        // 3. 获取个人头像 (LocalStorage) - 防止头像丢失
-        const myAvatarExport = localStorage.getItem('avatarImg');
-
-        // 4. 打包所有数据
-        const allData = {
-            version: "3.0", // 升级版本号
-            timestamp: new Date().toISOString(),
-            
-            // --- Dexie 数据库 (聊天/情侣空间/设置/API/音乐列表) ---
-            chats: await db.chats.toArray() || [],
-            settings: await db.globalSettings.get('main') || {},
-            apiConfig: await db.apiConfig.toArray() || [],
-            playlist: await db.playlist.toArray() || [],
-            userMasks: await db.userMasks.toArray() || [],
-            
-            // --- 外部模块数据 ---
-            forum: forumData,       // 论坛
-            wallet: walletDataExport, // 钱包
-            localAvatar: myAvatarExport // 本地头像缓存
-        };
-
-        // 5. 生成下载
-        const blob = new Blob([JSON.stringify(allData)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        const dateStr = new Date().toISOString().slice(0,10);
-        a.download = `Miu Phone ${dateStr}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        if(typeof closeDataModal === 'function') closeDataModal(); 
-        if(btn) btn.innerText = "导出备份";
-        
-    } catch (e) {
-        alert("导出失败: " + e.message);
-        console.error(e);
-    }
-}
-
-// 4. 重置所有数据 (清空一切)
 async function resetAllData() {
     if (confirm("高能预警\n\n此操作将【永久删除】所有数据，包括：\n- 聊天与情侣记录\n- 论坛与世界书\n- 钱包账单\n- 所有的设置与图片\n\n就像刚进入一样。确定要重置吗？")) {
         
         if(confirm("再次确认：数据清除后无法找回！真的要清空吗？")) {
             try {
                 // 1. 清除 Dexie 数据库
+                await Archive.reset();
                 await db.delete();
                 
                 // 2. 清除 LocalForage (论坛)
@@ -10488,8 +10344,8 @@ async function compressAlbumImagesInDB() {
         }
 
         if (count > 0) {
-            await saveData(); 
-            
+            if (!await saveData()) throw Error('本次压缩未保存');
+
             // 刷新当前聊天室
             if (typeof currentChatId !== 'undefined' && currentChatId) {
                 const chat = chatList.find(c => c.id === currentChatId);
@@ -10834,73 +10690,8 @@ document.addEventListener('click', () => {
 }, { once: true });
 
 // ★★★ 新增：仅导出聊天记录 ★★★
-async function exportChatsOnly() {
-    try {
-        // 1. 更改按钮状态提示
-        const btn = document.querySelector('.modal-btn[onclick="exportChatsOnly()"]');
-        const originalText = btn ? btn.innerHTML : '仅导出聊天记录';
-        if(btn) {
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在打包聊天...';
-            btn.style.pointerEvents = 'none';
-        }
+function exportChatsOnly() { return Archive.download("chats"); }
 
-        // 2. 只读取聊天数据
-        const chats = await db.chats.toArray() || [];
-
-        // 3. 构建与全量备份结构一致的 JSON
-        // 注意：其他字段留空或不传，这样我们修改后的恢复逻辑就不会覆盖它们
-        const backupData = {
-            version: "3.0",
-            timestamp: new Date().toISOString(),
-            type: "chats_only", // 标记类型，方便识别
-            chats: chats,
-            // 下面这些故意留空，表示不覆盖现有设置
-            settings: null, 
-            apiConfig: null,
-            playlist: null,
-            userMasks: null,
-            forum: null,
-            wallet: null
-        };
-
-        // 4. 生成下载文件 (文件名格式保持一致)
-        const blob = new Blob([JSON.stringify(backupData)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        
-        // 文件名加上 (Chats) 后缀以便区分，但保持格式一致
-        const dateStr = new Date().toISOString().slice(0,10);
-        a.download = `Miu Phone Chats ${dateStr}.json`;
-        
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-
-        // 5. 恢复按钮状态
-        if(typeof closeDataModal === 'function') closeDataModal();
-        if(btn) {
-            btn.innerHTML = originalText;
-            btn.style.pointerEvents = 'auto';
-        }
-        
-    } catch (e) {
-        alert("导出失败: " + e.message);
-        console.error(e);
-        if(btn) {
-            btn.innerHTML = originalText;
-            btn.style.pointerEvents = 'auto';
-        }
-    }
-}
-// script.js
-
-// =========================================
-// ★★★ 存储监控与备份提醒系统 ★★★
-// =========================================
-
-// 1. 格式化字节大小
 function formatBytes(bytes, decimals = 2) {
     if (!bytes || bytes === 0) return '0 Bytes';
     const k = 1024;
@@ -10951,10 +10742,11 @@ async function checkStorageHealth() {
 // 3. 每日备份提醒逻辑 (核心)
 async function triggerDailyBackupReminder() {
     // A. 检查存储极限 (优先)
+    if (!Archive.writable()) return;
     const stats = await checkStorageHealth();
     if (stats && stats.percent > 90) {
         // 如果占用超过 90%，强制红色警告
-        alert(`⚠️【存储空间高危预警】⚠️\n\n浏览器分配的存储空间已占用 ${stats.percent.toFixed(1)}%！\n浏览器即将强制清理缓存，这会导致你的数据丢失。\n\n请立即导出备份！`);
+        alert(`⚠️【存储空间高危预警】⚠️\n\n浏览器分配的存储空间已占用 ${stats.percent.toFixed(1)}%！\n剩余空间不足可能导致新数据无法保存。\n\n请立即导出备份！`);
         openDataModal(); // 自动打开备份界面
         return;
     }
@@ -11006,20 +10798,6 @@ async function triggerDailyBackupReminder() {
 // 4. 挂钩到现有的导出函数
 // ★★★ 请找到原本的 exportBackup 函数，在成功后加入重置时间的代码 ★★★
 // (下面是一个包装函数，你可以替换原有的 exportBackup 或者修改原有的)
-const originalExportBackup = window.exportBackup;
-window.exportBackup = async function() {
-    // 调用原有的导出逻辑
-    if (typeof originalExportBackup === 'function') {
-        await originalExportBackup();
-    }
-    
-    // ★ 记录备份成功的时间
-    localStorage.setItem('miu_last_backup_time', Date.now());
-    
-    // 更新一下存储显示
-    checkStorageHealth();
-};
-
 // 5. 挂钩到现有的 openDataModal (每次打开面板时刷新数据)
 const originalOpenDataModal = window.openDataModal;
 window.openDataModal = function() {
@@ -11060,192 +10838,7 @@ function roughSizeOfObject(object) {
 // ★★★ 智能分卷导出系统 (含相册独立包) ★★★
 // =========================================
 
-async function exportSmartSplit() {
-    const btn = document.getElementById('btn-smart-export');
-    if(btn) {
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在打包系统配置...';
-        btn.style.pointerEvents = 'none';
-    }
-
-    try {
-        const timestamp = new Date().toISOString().slice(0,10);
-        const delay = (ms) => new Promise(r => setTimeout(r, ms));
-
-        // =============================================
-        // [Part 1] 系统基础数据
-        // =============================================
-        const settings = await db.globalSettings.get('main') || {};
-        const apiConfig = await db.apiConfig.toArray() || [];
-        const userMasks = await db.userMasks.toArray() || [];
-        
-        const walletRaw = localStorage.getItem('miu_wallet_data');
-        let walletData = walletRaw ? JSON.parse(walletRaw) : null;
-        const myAvatar = localStorage.getItem('avatarImg');
-
-        const systemData = {
-            version: "3.1", // 版本号升级
-            type: "system_split",
-            timestamp: new Date().toISOString(),
-            settings: settings,
-            apiConfig: apiConfig,
-            userMasks: userMasks,
-            wallet: walletData,
-            localAvatar: myAvatar
-        };
-
-        downloadJsonFile(systemData, `Miu_Part1_System_${timestamp}.json`);
-        await delay(1200);
-
-        // =============================================
-        // [Part 2] 音乐数据
-        // =============================================
-        const playlist = await db.playlist.toArray() || [];
-        if (playlist.length > 0) {
-            if(btn) btn.innerText = "正在打包音乐...";
-            const musicData = {
-                version: "3.0",
-                type: "music_split",
-                timestamp: new Date().toISOString(),
-                playlist: playlist
-            };
-            downloadJsonFile(musicData, `Miu_Part2_Music_${timestamp}.json`);
-            await delay(1200);
-        }
-
-        // =============================================
-        // [Part 3] 聊天记录 (剥离相册，轻量化)
-        // =============================================
-        if(btn) btn.innerText = "正在处理聊天与相册...";
-        const chats = await db.chats.toArray() || [];
-        
-        let galleryExportList = []; // 用于存放剥离出来的相册数据
-
-        if (chats.length > 0) {
-            let currentChunk = [];
-            let currentSize = 0;
-            let partIndex = 1;
-            const MAX_CHUNK_SIZE = 30 * 1024 * 1024; // 30MB 分卷阈值
-
-            for (let i = 0; i < chats.length; i++) {
-                // ★ 深拷贝对象，以免修改影响到当前运行的程序
-                const chatClone = JSON.parse(JSON.stringify(chats[i]));
-
-                // ★★★ 核心：剥离相册数据 ★★★
-                if (chatClone.gallery && chatClone.gallery.length > 0) {
-                    // 把相册数据提取出来，记下是哪个角色的 (chatId)
-                    galleryExportList.push({
-                        chatId: chatClone.id,
-                        gallery: chatClone.gallery
-                    });
-                    // 在导出的聊天包里删除 gallery 字段，给 Part 3 瘦身
-                    delete chatClone.gallery;
-                }
-
-                const chatSize = JSON.stringify(chatClone).length;
-                
-                // 分卷判断
-                if (currentSize + chatSize > MAX_CHUNK_SIZE && currentChunk.length > 0) {
-                    downloadChatChunk(currentChunk, partIndex, timestamp);
-                    partIndex++;
-                    currentChunk = [];
-                    currentSize = 0;
-                    if(btn) btn.innerText = `正在导出聊天 Part ${partIndex}...`;
-                    await delay(1200);
-                }
-
-                currentChunk.push(chatClone);
-                currentSize += chatSize;
-            }
-
-            // 下载剩下的聊天包
-            if (currentChunk.length > 0) {
-                downloadChatChunk(currentChunk, partIndex, timestamp);
-                await delay(1200);
-            }
-        }
-
-        // =============================================
-        // [Part 4] 论坛数据
-        // =============================================
-        if (typeof localforage !== 'undefined') {
-            if(btn) btn.innerText = "正在打包论坛...";
-            const forumPosts = await localforage.getItem('forumPosts');
-            if (forumPosts && forumPosts.length > 0) {
-                const forumSettings = await localforage.getItem('forumSettings');
-                const forumPresets = await localforage.getItem('forumPresets');
-                const forumDms = await localforage.getItem('forumDirectMessages');
-                const forumDataExport = {
-                    version: "3.0",
-                    type: "forum_split",
-                    timestamp: new Date().toISOString(),
-                    forum: { settings: forumSettings, posts: forumPosts, presets: forumPresets, dms: forumDms }
-                };
-                downloadJsonFile(forumDataExport, `Miu_Part4_Forum_${timestamp}.json`);
-                await delay(1000);
-            }
-        }
-
-        // =============================================
-        // [Part 5] 相册数据 (新增独立包)
-        // =============================================
-        if (galleryExportList.length > 0) {
-            if(btn) btn.innerText = "正在打包相册...";
-            const galleryDataExport = {
-                version: "3.1",
-                type: "gallery_split", // 标记类型
-                timestamp: new Date().toISOString(),
-                galleries: galleryExportList
-            };
-            // 导出独立文件
-            downloadJsonFile(galleryDataExport, `Miu_Part5_Gallery_${timestamp}.json`);
-            await delay(1000);
-        }
-
-        // --- 完成 ---
-        if(btn) {
-            btn.innerHTML = '<i class="fas fa-check"></i> 全部导出完成';
-            setTimeout(() => {
-                btn.innerHTML = '<i class="fas fa-boxes"></i> 智能分卷备份 (推荐)';
-                btn.style.pointerEvents = 'auto';
-            }, 3000);
-        }
-        
-        localStorage.setItem('miu_last_backup_time', Date.now());
-        if(typeof checkStorageHealth === 'function') checkStorageHealth();
-
-    } catch (e) {
-        console.error(e);
-        alert("分卷导出失败: " + e.message);
-        if(btn) {
-            btn.innerHTML = '导出失败';
-            btn.style.pointerEvents = 'auto';
-        }
-    }
-}
-
-// 辅助：下载聊天分卷
-function downloadChatChunk(chatsArray, index, dateStr) {
-    const data = {
-        version: "3.0",
-        type: "chats_split",
-        timestamp: new Date().toISOString(),
-        chats: chatsArray
-    };
-    downloadJsonFile(data, `Miu_Part3_Chats_${index}_${dateStr}.json`);
-}
-
-// 辅助：通用下载生成器
-function downloadJsonFile(obj, filename) {
-    const blob = new Blob([JSON.stringify(obj)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-}
+function exportSmartSplit() { return Archive.download("split"); }
 
 /* ========================================= */
 /* ★★★ 视频通话功能 (Video Call 完整版 - 支持翻转摄像头) ★★★ */
@@ -12931,9 +12524,10 @@ function loadSelectedOfflinePreset() {
 
 // 5. 存入数据库
 async function saveOfflinePresetsToDB() {
-    const settings = await db.globalSettings.get('main') || { id: 'main' };
-    settings.offlineCssPresets = offlineCssPresets;
-    await db.globalSettings.put(settings);
+    await db.transaction('rw',db.globalSettings,async()=>{
+        const settings = await db.globalSettings.get('main') || { id: 'main' };
+        await db.globalSettings.put({...settings, offlineCssPresets});
+    });
     globalData.offlineCssPresets = offlineCssPresets; 
 }
 
@@ -13216,6 +12810,8 @@ window.getVirtualTimePrompt = function(chat) {
 function openGithubModal() {
     closeDataModal(); // 先关掉主数据面板
     const overlay = document.getElementById('github-backup-overlay');
+    document.body.append(overlay);
+    overlay.style.setProperty('z-index','2147483601','important');
     
     // 回填数据
     document.getElementById('gh-token').value = globalData.ghToken || '';
@@ -13242,7 +12838,7 @@ function saveGithubConfig() {
     globalData.ghRepo = document.getElementById('gh-repo').value.trim();
     globalData.ghFilename = document.getElementById('gh-filename').value.trim() || 'miu_backup.json';
     globalData.ghAutoBackup = document.getElementById('gh-auto-toggle').classList.contains('checked');
-    saveData();
+    return saveData();
 }
 
 // 3. 解决中文 Base64 乱码的辅助函数
@@ -13254,36 +12850,10 @@ function base64ToUtf8(str) {
 }
 
 // 4. 获取需要备份的全量数据 (复用原有的导出逻辑)
-async function getFullBackupDataObj() {
-    let forumData = {};
-    if (typeof localforage !== 'undefined') {
-        forumData = {
-            settings: await localforage.getItem('forumSettings'),
-            posts: await localforage.getItem('forumPosts'),
-            presets: await localforage.getItem('forumPresets'),
-            dms: await localforage.getItem('forumDirectMessages')
-        };
-    }
-    const walletRaw = localStorage.getItem('miu_wallet_data');
-    const myAvatarExport = localStorage.getItem('avatarImg');
+async function getFullBackupDataObj(auto=false) { return Archive.cloud(auto); }
 
-    return {
-        version: "3.0",
-        timestamp: new Date().toISOString(),
-        chats: await db.chats.toArray() || [],
-        settings: await db.globalSettings.get('main') || {},
-        apiConfig: await db.apiConfig.toArray() || [],
-        playlist: await db.playlist.toArray() || [],
-        userMasks: await db.userMasks.toArray() || [],
-        forum: forumData,
-        wallet: walletRaw ? JSON.parse(walletRaw) : null,
-        localAvatar: myAvatarExport
-    };
-}
-
-// 5. 上传到 GitHub (全量)
 async function uploadToGithub(isAuto = false) {
-    saveGithubConfig();
+    if (!isAuto && !await saveGithubConfig()) return;
     const { ghToken, ghUser, ghRepo, ghFilename } = globalData;
     
     if (!ghToken || !ghUser || !ghRepo) {
@@ -13295,7 +12865,8 @@ async function uploadToGithub(isAuto = false) {
     if(btn) { btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 上传中...'; btn.style.pointerEvents = 'none'; }
 
     try {
-        const url = `https://api.github.com/repos/${ghUser}/${ghRepo}/contents/${ghFilename}`;
+        if (!/^[\w.-]+$/.test(ghUser)||!/^[\w.-]+$/.test(ghRepo)||ghFilename.split('/').some(k=>!k||k==='..'||k==='.')) throw Error('仓库或文件名无效');
+        const url = `https://api.github.com/repos/${ghUser}/${ghRepo}/contents/${ghFilename.split('/').map(encodeURIComponent).join('/')}`;
         const headers = {
             'Authorization': `token ${ghToken}`,
             'Accept': 'application/vnd.github.v3+json'
@@ -13307,12 +12878,14 @@ async function uploadToGithub(isAuto = false) {
         if (getRes.ok) {
             const getJson = await getRes.json();
             fileSha = getJson.sha;
-        }
+            if(!fileSha)throw Error('未取得云端版本号，已停止上传');
+        } else if(getRes.status!==404)throw Error('无法检查云端文件，已停止上传');
 
         // 步骤B: 获取并压缩数据
-        const dataObj = await getFullBackupDataObj();
+        const dataObj = await getFullBackupDataObj(isAuto);
         const jsonString = JSON.stringify(dataObj);
-        const base64Content = utf8ToBase64(jsonString);
+        if(jsonString.length>100*1024*1024)throw Error('文件过大，请改用本地分卷备份');
+        const base64Content = btoa(jsonString);
 
         // 步骤C: 发起上传/更新请求
         const bodyData = {
@@ -13321,6 +12894,7 @@ async function uploadToGithub(isAuto = false) {
         };
         if (fileSha) bodyData.sha = fileSha;
 
+        if(!Archive.writable()) throw Error('存档状态已变化，请重新备份');
         const putRes = await fetch(url, {
             method: 'PUT',
             headers,
@@ -13336,6 +12910,7 @@ async function uploadToGithub(isAuto = false) {
 
     } catch (err) {
         console.error(err);
+        if(isAuto) Archive.warn("自动云备份失败："+err.message,err);
         if(!isAuto) alert("备份失败: " + err.message + "\n请检查 Token 权限及仓库名是否正确。");
     } finally {
         if(btn) { btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> 上传'; btn.style.pointerEvents = 'auto'; }
@@ -13345,7 +12920,7 @@ async function uploadToGithub(isAuto = false) {
 // 6. 从 GitHub 恢复 (全量下载并合并)
 // 6. 从 GitHub 恢复 (全量下载并合并)
 async function downloadFromGithub() {
-    saveGithubConfig();
+    if (!await saveGithubConfig()) return;
     const { ghToken, ghUser, ghRepo, ghFilename } = globalData;
     
     if (!ghToken || !ghUser || !ghRepo) {
@@ -13360,7 +12935,8 @@ async function downloadFromGithub() {
     btn.style.pointerEvents = 'none';
 
     try {
-        const url = `https://api.github.com/repos/${ghUser}/${ghRepo}/contents/${ghFilename}`;
+        if (!/^[\w.-]+$/.test(ghUser)||!/^[\w.-]+$/.test(ghRepo)||ghFilename.split('/').some(k=>!k||k==='..'||k==='.')) throw Error('仓库或文件名无效');
+        const url = `https://api.github.com/repos/${ghUser}/${ghRepo}/contents/${ghFilename.split('/').map(encodeURIComponent).join('/')}`;
         const getRes = await fetch(url, {
             headers: {
                 'Authorization': `token ${ghToken}`,
@@ -13376,37 +12952,7 @@ async function downloadFromGithub() {
         // 直接获取原始 JSON 对象
         const parsedData = await getRes.json();
 
-        // ==== 复用本地导入核心逻辑 ====
-        await db.transaction('rw', db.globalSettings, db.chats, db.apiConfig, db.playlist, db.userMasks, async () => { 
-            if (parsedData.settings) await db.globalSettings.put(parsedData.settings); 
-            if (parsedData.chats && parsedData.chats.length > 0) {
-                for (const newChat of parsedData.chats) {
-                    const oldChat = await db.chats.get(newChat.id);
-                    // 保留本地相册避免被空相册覆盖
-                    if (oldChat && oldChat.gallery && (!newChat.gallery || newChat.gallery.length === 0)) {
-                        newChat.gallery = oldChat.gallery;
-                    }
-                    await db.chats.put(newChat);
-                }
-            }
-            if (parsedData.apiConfig) await db.apiConfig.bulkPut(parsedData.apiConfig); 
-            if (parsedData.playlist) await db.playlist.bulkPut(parsedData.playlist);
-            if (parsedData.userMasks) await db.userMasks.bulkPut(parsedData.userMasks);
-        }); 
-
-        // 恢复外部数据
-        if (parsedData.forum && typeof localforage !== 'undefined') {
-            if (parsedData.forum.settings) await localforage.setItem('forumSettings', parsedData.forum.settings);
-            if (parsedData.forum.posts) await localforage.setItem('forumPosts', parsedData.forum.posts);
-            if (parsedData.forum.presets) await localforage.setItem('forumPresets', parsedData.forum.presets);
-            if (parsedData.forum.dms) await localforage.setItem('forumDirectMessages', parsedData.forum.dms);
-        }
-        if (parsedData.wallet) localStorage.setItem('miu_wallet_data', JSON.stringify(parsedData.wallet));
-        if (parsedData.localAvatar) localStorage.setItem('avatarImg', parsedData.localAvatar);
-
-        alert("云端数据恢复成功！\n页面即将刷新以应用更改。");
-        location.reload();
-
+        await Archive.restoreFile(parsedData);
     } catch (err) {
         console.error(err);
         alert("恢复失败: " + err.message);

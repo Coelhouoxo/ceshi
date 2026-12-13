@@ -15,7 +15,7 @@
     <!-- 外部库 -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="vendor-dexie.min.js?v=4.0.11"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+    <script src="vendor-forage.js?v=1.10.0"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <!-- 引入样式文件 -->
      <link rel="manifest" href="manifest.json?v=7">
@@ -261,7 +261,7 @@
 
         <div class="popover-menu" id="popMenu"><div class="menu-item" onclick="changeByLink()"><i class="fas fa-link"></i> 图片链接</div><div class="menu-item" onclick="triggerFileInput()"><i class="fas fa-image"></i> 本地图片</div></div>
         <input type="file" id="fileInput" accept="image/*" style="display: none;">
-        <input type="file" id="importInput" accept="*" style="display: none;" onchange="handleImportFile(this)">
+        <input type="file" multiple id="importInput" accept="*" style="display: none;" onchange="handleImportFile(this)">
 
          <!-- APP Overlay (WeChat) -->
         <div class="app-overlay" id="appOverlay">
@@ -1312,6 +1312,7 @@
     <input type="file" id="musicFileInput" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac" style="display: none;" onchange="handleMusicFile(event)">
     <script data-cfasync="false" src="couple-space.js"></script>
     <script data-cfasync="false" src="wallet.js"></script>
+    <script src="archive.js?v=1"></script>
     <script data-cfasync="false" src="x-forum-model.js?v=3"></script>
     <script data-cfasync="false" src="x-forum-engine.js?v=2"></script>
     <script data-cfasync="false" src="x-forum.js?v=9"></script>
@@ -1328,7 +1329,7 @@
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
     <script src="worldbook-model.js?v=2"></script>
-    <script data-cfasync="false" src="script.js?v=music-1"></script>
+    <script data-cfasync="false" src="script.js?v=save-2"></script>
     <link rel="stylesheet" href="music-chat.css?v=5" data-keep-color>
     <link rel="stylesheet" href="music-app.css?v=3&layout=1" data-keep-color>
     <link rel="stylesheet" href="music-approved.css?v=18&layout=1" data-keep-color>
@@ -1341,7 +1342,7 @@
     <script defer src="music-gateway.js?v=4"></script>
     <script defer src="music-icons.js?v=4"></script>
     <script defer src="music-contrast.js?v=3"></script>
-    <script defer src="music-app.js?v=19"></script>
+    <script defer src="music-app.js?v=20"></script>
     <script data-cfasync="false" src="api-settings.js?v=worldbook-1" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="desktop-icons.js?v=6" defer></script>
@@ -1636,7 +1637,7 @@
 </div>
 <!-- 在 index.html 中找到 id="backup-modal" 的区域 -->
 <div id="backup-modal" class="modal-overlay" onclick="closeDataModal()">
-    <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-card" style="max-height:84dvh;overflow-y:auto" onclick="event.stopPropagation()">
         <div class="modal-title">数据管理</div>
         <div class="storage-status-box" style="margin-bottom: 15px; background: #f5f5f5; padding: 10px; border-radius: 8px;">
             <div style="display:flex; justify-content:space-between; font-size:12px; color:#666; margin-bottom:5px;">
@@ -1660,7 +1661,9 @@
         <div class="modal-btn" onclick="exportChatsOnly(this)">
     <i class="fas fa-comments"></i> 仅导出聊天记录
 </div>
-        <!-- 导入 -->
+        <button style="width:100%" class="modal-btn" onclick="Archive.history()">恢复本机快照</button>
+        <button style="width:100%" class="modal-btn" onclick="Archive.legacy()">找回旧版 X 数据</button>
+        <small>请保管备份密码。恢复新分卷请一次选齐，旧版请逐个导入。合并保留本机钱包和布局，迁移请选 2。</small>
         <div class="modal-btn" onclick="document.getElementById('importInput').click()">
             <i class="fas fa-file-import"></i> 恢复备份
         </div>
