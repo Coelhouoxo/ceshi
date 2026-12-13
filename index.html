@@ -1332,7 +1332,7 @@
     <script defer src="chat-options.js?v=1"></script>
     <script defer src="chat-reactions.js?v=2"></script>
     <script defer src="chat-replies.js?v=2"></script>
-    <script defer src="kiss-bridge.js?v=flows-7a"></script>
+    <script defer src="kiss-bridge.js?v=flows-7c"></script>
     <script defer src="heart-voice-model.js?v=2"></script>
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
@@ -2117,7 +2117,7 @@
  <nav id="jr-tabs"><button data-tab="style">外观</button><button data-tab="home">剧情</button></nav>
  <main>
   <section data-jpage="home">
-   <h3>隐藏楼层</h3>
+   <h3>隐藏楼层<span id="jr-hidden-count"></span></h3>
    <div class="jr-list">
     <button id="jr-none">不隐藏</button>
     <button id="jr-ten">隐藏前 10 层</button>
@@ -2126,12 +2126,12 @@
    <h3>总结与记忆</h3>
    <div class="jr-list">
     <label>自动总结<input type="checkbox" class="jr-switch" id="offline-mem-auto-toggle"></label>
-    <button data-page="summary">总结间隔<small id="jr-auto"></small></button>
-    <label class="jr-limit">记忆范围<select id="jr-limit"><option value="10">最近 10 层</option><option value="20">最近 20 层</option><option value="30">最近 30 层</option><option value="50">最近 50 层</option><option value="100">最近 100 层</option></select></label>
+    <button data-page="summary">剧情总结<small id="jr-auto"></small></button>
+    <label class="jr-limit">上下文范围<select id="jr-limit"><option value="10">最近 10 层</option><option value="20">最近 20 层</option><option value="30">最近 30 层</option><option value="50">最近 50 层</option><option value="100">最近 100 层</option></select></label>
     <button data-page="memory">管理记忆<small id="jr-count"></small></button>
    </div>
    <h3>故事</h3>
-   <div class="jr-list"><button data-page="scene">场景与叙事</button><button data-page="books">关联世界书</button></div>
+   <div class="jr-list"><button data-page="scene">场景与叙事</button><button data-page="books">关联世界书<small id="jr-books-count"></small></button></div>
    <p>上下文估算 · <span id="offline-total-tokens"></span> tokens</p>
    <button class="jr-danger" onclick="clearOfflineHistory()">清空线下对话</button>
   </section>
@@ -2167,7 +2167,11 @@
    <button class="jr-primary" onclick="Journal.add()">添加记忆</button>
   </section>
   <section data-jpage="style" hidden>
+   <div id="jr-preview" data-no-i18n aria-label="阅读预览"></div>
+   <h3>阅读排版<button id="jr-reset">恢复默认</button></h3>
    <div class="jr-list"><label>正文字号<select id="jr-size"><option value="15">15</option><option value="17">17</option><option value="19">19</option><option value="21">21</option></select></label>
+   <label>行距<select id="jr-leading"><option value="1.4">紧凑</option><option value="1.54">标准</option><option value="1.8">宽松</option><option value="2">特宽</option></select></label>
+   <label>段落间距<select id="jr-gap"><option value="0.5">紧凑</option><option value="0.9">适中</option><option value="1.26">标准</option><option value="1.6">宽松</option></select></label>
    <label>显示楼层编号<input class="jr-switch" type="checkbox" id="jr-numbers"></label>
    <label>对话颜色<input type="text" id="offline-color-input" placeholder="#171717"></label></div>
    <h3>自定义 CSS</h3><textarea id="offlineCssInput" placeholder="仅在线下生效"></textarea>
@@ -2322,8 +2326,8 @@
 <link rel="stylesheet" href="visit.css?v=3">
 <script src="visit.js?v=3"></script>
 <link rel="stylesheet" href="storage-ui.css?v=3">
-<link rel="stylesheet" href="journal.css?v=2">
-<script src="journal.js?v=2"></script>
+<link rel="stylesheet" href="journal.css?v=3">
+<script src="journal.js?v=3"></script>
 <script src="locale.js?v=2"></script>
 <script src="storage-ui.js?v=2"></script>
 </html>

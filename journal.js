@@ -78,7 +78,10 @@ const Journal=(()=>{
    for(const key of ['none','ten','custom'])$('jr-'+key).setAttribute('aria-pressed',mode===key);
    $('jr-ten').disabled=!rows.length;
    $('jr-auto').textContent='每 '+$('offline-mem-threshold').value+' 层';
-   $('jr-count').textContent=draft.length?String(draft.length):'';
+   $('jr-hidden-count').textContent='已隐藏 '+rows.filter(m=>m.isHidden).length+' / '+rows.length+' 层';
+   $('jr-books-count').textContent=$('offline-wb-list').querySelectorAll(':checked').length+' 本';
+   const saved=draft.filter(m=>m.content?.trim());
+   $('jr-count').textContent='已启用 '+saved.filter(m=>m.enabled!==false).length+' / '+saved.length;
    calculateOfflineTokens(chat);
  }
  async function preset(n){
@@ -92,15 +95,40 @@ const Journal=(()=>{
  }
  $('jr-none').onclick=()=>preset(0);
  $('jr-ten').onclick=()=>preset(10);
+ function typography(target,s){
+   target.style.setProperty('--jr-size',(Number(s.fontSize)||17)+'px');
+   target.style.setProperty('--jr-leading',Number(s.leading)||1.54);
+   target.style.setProperty('--jr-gap',(Number(s.paragraphGap)||1.26)+'em');
+ }
+ function reading(){
+   return {fontSize:+$('jr-size').value,leading:+$('jr-leading').value,paragraphGap:+$('jr-gap').value,showNumbers:$('jr-numbers').checked};
+ }
+ function preview(){
+   const box=$('jr-preview'),s=reading();
+   typography(box,s);
+   format(box,'雨停了，他收起伞，在路灯下等我。\n“走吧，一起回家。”',$('offline-color-input').value);
+   if(s.showNumbers)box.prepend(make('small','#1'));
+ }
+ function setReading(s){
+   $('jr-size').value=s.fontSize||17;
+   $('jr-leading').value=s.leading||1.54;
+   $('jr-gap').value=s.paragraphGap||1.26;
+   $('jr-numbers').checked=!!s.showNumbers;
+   preview();
+ }
+ settings.querySelector('[data-jpage="style"]').addEventListener('input',preview);
+ $('jr-reset').onclick=()=>{$('offline-color-input').value='#171717';setReading({})};
+ $('offline-wb-list').addEventListener('change',counts);
  let draft=[],base='',selected=new Set();
  function setup(chat,view){
    const s=chat.offlineSettings||{};
-   for(const [id,val] of Object.entries({limit:s.historyLimit||30,size:s.fontSize||17,first:1,last:chat.offlineMessages.length}))$('jr-'+id).value=val;
-   for(const [id,val] of Object.entries({use:s.useMemory!==false,share:s.shareMemory!==false,online:s.useOnline!==false,numbers:!!s.showNumbers,after:!!s.hideAfter}))$('jr-'+id).checked=val;
+   for(const [id,val] of Object.entries({limit:s.historyLimit||30,first:1,last:chat.offlineMessages.length}))$('jr-'+id).value=val;
+   for(const [id,val] of Object.entries({use:s.useMemory!==false,share:s.shareMemory!==false,online:s.useOnline!==false,after:!!s.hideAfter}))$('jr-'+id).checked=val;
    $('offline-mem-auto-toggle').checked=!!s.autoSummary;
    $('offline-opening-input').value='';
    $('jr-story').value=s.storyTitle||'';
    $('offline-color-input').value=s.textColor==='#6254bf'?'#171717':s.textColor||'#171717';
+   setReading(s);
    $('offline-wb-list').replaceChildren();
    for(const wb of worldBooks){
      const label=make('label',wb.name),input=make('input');label.dataset.noI18n='';
@@ -116,7 +144,7 @@ const Journal=(()=>{
    if(base!==JSON.stringify(chat.offlineSummaries)){alert('记忆有更新，请重新打开设置。');return null}
    const threshold=Number($('offline-mem-threshold').value);
    if(!Number.isInteger(threshold)||threshold<1||threshold>500){page('summary');alert('请输入 1 到 500 之间的整数');return null}
-   return {storyTitle:$('jr-story').value.trim(),historyLimit:+$('jr-limit').value,fontSize:+$('jr-size').value,useMemory:$('jr-use').checked,shareMemory:$('jr-share').checked,useOnline:$('jr-online').checked,showNumbers:$('jr-numbers').checked,hideAfter:$('jr-after').checked};
+   return {storyTitle:$('jr-story').value.trim(),historyLimit:+$('jr-limit').value,...reading(),useMemory:$('jr-use').checked,shareMemory:$('jr-share').checked,useOnline:$('jr-online').checked,hideAfter:$('jr-after').checked};
  }
  function memories(){
    const root=$('offlineSummaryList');root.replaceChildren();
@@ -192,7 +220,7 @@ const Journal=(()=>{
  function render(chat){
    if(current()!==chat)return;
    const root=$('offline-messages-container'),s=chat.offlineSettings||{},list=chat.offlineMessages;
-   root.replaceChildren();stage.style.setProperty('--jr-size',(Number(s.fontSize)||17)+'px');
+   root.replaceChildren();typography(stage,s);
    if(owner!==chat||previous!==input.value){
      if(owner!==chat)editMode(false);
      owner=chat;undo.length=redo.length=0;refresh();autoResizeOfflineInput(input);
