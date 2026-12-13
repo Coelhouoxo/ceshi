@@ -2,6 +2,56 @@
 window.PhoneLocale=(()=>{
  const names={'zh-CN':'简体中文',en:'English',ko:'한국어',ja:'日本語'};
  const strings=`
+聊天中的本地图片|Local chat images|채팅의 로컬 이미지|チャット内の端末画像
+角色相册|Character album|캐릭터 앨범|キャラクターアルバム
+相册最近删除|Recently deleted photos|최근 삭제된 사진|最近削除した写真
+线下对话|Scene dialogue|오프라인 대화|シーンの会話
+线下记忆|Scene memories|오프라인 기억|シーンの記憶
+旧版线下记忆|Legacy scene memory|이전 오프라인 기억|旧シーンの記憶
+线上记忆|Chat memories|채팅 기억|チャットの記憶
+桌面预设|Home presets|홈 프리셋|ホームのプリセット
+线下壁纸|Scene wallpaper|오프라인 배경|シーンの壁紙
+聊天壁纸|Chat wallpaper|채팅 배경|チャットの壁紙
+朋友圈封面|Moments cover|모멘트 커버|モーメンツのカバー
+朋友圈背景|Moments background|모멘트 배경|モーメンツの背景
+保留|Keep|유지|保持
+项|items|개|件
+角色资料和其他消息|Profiles & other messages|프로필 및 기타 메시지|プロフィールとその他のメッセージ
+无日期|Undated|날짜 없음|日付なし
+普通文字|Plain text|일반 텍스트|テキスト
+清除正文，保留消息位置|Clear text in place|메시지 위치를 유지하고 본문 삭제|位置を残して本文を削除
+确认清除所选对话原文|Clear selected conversation text|선택한 대화 원문 삭제 확인|選択した会話の本文を削除する
+已有总结、引用和快照可能仍包含原文。|Summaries, quotes and snapshots may retain copies.|요약, 인용 및 스냅샷에 원문이 남을 수 있습니다.|要約、引用、スナップショットには原文が残る場合があります。
+世界书、接口密钥和设置|Lorebooks, keys & settings|세계관, 키 및 설정|世界設定・キー・設定
+歌曲、歌单和播放队列|Songs, playlists & queue|곡, 플레이리스트 및 대기열|曲・プレイリスト・キュー
+帖子、私信和收藏|Posts, messages & bookmarks|게시물, 메시지 및 북마크|投稿・メッセージ・ブックマーク
+余额、卡片和交易记录|Balance, cards & transactions|잔액, 카드 및 거래 내역|残高・カード・取引履歴
+桌面位置和自定义文字|Layout & custom text|레이아웃 및 사용자 텍스트|配置・カスタムテキスト
+作品与阅读进度|Books & progress|작품 및 읽기 진행률|作品と読書の進み具合
+连接和进行中的任务|Connections & active tasks|연결 및 진행 중인 작업|接続・実行中のタスク
+最新快照|Latest snapshot|최신 스냅샷|最新のスナップショット
+用占位文字替换图片，保留消息位置|Replace images with text in place|메시지 위치를 유지하고 이미지를 텍스트로 변경|画像をその場でテキストに置き換えます
+将删除原始内容|Deletes original data|원본 삭제|元のデータを削除
+展开分类勾选明细。删除原始内容前建议先导出备份。|Expand a category to select items. Back up before deleting original data.|항목을 펼쳐 선택하세요. 원본 삭제 전 백업을 권장합니다.|カテゴリを開いて項目を選択してください。削除前のバックアップをおすすめします。
+线下设置|Scene settings|오프라인 설정|シーン設定
+楼层管理|Manage turns|대화 관리|発言の管理
+剧情总结|Story summary|줄거리 요약|物語の要約
+记忆库|Memories|기억 보관함|記憶
+关联世界书|Linked lorebooks|연결된 세계관|世界設定の連携
+场景与叙事|Scene & narration|장면 및 서술|場面と語り
+阅读与外观|Reading & display|읽기 및 화면|表示と外観
+写下动作或对话…|Write an action or dialogue…|행동이나 대화를 입력하세요…|行動や会話を書く…
+携带最近楼层|Recent turns|최근 대화 수|直近の発言数
+清空线下对话|Clear scene dialogue|오프라인 대화 삭제|シーンの会話を消去
+自动归档|Auto archive|자동 보관|自動保存
+自动总结后隐藏原楼层|Hide turns after auto summary|자동 요약 후 대화 숨기기|自動要約後に発言を隠す
+手动总结|Manual summary|수동 요약|手動要約
+总结所选范围|Summarize range|선택 범위 요약|範囲を要約
+线下引用已启用的记忆|Use active scene memories|활성 기억 참조|有効な記憶を参照
+线上聊天引用线下记忆|Share memories with chat|채팅에서 기억 참조|チャットで記憶を参照
+线下引用线上总结|Use chat summaries|채팅 요약 참조|チャットの要約を参照
+记忆片段|Entries|기억 조각|記憶の断片
+添加记忆|Add memory|기억 추가|記憶を追加
 本地图片|Local image|기기 이미지|端末の画像
 图片链接|Image URL|이미지 링크|画像リンク
 恢复默认|Restore defaults|기본값 복원|初期設定に戻す

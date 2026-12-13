@@ -24,7 +24,7 @@ dialog.su{--ink:#151724;--muted:#686d7a;--panel:#ffffffea;--hair:#747b931f;--blu
 .su .su-meter{display:flex;height:13px;gap:2px;border-radius:12px;overflow:hidden;margin:15px 0;background:#aaa2}
 .su .su-meter i{min-width:3px}
 .su .su-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:14px}
-.su .su-grid>span{display:grid;grid-template-columns:7px 1fr;align-items:center;column-gap:6px;font-size:13px;line-height:1.32;overflow-wrap:anywhere}
+.su .su-grid>button{display:grid;grid-template-columns:7px 1fr;align-items:center;column-gap:6px;font-size:13px;line-height:1.32;overflow-wrap:anywhere}
 .su .su-grid i{width:7px;height:7px;border-radius:50%}
 .su .su-grid b{grid-column:2;color:var(--muted);font-weight:400;font-size:12px}
 .su .su-actions{display:flex;gap:10px}
@@ -64,3 +64,22 @@ html:not(:lang(zh)) #pv label{font-size:14px;overflow-wrap:anywhere}
 html:not(:lang(zh)) #pv label select{max-width:48%;font-size:13px}
 html:not(:lang(zh)) #pv .nav h2{font-size:15px;text-align:center}
 html:not(:lang(zh)) #pv .nav button{padding:9px 12px}
+.su .su-grid>button{text-align:left;padding:3px 0;background:none;color:inherit}
+.su .su-category{display:flex;align-items:center;padding-left:16px;gap:4px}
+.su .su-category .su-row{flex:1;min-width:0}
+.su .su-category small{display:block;margin-top:3px}
+.su .su-category [aria-expanded=true] .next{transform:rotate(90deg)}
+.su .su-children{border-top:1px solid var(--hair)}
+.su .su-children h4{margin:0;padding:10px 16px;background:#87879812;font-size:14px;color:var(--muted)}
+.su .su-children .su-choice{padding-left:26px}
+.su#storageCenter input[type=checkbox]{appearance:none!important;display:grid!important;place-content:center;width:23px!important;height:23px!important;border-radius:50%!important;background:transparent!important;border:1.5px solid #9797a4!important;flex:none;opacity:1;position:static;margin:0;cursor:pointer}
+.su#storageCenter input[type=checkbox]:disabled{opacity:.3;cursor:default}
+.su#storageCenter input[type=checkbox]:is(:checked,:indeterminate){background:#007aff!important;border-color:#007aff!important}
+.su#storageCenter input[type=checkbox]:checked:after{content:'';width:10px;height:5px;transform:translateY(-1px) rotate(-45deg);border:solid white;border-width:0 0 2px 2px}
+.su#storageCenter input[type=checkbox]:indeterminate:after{content:'';width:10px;border-bottom:2px solid white}
+.su .su-summary.su-review{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:6px;background:Canvas;color:CanvasText;padding:14px;box-shadow:0 3px 16px #16203d09}
+.su .su-review strong{font-size:23px;margin:4px 0 0}
+.su .su-review .su-primary{width:auto;max-width:55%;margin:0;padding:10px 14px;font-size:14px}
+.su .su-protected{width:23px;text-align:center;color:var(--muted)}
+.su .su-protected:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#b5b8c4}
+.su .su-label,.su .su-choice,.su .su-children h4{overflow-wrap:anywhere}

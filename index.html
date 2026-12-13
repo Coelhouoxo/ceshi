@@ -1333,7 +1333,7 @@
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
     <script src="worldbook-model.js?v=2"></script>
-    <script data-cfasync="false" src="script.js?v=storage1"></script>
+    <script data-cfasync="false" src="script.js?v=journal1"></script>
     <link rel="stylesheet" href="music-chat.css?v=5" data-keep-color>
     <link rel="stylesheet" href="music-app.css?v=3&layout=1" data-keep-color>
     <link rel="stylesheet" href="music-approved.css?v=18&layout=1" data-keep-color>
@@ -2091,168 +2091,76 @@
         <div class="quiz-close-btn" onclick="closeSecurityQuiz()">关闭</div>
     </div>
 </div>
-<!-- ★★★ 1. 线下剧场全屏界面 (The Stage) ★★★ -->
-<div id="offline-chat-overlay">
-    <!-- 动态背景层 (用于展示专属壁纸，如果不设置则透明透底) -->
-    <div id="offline-bg-layer"></div>
-    
-    <!-- 顶部导航 -->
-    <div class="offline-header">
-        <i class="fas fa-arrow-left" style="font-size: 20px; padding: 5px; cursor: pointer; opacity: 0.8;" onclick="exitOfflineStage()"></i>
-        <!-- 移除了名字标题，保持极简 -->
-        <div></div>
-        <!-- 右上角设置按钮 -->
-        <i class="fas fa-cog" style="font-size: 20px; padding: 5px; cursor: pointer; opacity: 0.8;" onclick="openOfflineSettings()"></i>
-    </div>
-
-    <!-- 长文滚动区 (双卡片交错) -->
-    <div class="offline-scroll-area" id="offline-messages-container">
-        <!-- JS 动态渲染分体式卡片 -->
-    </div>
-
-    <!-- 底部长文输入区 (更小巧，无 placeholder) -->
-    <div class="offline-footer">
-        <textarea id="offline-msg-input" oninput="autoResizeOfflineInput(this)"></textarea>
-        <div class="offline-send-btn" onclick="sendOfflineMsg()">
-            <i class="fas fa-paper-plane"></i>
-        </div>
-    </div>
+<div id="offline-chat-overlay" class="jr">
+  <div id="offline-bg-layer"></div>
+  <header><button aria-label="返回" onclick="exitOfflineStage()" data-jicon="back"></button>
+    <div class="jr-title"><b id="jr-name" data-no-i18n></b><small id="jr-state"></small></div>
+    <button aria-label="线下设置" onclick="openOfflineSettings()" data-jicon="settings"></button></header>
+  <main id="offline-messages-container" data-no-i18n></main>
+  <footer><button data-jicon="book" aria-label="楼层管理" onclick="openOfflineSettings('floors')"></button>
+    <div><textarea rows="1" id="offline-msg-input" placeholder="写下动作或对话…" oninput="autoResizeOfflineInput(this)"></textarea>
+    <button id="jr-send" aria-label="发送" data-jicon="send" onclick="sendOfflineMsg()"></button></div></footer>
 </div>
-
-<!-- ★★★ 2. 线下模式全屏设置页 (Setup) ★★★ -->
-<div id="offline-setup-overlay" class="api-settings-page" style="background-color: #FAFAFA !important;">
-    <div class="api-header">
-        <i class="fas fa-chevron-left api-back-btn" onclick="closeOfflineSettings()"></i>
-        <span class="api-title">设定</span>
-        <div style="width:40px"></div>
-    </div>
-    
-    <div class="api-content">
-        <div class="api-input-group">
-            <label>场景设定 (Prompt)</label>
-            <textarea class="settings-textarea" id="offline-scene-input" placeholder="例如：深夜的涩谷街头，正下着微雨..." oninput="autoResizeSettingInput(this)" style="min-height: 40px; overflow: hidden;"></textarea>
-        </div>
-        
-        <div class="api-input-group">
-            <label>文风要求</label>
-            <textarea class="settings-textarea" id="offline-style-input" placeholder="例如：多描写神态和动作，少说废话" oninput="autoResizeSettingInput(this)" style="min-height: 40px; overflow: hidden;"></textarea>
-        </div>
-
-        <div class="api-row-flex" style="margin-top: 5px;">
-            <div class="api-input-group" style="flex:1;">
-                <label>视角 (POV)</label>
-                <select class="api-input" id="offline-pov-input" style="height: 44px; padding: 0 10px;">
-                    <option value="第一人称 (我)">第一人称 (我)</option>
-                    <option value="第二人称 (你)">第二人称 (你)</option>
-                    <option value="第三人称 (Ta/名字)" selected>第三人称 (Ta/名字)</option>
-                </select>
-            </div>
-            <div class="api-input-group" style="flex:1;">
-                <label>期望字数</label>
-                <input type="text" class="api-input" id="offline-length-input" placeholder="例如：不少于500字" style="height: 44px; padding: 0 10px;">
-            </div>
-        </div>
-        <div class="api-input-group" style="margin-top: 10px;">
-            <label>对白文字颜色</label>
-            <input type="text" class="api-input" id="offline-color-input" placeholder="如 #555555" style="height: 44px; padding: 0 10px;">
-        </div>
-        <!-- ★ 调整位置并去色：TA的开场白紧跟在文风要求之后 ★ -->
-        <div class="api-input-group" style="margin-top: 10px;">
-            <label style="color:#666; font-weight:500;">TA的开场白 (首句发言)</label>
-            <textarea class="settings-textarea" id="offline-opening-input" placeholder="*拉开椅子坐下* 抱歉，我来晚了。" oninput="autoResizeSettingInput(this)" style="min-height: 40px; overflow: hidden;"></textarea>
-        </div>
-
-        <div class="api-input-group" style="margin-top: 10px;">
-            <label>选择带入的世界书</label>
-            <div id="offline-wb-list" style="background:#fff; border-radius:12px; padding:10px; border:1px solid #eee; max-height:150px; overflow-y:auto;">
-                <!-- JS 动态渲染复选框 -->
-            </div>
-        </div>
-
-        <!-- ★ 极简重构版：线下总 Token 监控 ★ -->
-        <div class="api-input-group" style="margin-top: 15px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; padding: 14px 15px; background: #fff; border: 1px solid #eee; border-radius: 12px;">
-                <span style="font-size:14px; font-weight:600; color:#333;">Tokens 占用</span>
-                <span id="offline-total-tokens" style="font-size:16px; font-weight:700; color:#333;">0</span>
-            </div>
-            <div style="font-size:11px; color:#999; margin-top:4px; padding: 0 4px; line-height:1.4;">
-                * 包含设定、世界书与未隐藏记录。发送 [隐藏:1-5] 可控制楼层显隐。
-            </div>
-        </div>
-                <!-- ★ 线下剧场记忆与总结设置卡片 ★ -->
-        <div class="settings-card-box" style="margin-top: 15px; padding: 15px; border: 1px solid #eee; box-shadow: none;">
-            <div class="settings-label" style="margin-bottom:15px; margin-left:0; color:#333; font-weight:bold;">记忆与总结设置</div>
-            
-            <!-- 1. 自定义总结要求 -->
-            <div style="margin-bottom: 15px;">
-                <div style="font-size:13px; color:#555; margin-bottom: 8px;">自定义总结要求</div>
-                <textarea class="settings-textarea" id="offline-mem-prompt" placeholder="例如：重点记录双方的动作和感情升温过程，忽略无意义的寒暄..." style="min-height: 70px; background: #f9f9f9; border: 1px solid #eee; border-radius: 10px; padding: 10px; width: 100%; box-sizing: border-box; font-size: 13px; outline: none; resize: none;"></textarea>
-            </div>
-
-            <!-- 2. 自动总结开关 -->
-            <div class="mem-row" style="margin-bottom: 12px; border-bottom: 1px solid #fafafa; padding-bottom: 12px;">
-                <div style="display:flex; flex-direction:column;">
-                    <span style="font-size:14px; color:#333; font-weight:500;">开启自动总结</span>
-                    <span style="font-size:11px; color:#999; margin-top:4px;">达到阈值后将在后台静默总结并归档</span>
-                </div>
-                <div class="wb-toggle" id="offline-mem-auto-toggle" onclick="toggleSwitch(this)">
-                    <div class="wb-toggle-knob"></div>
-                </div>
-            </div>
-
-            <!-- 3. 阈值设定 -->
-            <div class="mem-row" style="margin-bottom: 15px;">
-                <span style="font-size:13px; color:#555;">触发阈值</span>
-                <input type="number" id="offline-mem-threshold" value="20" placeholder="20" style="width: 60px; height: 28px; text-align: center; background: #f5f5f5; border: 1px solid #eee; border-radius: 8px; font-size: 13px; color: #333; outline: none;">
-            </div>
-
-            <div style="border-top: 1px dashed #eee; margin: 15px 0;"></div>
-
-            <!-- 4. 手动执行总结 -->
-            <div class="settings-label" style="font-size:12px;color:#999;margin-bottom:5px; margin-left:0;">手动执行</div>
-            <div class="mem-row" style="margin-bottom:10px;">
-                <span style="font-size:12px;color:#ccc;">范围:</span>
-                <div style="display:flex; align-items:center; gap:5px;">
-                    <input type="number" id="offlineSummaryStart" placeholder="1" style="width:50px; text-align:center; background:#f5f5f5; border:1px solid #eee; border-radius:6px; height:24px; font-size:12px; outline:none;">
-                    <span style="font-size:12px;color:#ccc;">-</span>
-                    <input type="number" id="offlineSummaryEnd" placeholder="End" style="width:50px; text-align:center; background:#f5f5f5; border:1px solid #eee; border-radius:6px; height:24px; font-size:12px; outline:none;">
-                </div>
-            </div>
-            <div class="plump-btn" onclick="triggerOfflineRangeSummary()" style="background:#f9f9f9; color:#333; border:1px solid #ddd; box-shadow:none;">
-                <i class="fas fa-magic"></i> 立即执行总结
-            </div>
-        </div>
-
-
-        <!-- ★ 升级版：折叠式线下记忆总结库 ★ -->
-        <div class="settings-card-box" style="margin-top: 15px; padding: 15px; border: 1px solid #eee; box-shadow: none;">
-            <div class="mem-bank-header" onclick="toggleOfflineSummaryList()" style="margin:0; padding:0; display:flex; justify-content:space-between; align-items:center;">
-                <span class="settings-label" style="color:#333; font-weight:bold; margin:0;">线下记忆库</span>
-                <i class="fas fa-chevron-right mem-bank-arrow" id="offlineSummaryArrow"></i>
-            </div>
-            
-            <div id="offlineSummaryContainer" style="display:none; flex-direction:column; gap:10px; margin-top:15px; border-top:1px dashed #eee; padding-top:15px;">
-                <div id="offlineSummaryList">
-                    <!-- JS 动态渲染卡片 -->
-                </div>
-                <div class="plump-btn" onclick="addOfflineSummaryRow()" style="background:#f9f9f9; color:#666; border:1px solid #eee; box-shadow:none;">
-                    <i class="fas fa-plus"></i> 新增总结块
-                </div>
-            </div>
-        </div>
-        <!-- ★ 线下专属美化 (CSS) ★ -->
-        <div class="settings-card-box" style="margin-top: 15px; padding: 15px; border: 1px solid #eee; box-shadow: none;">
-            <div class="settings-label" style="margin-bottom:10px; margin-left:0;">线下美化 (CSS)</div>
-            
-            <textarea class="settings-textarea code-font" id="offlineCssInput" placeholder="在此粘贴或编辑线下专属的 CSS 代码..."></textarea>
-            
-            <!-- 预设管理 (折叠在底部) -->
-            <div class="preset-manager-toggle" onclick="toggleOfflinePresetManager()">
-                <span><i class="fas fa-folder"></i> 管理线下专属预设</span>
-                <i class="fas fa-chevron-down" id="offlinePresetArrow"></i>
-            </div>
-            
-            <div class="preset-manager-body" id="offlinePresetManagerBody">
+<div id="offline-setup-overlay" class="jr">
+ <header><button id="jr-back" aria-label="返回" data-jicon="back"></button><b id="jr-heading">线下设置</b><button class="jr-done" onclick="saveOfflineSettings()">保存</button></header>
+ <main>
+  <section data-jpage="home">
+   <div id="jr-profile" data-no-i18n></div>
+   <h3>故事</h3>
+   <div class="jr-list">
+    <button data-page="scene" data-jicon="pen">场景与叙事</button>
+    <button data-page="books" data-jicon="book">关联世界书</button>
+    <button data-page="style" data-jicon="type">阅读与外观</button>
+   </div>
+   <h3>上下文</h3>
+   <div class="jr-list">
+    <button data-page="floors" data-jicon="layers">楼层管理<small id="jr-hidden"></small></button>
+    <button data-page="summary" data-jicon="stars">剧情总结<small id="jr-auto"></small></button>
+    <button data-page="memory" data-jicon="memory">记忆库<small id="jr-count"></small></button>
+   </div>
+   <p>上下文估算 · <span id="offline-total-tokens"></span> tokens</p>
+   <button class="jr-danger" onclick="clearOfflineHistory()">清空线下对话</button>
+  </section>
+  <section data-jpage="scene" hidden>
+   <h3>场景</h3><textarea id="offline-scene-input" placeholder="地点、时间、你们正在做什么…"></textarea>
+   <h3>叙事风格</h3><textarea id="offline-style-input" placeholder="例如，侧重神态和细微动作"></textarea>
+   <div class="jr-list"><label>视角<select id="offline-pov-input"><option value="第一人称 (我)">第一人称</option><option value="第二人称 (你)">第二人称</option><option value="第三人称 (Ta/名字)">第三人称</option></select></label>
+   <label>期望字数<input id="offline-length-input" placeholder="300 字"></label></div>
+   <h3>追加开场白</h3><textarea id="offline-opening-input" placeholder="保存时作为角色的新楼层加入，仅添加一次"></textarea>
+  </section>
+  <section data-jpage="books" hidden><h3>选择故事背景</h3><div class="jr-list" id="offline-wb-list"></div></section>
+  <section data-jpage="floors" hidden>
+    <p>勾选楼层或按范围选择。隐藏和恢复立即生效。隐藏的原文保留，但不显示、不发送给模型。已有总结可在记忆库停用。</p>
+    <div class="jr-list"><label>携带最近楼层<select id="jr-limit"><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label></div>
+    <div class="jr-range"><input id="jr-first" type="number" min="1" aria-label="起始楼层"><span>至</span><input id="jr-last" type="number" min="1" aria-label="结束楼层"><button onclick="Journal.range()">选中</button></div>
+    <div class="jr-controls"><button id="jr-all" onclick="Journal.all()">全选</button><button onclick="Journal.hide(true)">隐藏</button><button onclick="Journal.hide(false)">恢复</button></div>
+    <div class="jr-list" id="jr-floors" data-no-i18n></div>
+  </section>
+  <section data-jpage="summary" hidden>
+   <h3>自动总结</h3><div class="jr-list">
+   <label>自动归档<input type="checkbox" class="jr-switch" id="offline-mem-auto-toggle"></label>
+   <label>每隔多少楼<input id="offline-mem-threshold" type="number" min="1" max="500"></label>
+   <label>自动总结后隐藏原楼层<input type="checkbox" class="jr-switch" id="jr-after"></label></div>
+   <h3>总结要求</h3><textarea id="offline-mem-prompt" placeholder="例如，记录约定、关系变化和重要细节"></textarea>
+   <h3>手动总结</h3>
+   <div class="jr-range"><input id="offlineSummaryStart" type="number" min="1" aria-label="起始楼层"><span>至</span><input id="offlineSummaryEnd" type="number" min="1" aria-label="结束楼层"></div>
+   <p>跳过已隐藏的楼层。手动总结成功后立即写入记忆库。自动归档选项保存后生效。</p>
+   <button class="jr-primary" id="jr-summarize" onclick="triggerOfflineRangeSummary()">总结所选范围</button>
+  </section>
+  <section data-jpage="memory" hidden>
+   <div class="jr-list"><label>线下引用已启用的记忆<input class="jr-switch" type="checkbox" id="jr-use"></label>
+   <label>线上聊天引用线下记忆<input class="jr-switch" type="checkbox" id="jr-share"></label>
+   <label>线下引用线上总结<input class="jr-switch" type="checkbox" id="jr-online"></label></div>
+   <h3>记忆片段</h3><div id="offlineSummaryList" data-no-i18n></div>
+   <button class="jr-primary" onclick="Journal.add()">添加记忆</button>
+  </section>
+  <section data-jpage="style" hidden>
+   <div class="jr-list"><label>正文字号<select id="jr-size"><option value="15">15</option><option value="17">17</option><option value="19">19</option><option value="21">21</option></select></label>
+   <label>显示楼层编号<input class="jr-switch" type="checkbox" id="jr-numbers"></label>
+   <label>对话颜色<input type="text" id="offline-color-input" placeholder="#6254bf"></label></div>
+   <h3>自定义 CSS</h3><textarea id="offlineCssInput" placeholder="仅在线下生效"></textarea>
+   <details><summary>管理外观预设</summary>
+<div class="preset-manager-body" id="offlinePresetManagerBody">
                 <div class="preset-select-row">
                     <select id="offlineCssPresetDropdown" onchange="loadSelectedOfflinePreset()">
                         <option value="">-- 选择已保存的预设 --</option>
@@ -2268,17 +2176,9 @@
                     <button class="preset-btn" style="background-color: #EFEFEF; color: #333;" onclick="document.getElementById('offlinePresetImportInput').click()">导入预设文件</button>
                 </div>
                 <input type="file" id="offlinePresetImportInput" accept=".json" style="display: none;" onchange="importOfflinePresetsJson(this)">
-                <div style="font-size:10px;color:#999;margin-top:5px;text-align:center;">
-                    * 线上和线下的美化数据互不干扰
-                </div>
-            </div>
-        </div>
-        <!-- ★ 极简去色：清空记录按钮改为灰色 ★ -->
-        <div class="settings-btns-row" style="margin-top: 20px;">
-            <div class="clear-chat-btn" style="background:#f5f5f5; color:#666; border:none; box-shadow:none;" onclick="clearOfflineHistory()">清空记录</div>
-            <div class="save-float-btn" onclick="saveOfflineSettings()">保存设定</div>
-        </div>
-    </div>
+                </div></details>
+  </section>
+ </main>
 </div>
 <!-- ★★★ GitHub 云端备份液态弹窗 ★★★ -->
 <div id="github-backup-overlay" class="glass-popup-overlay">
@@ -2394,7 +2294,7 @@
 <script src="check-phone-records.js?v=1"></script>
 <script src="check-phone-icons.js?v=1"></script>
 <script src="check-phone-apps.js?v=3"></script>
-<script src="check_phone.js?v=8"></script>
+<script src="check_phone.js?v=9"></script>
 <script src="mcp/package.js?v=2"></script>
 <script src="mcp/client.js?v=3"></script>
 <script src="mcp/model.js?v=3"></script>
@@ -2408,9 +2308,11 @@
 <script src="account-flow.js?v=4"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6a"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=2"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=2"></script><script src="sticker-library.js?v=3"></script><script src="contact-link-model.js?v=2"></script><script src="contacts.js?v=3"></script></body>
 <link rel="stylesheet" href="visit.css?v=3">
 <script src="visit.js?v=3"></script>
-<link rel="stylesheet" href="storage-ui.css?v=2">
-<script src="locale.js?v=1"></script>
-<script src="storage-ui.js?v=1"></script>
+<link rel="stylesheet" href="storage-ui.css?v=3">
+<link rel="stylesheet" href="journal.css?v=1">
+<script src="journal.js?v=1"></script>
+<script src="locale.js?v=2"></script>
+<script src="storage-ui.js?v=2"></script>
 </html>
 
 

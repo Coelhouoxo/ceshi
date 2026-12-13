@@ -590,9 +590,9 @@
         }
 
         let offlineMemText = "";
-        if (char.offlineSummaries && char.offlineSummaries.length > 0) {
-            offlineMemText = char.offlineSummaries.slice(-2).map((s, i) => `[线下记忆片段${i+1}]: ${s.content}`).join('\n');
-        } else if (char.offlineSummary) {
+        if (char.offlineSettings?.shareMemory!==false && char.offlineSummaries && char.offlineSummaries.length > 0) {
+            offlineMemText = char.offlineSummaries.filter(m=>m.enabled!==false).slice(-2).map((s, i) => `[线下记忆片段${i+1}]: ${s.content}`).join('\n');
+        } else if (char.offlineSettings?.shareMemory!==false && char.offlineSummary) {
             offlineMemText = char.offlineSummary;
         }
 

@@ -103,11 +103,69 @@ window.StorageUI=(()=>{
    }
    return out;
  }
+ // Keep the exact scanned values until confirmation. Never clear data added during review.
+ const photo=m=>typeof m?.text==='string'&&/^\s*(?:<img\s+[^>]*class="album-msg-img"[^>]*>\s*)+$/i.test(m.text)&&m.text.includes('data:image');
+ function textMonth(m){
+   if(!m||typeof m.text!=='string'||!m.text.trim()||m.isLoading||m.isRecalled||m.isSystem||m.isFailed||m.isContextDisabled||
+      (m.type&&m.type!=='text')||/[<>]|^\s*\[/.test(m.text)||m.replyTo||m.quote)return null;
+   const d=new Date(m.timestamp||NaN);
+   return Number.isFinite(d.getTime())?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'):t('无日期');
+ }
+ function collectContent(item,table,clean){
+   const chat=table==='chats';
+   if(!chat&&!(table==='globalSettings'&&item.id==='main'))return;
+   const fields=chat?[['messages','聊天中的本地图片'],['galleryDeleted','相册最近删除'],['gallery','角色相册'],['offlineMessages','线下对话'],['offlineSummaries','线下记忆'],['offlineSummary','旧版线下记忆'],['summaries','线上记忆']]:
+     [['homePresets','桌面预设'],['offlineWallpaper','线下壁纸'],['chatRoomWallpaper','聊天壁纸'],['momentBanner','朋友圈封面'],['momentPageBg','朋友圈背景']];
+   for(const [key,name] of fields){
+     const value=item[key];
+     if(!value?.length||(!Array.isArray(value)&&typeof value!=='string'))continue;
+     if(key==='messages'){
+       const months=new Map();
+       for(const msg of value){
+         const month=textMonth(msg);if(!month)continue;
+         if(!months.has(month))months.set(month,{bytes:0,count:0});
+         const group=months.get(month);group.count++;group.bytes+=size(msg.text);
+       }
+       for(const [month,group] of months)clean.push({category:0,owner:item.name||item.remark||String(item.id),id:item.id,key,value,chat,month,
+         title:t('普通文字')+' · '+month,bytes:Math.max(0,group.bytes-group.count*size('[已清理]')),desc:group.count+' '+t('项')+' · '+t('清除正文，保留消息位置')});
+     }
+     const data=key==='messages'?value.filter(photo):value;
+     if(!data.length)continue;
+     clean.push({category:chat?0:1,owner:chat?(item.name||item.remark||String(item.id)):'',id:item.id,key,value,chat,
+       title:t(name),bytes:size(data),desc:(Array.isArray(data)?data.length+' '+t('项')+' · ':'')+t(key==='messages'?'用占位文字替换图片，保留消息位置':'将删除原始内容')});
+   }
+ }
+ async function removeContent(items){
+   const edits=[],processed=new Set();
+   for(const x of items){
+     const obj=x.chat?chatList.find(c=>c.id===x.id):globalData;
+     if(x.key==='messages'&&processed.has(x.id))continue;
+     if(!obj||JSON.stringify(obj[x.key])!==JSON.stringify(x.value)||obj.offlineMessages?.some(m=>m.isLoading)||obj.isOfflineSummarizing)throw Error('请重新扫描');
+     let next=Array.isArray(x.value)?[]:'';
+     if(x.key==='messages'){
+       processed.add(x.id);
+       const selected=new Set(items.filter(y=>y.key==='messages'&&y.id===x.id).map(y=>y.month));
+       next=obj.messages.map(m=>{
+         if(selected.has(undefined)&&photo(m))return {...m,text:'[图片已清理]',isContextDisabled:true};
+         if(selected.has(textMonth(m)))return {...m,text:'[已清理]',isContextDisabled:true};
+         return m;
+       });
+       if(next.at(-1)!==obj.messages.at(-1))edits.push([obj,'msg',obj.msg,next.at(-1).text]);
+     }
+     edits.push([obj,x.key,obj[x.key],next]);
+     if(x.key==='offlineMessages')edits.push([obj,'offlineLastSummarizedIndex',obj.offlineLastSummarizedIndex,0]);
+
+   }
+   for(const [obj,key,,next] of edits)obj[key]=next;
+   try{if(!await saveData())throw Error('清理未完成')}
+   catch(e){for(const [obj,key,old,next] of edits)if(obj[key]===next)obj[key]=old;throw e}
+   if(processed.size&&typeof renderChatList==='function')renderChatList();
+ }
  async function scan(){
    const totals=Array(9).fill(0),clean=[],ids=await snapshotsList();
    for(const [i,s] of ids.entries()){
      totals[8]+=s.bytes;
-     if(i)clean.push({type:'snapshot',id:s.id,title:t('旧快照')+' · '+date(s.time),desc:t(s.reason),bytes:s.bytes});
+     if(i)clean.push({category:8,type:'snapshot',id:s.id,title:t('旧快照')+' · '+date(s.time),desc:t(s.reason),bytes:s.bytes});
    }
    for(const table of ['globalSettings','chats','apiConfig','playlist','posts','userMasks']){
      const keys=table==='globalSettings'?['main','music-app-v1']:await db.table(table).toCollection().primaryKeys();
@@ -115,8 +173,9 @@ window.StorageUI=(()=>{
        for(const item of await db.table(table).bulkGet(keys.slice(i,i+15))){
          if(!item)continue;
          totals[tableGroup(table,item)]+=size(item);
+         collectContent(item,table,clean);
          const recent=table==='globalSettings'&&item.id==='music-app-v1'&&item.value?.settings?.searchHistory;
-         if(Array.isArray(recent)&&recent.length)clean.push({title:t('音乐搜索记录'),desc:t('保留歌曲和歌单'),bytes:size(recent),run:()=>MiuMusic.clearRecent(JSON.stringify(recent))});
+         if(Array.isArray(recent)&&recent.length)clean.push({category:2,title:t('音乐搜索记录'),desc:t('保留歌曲和歌单'),bytes:size(recent),run:()=>MiuMusic.clearRecent(JSON.stringify(recent))});
        }
      }
    }
@@ -124,12 +183,12 @@ window.StorageUI=(()=>{
      const value=await localforage.getItem(k);totals[3]+=size(value);
      if(k.startsWith('xForum:history:')&&Array.isArray(value)&&value.length){
        const expected=JSON.stringify(value);
-       clean.push({title:t('X 浏览记录')+' · '+k.slice(15),desc:t('保留帖子、私信和收藏'),bytes:size(value),run:()=>XForum.clearVisitHistory(k,expected)});
+       clean.push({category:3,title:t('X 浏览记录')+' · '+k.slice(15),desc:t('保留帖子、私信和收藏'),bytes:size(value),run:()=>XForum.clearVisitHistory(k,expected)});
      }
    }
    for(const k of Object.keys(localStorage))if(/^(miu-home-|miu\.mcp\.|miu_wallet_data|avatarImg|else_|ai_sim_|ceshi\.heartVoice\.)/.test(k))totals[localGroup(k)]+=size(localStorage.getItem(k));
    const logs=(window.MiuMCPRuntime?.logs()||[]).filter(l=>l.status!=='running'&&l.id);
-   if(logs.length)clean.push({title:t('MCP 已完成日志'),desc:t('保留进行中的任务和连接'),bytes:size(logs),run:()=>{
+   if(logs.length)clean.push({category:7,title:t('MCP 已完成日志'),desc:t('保留进行中的任务和连接'),bytes:size(logs),run:()=>{
      const ids=logs.map(x=>x.id);MiuMCPRuntime.purge(ids);
      if(JSON.parse(localStorage.getItem('miu.mcp.activity.v2')||'[]').some(x=>ids.includes(x.id)))throw Error('清理未完成');
    }});
@@ -143,7 +202,7 @@ window.StorageUI=(()=>{
    info.totals.forEach((n,i)=>{
      if(!n)return;
      const segment=el('i');segment.style.cssText='background:'+colors[i]+';flex:'+n;bar.append(segment);
-     const cell=el('span'),dot=el('i');dot.style.background=colors[i];cell.append(dot,el('span','',t(categories[i]||'本机快照')),el('b','',fmt(n)));grid.append(cell);
+     const cell=btn('',()=>cleanup(i)),dot=el('i');dot.style.background=colors[i];cell.append(dot,el('span','',t(categories[i]||'本机快照')),el('b','',fmt(n)));grid.append(cell);
    });
    box.append(bar,grid);
    if(info.quota?.quota)box.append(el('small','',t('网站可用空间约')+' '+fmt(Math.max(0,info.quota.quota-info.quota.usage))));
@@ -160,7 +219,7 @@ window.StorageUI=(()=>{
    const last=localStorage.getItem('miu_last_backup_time');
    note(main,last?t('上次完整备份')+' · '+date(last):'尚未确认完整备份');
    const g=group(main);
-   const clean=row('clean','空间清理',cleanup);
+   const clean=row('clean','空间清理',()=>cleanup());
    g.append(clean,row('clock','本机快照',snapshots),row('cloud','GitHub 云备份',()=>openGithubModal()));
    group(main,'更多工具').append(row('x','找回旧版 X 数据',()=>Archive.legacy()),row('photos','压缩相册图片',async()=>{await progress('正在压缩…',compressAlbumImagesInDB);return open()}));
    main.append(btn('重置所有数据',()=>{close();return resetAllData()},'su-danger'));
@@ -176,33 +235,65 @@ window.StorageUI=(()=>{
    text.append(el('b','',title));if(desc)text.append(el('small','',desc));
    input.type='checkbox';input.checked=checked;input.onchange=()=>change(input.checked);label.append(text,input);g.append(label);return input;
  }
- async function cleanup(){
+ async function cleanup(focus){
    const main=page('空间清理',open),rev=epoch;
    const info=await progress('正在统计…',scan);if(epoch!==rev)return;
-   const selected=new Set();
-   const head=el('div','su-summary'),count=el('strong');
-   head.append(el('small','',t('已选项目估算')),count);main.append(head);
-   note(main,'只清理勾选的项目。聊天、角色、钱包、歌曲和最新快照会保留。');
-   const g=group(main);
-   const submit=btn('检查所选项目',()=>confirmCleanup([...selected]),'su-primary');
-   const update=()=>{count.textContent=fmt([...selected].reduce((n,x)=>n+x.bytes,0));submit.disabled=!selected.size};
-   for(const item of info.clean)choose(g,item.title,item.desc+' · '+fmt(item.bytes),false,on=>{if(on)selected.add(item);else selected.delete(item);update()});
-   if(!info.clean.length)note(main,'没有可清理的记录');
-   update();main.append(submit);
+   const selected=new Set(),controls=[];
+   const head=el('div','su-summary su-review'),count=el('strong');
+   const submit=btn('检查所选项目',()=>confirmCleanup([...selected],()=>{page('空间清理',open).replaceWith(main)}),'su-primary');
+   const box=el('div');box.append(el('small','',t('已选项目估算')),count);head.append(box,submit);main.append(head);
+   note(main,'展开分类勾选明细。删除原始内容前建议先导出备份。');
+   const update=()=>{
+     count.textContent=fmt([...selected].reduce((n,x)=>n+x.bytes,0));submit.disabled=!selected.size;
+     for(const {items,master,detail,index} of controls){
+       const n=items.filter(x=>selected.has(x)).length;
+       master.indeterminate=n>0&&n<items.length;master.checked=!!n&&n===items.length;
+       detail.textContent=items.length?n+' / '+items.length+' · '+fmt(items.reduce((v,x)=>v+x.bytes,0)):t('仅查看')+' · '+fmt(info.totals[index]);
+     }
+   };
+   for(const [i,title] of [...categories,'本机快照'].entries()){
+     const items=info.clean.filter(x=>x.category===i);
+     if(!items.length&&!info.totals[i])continue;
+     const g=group(main),line=el('div','su-category'),master=el('input'),detail=el('small');
+     const children=el('div','su-children'),list=[];
+     master.type='checkbox';master.disabled=!items.length;
+     if(!items.length)master.hidden=true;master.setAttribute('aria-label',t(title));
+     const expand=btn('',()=>{children.hidden=!children.hidden;expand.setAttribute('aria-expanded',String(!children.hidden))},'su-row');
+     const label=el('span','su-label',t(title));label.append(detail);expand.append(label,icon('next'));
+     if(items.length)line.append(master);else line.append(el('i','su-protected'));line.append(expand);g.append(line,children);
+     children.hidden=focus===undefined?i!==info.clean[0]?.category:i!==focus;
+     expand.setAttribute('aria-expanded',String(!children.hidden));
+     const preserved=['角色资料和其他消息','世界书、接口密钥和设置','歌曲、歌单和播放队列','帖子、私信和收藏','余额、卡片和交易记录','桌面位置和自定义文字','作品与阅读进度','连接和进行中的任务','最新快照'];
+     note(children,t('保留')+' · '+t(preserved[i])+' · '+fmt(Math.max(0,info.totals[i]-items.reduce((n,x)=>n+x.bytes,0))));
+     let last;
+     for(const x of items){
+       if(x.owner&&last!==x.id){children.append(el('h4','',x.owner));last=x.id}
+       list.push(choose(children,x.title,x.desc+' · '+fmt(x.bytes),false,on=>{if(on)selected.add(x);else selected.delete(x);update()}));
+     }
+     master.onchange=()=>{
+       items.forEach((x,j)=>{list[j].checked=master.checked;if(master.checked)selected.add(x);else selected.delete(x)});
+       children.hidden=false;expand.setAttribute('aria-expanded','true');update();
+     };
+     controls.push({master,items,detail,index:i});
+     if(i===focus)requestAnimationFrame(()=>{main.scrollTop=g.offsetTop-head.offsetHeight-70});
+   }
+   update();
    group(main,'运行内存').append(row('clean','释放音乐临时缓存',()=>{
      if(!MiuMusic.releaseResults())throw Error('请先关闭音乐页面');
      note(main,'已释放临时搜索结果，正在播放的队列保持不变。');
    }));
    note(main,'仅管理小手机内部数据。浏览器实际释放的空间可能与估算不同。');
  }
- function confirmCleanup(items){
-   const main=page('确认清理',cleanup),g=group(main);
-   for(const item of items)g.append(el('div','su-choice',item.title+' · '+fmt(item.bytes)));
+ function confirmCleanup(items,previous){
+   const main=page('确认清理',previous),g=group(main);
+   for(const item of items)g.append(el('div','su-choice',(item.owner?item.owner+' · ':'')+item.title+' · '+fmt(item.bytes)));
    note(main,'所选记录将从本机删除，无法撤销。');
-   main.append(btn('确认清理',async()=>{
+   const confirmButton=btn('确认清理',async()=>{
      if(!Archive.writable())throw Error('存档暂时不可写，请刷新页面');
      const failed=[];
      await progress('正在清理…',async()=>{
+       const content=items.filter(x=>x.key);
+       if(content.length)try{await removeContent(content)}catch(e){failed.push(...content.map(x=>[x.owner,x.title].filter(Boolean).join(' · ')),t(e.message))}
        const ids=items.filter(x=>x.type==='snapshot').map(x=>x.id);
        if(ids.length)try{await Archive.dropOld(ids)}catch{failed.push(t('旧快照'))}
        for(const item of items)if(item.run)try{await item.run()}catch{failed.push(item.title)}
@@ -210,7 +301,12 @@ window.StorageUI=(()=>{
      const report=page(failed.length?'清理未完成':'清理完成',open);
      if(failed.length)note(report,failed.join(' · '));
      report.append(btn('重新扫描',cleanup,'su-primary'));
-   },'su-primary destructive'));
+   },'su-primary destructive');
+   if(items.some(x=>x.month||x.key==='offlineMessages')){
+     confirmButton.disabled=true;
+     choose(group(main),t('确认清除所选对话原文'),t('已有总结、引用和快照可能仍包含原文。'),false,on=>confirmButton.disabled=!on);
+   }
+   main.append(confirmButton);
  }
  async function snapshots(){
    const main=page('本机快照',open);

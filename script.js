@@ -4020,9 +4020,9 @@ async function generateAiReplyCore(chat, isRegenerate = false) {
 
     // ★★★ 核心互通：将线下分块记忆注入给线上的微信 ★★★
     let offlineMemText = "";
-    if (chat.offlineSummaries && chat.offlineSummaries.length > 0) {
-        offlineMemText = chat.offlineSummaries.map((s, i) => `[线下记忆片段${i+1}]: ${s.content}`).join('\n');
-    } else if (chat.offlineSummary) {
+    if (onlineOfflineMemory(chat) && chat.offlineSummaries && chat.offlineSummaries.length > 0) {
+        offlineMemText = chat.offlineSummaries.filter(m=>m.enabled!==false).map((s, i) => `[线下记忆片段${i+1}]: ${s.content}`).join('\n');
+    } else if (onlineOfflineMemory(chat) && chat.offlineSummary) {
         offlineMemText = chat.offlineSummary;
     }
     if (offlineMemText) {
@@ -8256,9 +8256,9 @@ async function triggerAiSocialAction(chat, source = 'chat') {
 
     const fullPersona = getFullPersona(chat);
         let offlineMemForAuto = "";
-    if (chat.offlineSummaries && chat.offlineSummaries.length > 0) {
-        offlineMemForAuto = chat.offlineSummaries.map((s, i) => `[线下记忆片段${i+1}]: ${s.content}`).join('\n');
-    } else if (chat.offlineSummary) {
+    if (onlineOfflineMemory(chat) && chat.offlineSummaries && chat.offlineSummaries.length > 0) {
+        offlineMemForAuto = chat.offlineSummaries.filter(m=>m.enabled!==false).map((s, i) => `[线下记忆片段${i+1}]: ${s.content}`).join('\n');
+    } else if (onlineOfflineMemory(chat) && chat.offlineSummary) {
         offlineMemForAuto = chat.offlineSummary;
     }
 
@@ -11657,7 +11657,9 @@ function importPresetsJson(input) {
 /* ========================================= */
 
 let currentOfflineChatId = null;
-let tempOfflineWbSelection =[];
+const onlineOfflineMemory = chat => chat.offlineSettings?.shareMemory!==false;
+const activeOffline = new WeakSet();
+const summaryJobs = new WeakSet();
 
 // 辅助：设置页的自适应文本框
 function autoResizeSettingInput(el) {
@@ -11672,6 +11674,12 @@ function enterOfflineStage() {
     if (!chat) return;
 
     currentOfflineChatId = chat.id;
+    const composer = document.getElementById('offline-msg-input');
+    if(composer.dataset.owner!==String(chat.id)){composer.value='';composer.dataset.owner=String(chat.id)}
+    if(!activeOffline.has(chat))for(const msg of chat.offlineMessages||[])if(msg.isLoading)Object.assign(msg,{isLoading:false,isError:true,text:'上次生成中断，可重新生成。'});
+    if(!summaryJobs.has(chat))chat.isOfflineSummarizing=false;
+    if(chat.offlineSummary&&!chat.offlineSummaries?.length){chat.offlineSummaries=[{content:chat.offlineSummary}];chat.offlineSummary=''}
+    chat.offlineSummaries??=[];
 
     // 处理专属壁纸
     const bgLayer = document.getElementById('offline-bg-layer');
@@ -11698,7 +11706,7 @@ function exitOfflineStage() {
 }
 
 // 3. 打开全屏设置页
-function openOfflineSettings() {
+function openOfflineSettings(view) {
     const chat = chatList.find(c => c.id === currentOfflineChatId);
     if (!chat) return;
 
@@ -11724,7 +11732,7 @@ function openOfflineSettings() {
 
     // 新增：回填颜色
     const colorInput = document.getElementById('offline-color-input');
-    if (colorInput) colorInput.value = s.textColor || "#accdec";
+    if (colorInput) colorInput.value = s.textColor || "#6254bf";
     
     // 每次打开清空开场白
     const openingInput = document.getElementById('offline-opening-input');
@@ -11732,11 +11740,6 @@ function openOfflineSettings() {
     const offlineCssInput = document.getElementById('offlineCssInput');
     if (offlineCssInput) offlineCssInput.value = chat.offlineCss || "";
 
-    const autoToggle = document.getElementById('offline-mem-auto-toggle');
-    if (autoToggle) {
-        if (s.autoSummary) autoToggle.classList.add('checked');
-        else autoToggle.classList.remove('checked');
-    }
     const thresholdInput = document.getElementById('offline-mem-threshold');
     if (thresholdInput) thresholdInput.value = s.summaryThreshold || 20;
 
@@ -11751,33 +11754,7 @@ function openOfflineSettings() {
     if (endInput) endInput.value = maxFloor;
 
     // 触发自适应高度
-    if (sceneInput) autoResizeSettingInput(sceneInput);
-    if (styleInput) autoResizeSettingInput(styleInput);
-    if (openingInput) autoResizeSettingInput(openingInput);
-
-    const wbListContainer = document.getElementById('offline-wb-list');
-    if (wbListContainer) {
-        wbListContainer.innerHTML = '';
-        if (typeof worldBooks !== 'undefined' && worldBooks.length > 0) {
-            worldBooks.forEach(wb => {
-                const isBound = (chat.offlineWbSelection ||[]).includes(wb.id);
-                const checkedAttr = isBound ? 'checked' : '';
-                wbListContainer.innerHTML += `
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-                        <input type="checkbox" class="offline-wb-checkbox" value="${wb.id}" ${checkedAttr} style="accent-color:#000;">
-                        <span style="color:#333; font-size:14px;">${wb.name}</span>
-                    </div>
-                `;
-            });
-        } else {
-            wbListContainer.innerHTML = '<div style="color:#999; text-align:center; font-size:12px;">暂无世界书</div>';
-        }
-    }
-
-    // 渲染分块列表与Token
-    renderOfflineSummaryUI(chat);
-    calculateOfflineTokens(chat);
-
+    Journal.setup(chat,view);
     const overlay = document.getElementById('offline-setup-overlay');
     if (overlay) overlay.classList.add('active');
 }
@@ -11789,10 +11766,12 @@ function closeOfflineSettings() {
 }
 
 // 5. 保存设置 & 触发 AI 开场白
-function saveOfflineSettings() {
+async function saveOfflineSettings() {
     const chat = chatList.find(c => c.id === currentOfflineChatId);
-    if (!chat) return;
-
+    if (!chat || Journal.busy(chat)) return alert('请等待生成结束');
+    const extra=Journal.values(chat);if(!extra)return;
+    const before={offlineSettings:chat.offlineSettings,offlineCss:chat.offlineCss,offlineSummaries:chat.offlineSummaries,offlineWbSelection:chat.offlineWbSelection};
+    chat.offlineSummaries=Journal.memories();
     const sceneInput = document.getElementById('offline-scene-input');
     const styleInput = document.getElementById('offline-style-input');
     const povInput = document.getElementById('offline-pov-input');
@@ -11808,7 +11787,7 @@ function saveOfflineSettings() {
     const opening = openingInput ? openingInput.value.trim() : "";
 
      const autoToggle = document.getElementById('offline-mem-auto-toggle');
-    const autoSummary = autoToggle ? autoToggle.classList.contains('checked') : false;
+    const autoSummary = autoToggle?.checked || false;
     
     const thresholdInput = document.getElementById('offline-mem-threshold');
     const summaryThreshold = thresholdInput ? (parseInt(thresholdInput.value) || 20) : 20;
@@ -11817,9 +11796,9 @@ function saveOfflineSettings() {
     const summaryPrompt = promptInput ? promptInput.value.trim() : "";
 
     const checkboxes = document.querySelectorAll('.offline-wb-checkbox:checked');
-    chat.offlineWbSelection = Array.from(checkboxes).map(cb => Number(cb.value));
+    chat.offlineWbSelection = Array.from(checkboxes).map(cb => worldBooks.find(w=>String(w.id)===cb.value)?.id).filter(id=>id!=null);
     
-   chat.offlineSettings = { scene, style, pov, length, textColor, autoSummary, summaryThreshold, summaryPrompt }; 
+   chat.offlineSettings = { ...chat.offlineSettings, ...extra, scene, style, pov, length, textColor, autoSummary, summaryThreshold, summaryPrompt };
 
     const offlineCssInput = document.getElementById('offlineCssInput');
     chat.offlineCss = offlineCssInput ? offlineCssInput.value : "";
@@ -11839,27 +11818,12 @@ function saveOfflineSettings() {
         });
     }
 
-    saveData();
+    const saveButton=document.querySelector('#offline-setup-overlay .jr-done');
+    saveButton.disabled=true;
+    const ok=await saveData();saveButton.disabled=false;
+    if(!ok){Object.assign(chat,before);if(opening)chat.offlineMessages.pop();applyOfflineCustomCss(chat.offlineCss);return}
     renderOfflineMessages(chat);
     closeOfflineSettings();
-}
-
-// =========================================
-// ★ 线下分块记忆管理 & Token 监控
-// =========================================
-
-function toggleOfflineSummaryList() {
-    const container = document.getElementById('offlineSummaryContainer');
-    const arrow = document.getElementById('offlineSummaryArrow');
-    if (container && arrow) {
-        if (container.style.display === 'none') {
-            container.style.display = 'flex';
-            arrow.style.transform = 'rotate(90deg)';
-        } else {
-            container.style.display = 'none';
-            arrow.style.transform = 'rotate(0deg)';
-        }
-    }
 }
 
 function calculateOfflineTokens(chat) {
@@ -11886,10 +11850,10 @@ function calculateOfflineTokens(chat) {
 
     
     // 3. 线下分块总结
-    (chat.offlineSummaries || []).forEach(s => tokens += (s.content ? s.content.length : 0));
+    if(chat.offlineSettings?.useMemory!==false)(chat.offlineSummaries || []).filter(m=>m.enabled!==false).forEach(s => tokens += (s.content ? s.content.length : 0));
     
     // 4. 未隐藏的楼层对话
-    const validMsgs = (chat.offlineMessages || []).filter(m => !m.isHidden && !m.isSystem);
+    const validMsgs = (chat.offlineMessages || []).filter(offlineValid).slice(-(chat.offlineSettings?.historyLimit||30));
     validMsgs.forEach(m => tokens += (m.tokens || (m.text ? m.text.length : 0)));
     
     // 中文 1字大概占 1.5 token，加上核心 Prompt 约占用 300 token 的缓冲
@@ -11903,55 +11867,8 @@ function calculateOfflineTokens(chat) {
     }
 }
 
-function renderOfflineSummaryUI(chat) {
-    const list = document.getElementById('offlineSummaryList');
-    if (!list) return;
-    list.innerHTML = '';
-    if (chat.offlineSummaries) {
-        chat.offlineSummaries.forEach((item, index) => {
-            list.innerHTML += `
-                <div style="background:#fff; border:1px solid #eee; border-radius:10px; padding:10px; position:relative; margin-bottom:10px;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-                        <span style="font-size:12px; color:#999; font-weight:bold;">记忆片段 ${index + 1}</span>
-                        <i class="fas fa-trash" style="color:#ff3b30; cursor:pointer; font-size:12px;" onclick="delOfflineSummaryRow(${index})"></i>
-                    </div>
-                    <textarea class="offline-summary-textarea" style="width:100%; border:none; background:#f9f9f9; border-radius:8px; padding:8px; font-size:13px; min-height:60px; outline:none; resize:vertical;" onchange="updateOfflineSummaryVal(${index}, this.value)">${item.content || ""}</textarea>
-                </div>
-            `;
-        });
-    }
-}
-
-window.addOfflineSummaryRow = function() {
-    const chat = chatList.find(c => c.id === currentOfflineChatId);
-    if (!chat) return;
-    if (!chat.offlineSummaries) chat.offlineSummaries =[];
-    chat.offlineSummaries.push({ content: "" });
-    renderOfflineSummaryUI(chat);
-    calculateOfflineTokens(chat);
-}
-
-window.delOfflineSummaryRow = function(index) {
-    if(!confirm("确定删除这块记忆吗？")) return;
-    const chat = chatList.find(c => c.id === currentOfflineChatId);
-    if (!chat) return;
-    chat.offlineSummaries.splice(index, 1);
-    renderOfflineSummaryUI(chat);
-    calculateOfflineTokens(chat);
-}
-
-window.updateOfflineSummaryVal = function(index, val) {
-    const chat = chatList.find(c => c.id === currentOfflineChatId);
-    if (chat && chat.offlineSummaries[index]) {
-        chat.offlineSummaries[index].content = val;
-        calculateOfflineTokens(chat);
-        saveData(); // 自动保存
-    }
-}
-
-// 6. 清空记录
 function clearOfflineHistory() {
-    if (confirm("确定要清空当前剧场记录吗？")) {
+    if (!Journal.busy(chatList.find(c=>c.id===currentOfflineChatId)) && confirm("清空当前角色的线下对话？已归档的记忆会保留。")) {
         const chat = chatList.find(c => c.id === currentOfflineChatId);
         if (chat) {
             chat.offlineMessages =[];
@@ -11964,93 +11881,8 @@ function clearOfflineHistory() {
 }
 
 // 7. 渲染剧场卡片
-function renderOfflineMessages(chat) {
-    const container = document.getElementById('offline-messages-container');
-    container.innerHTML = '';
-
-    if (!chat.offlineMessages || chat.offlineMessages.length === 0) {
-        return;
-    }
-
-    const myAvatar = chat.userAvatar || document.getElementById('meAvatarImg').src;
-    const myName = chat.userRemark || "我";
-
-    chat.offlineMessages.forEach((msg, index) => {
-        const isSelf = msg.isSelf;
-        const avatar = isSelf ? myAvatar : chat.avatar;
-        const name = isSelf ? myName : chat.name;
-        
-        const genTime = msg.genTime || "0.0s";
-        const tokens = msg.tokens || msg.text.length;
-        const floorNum = index + 1;
-
-        const s = chat.offlineSettings || {};
-        const dialogColor = s.textColor || "#accdec";
-
-        // ★ 判断是否在思考/输出中
-        let formattedText = msg.text;
-        if (msg.isLoading) {
-            // 加载中的专属展示（半透明提示）
-            formattedText = `<span style="opacity:0.6;">${msg.text}</span>`;
-        } else {
-            // 普通展示（保留对白上色功能）
-            formattedText = msg.text.replace(/([“"「『]([^”"」』]*)[”"」』])/g, `<span style="color: ${dialogColor};">$1</span>`);
-        }
-        
-        const isError = msg.text.startsWith("Error:") || msg.text.includes("API Error");
-        let bodyClass = isError ? "offline-card-body offline-error-text" : "offline-card-body";
-
-        const group = document.createElement('div');
-        group.className = 'offline-msg-group';
-        
-        if (msg.isSystem) group.classList.add('system-notice');
-        if (msg.isHidden) group.classList.add('hidden-floor');
-
-        // ★ 核心修改：视觉上完全还原 "Show more"，但绑定了 onclick 删除事件
-        const deleteHtml = msg.isLoading 
-            ? `<span style="opacity:0.4; pointer-events:none;">Show more</span>` 
-            : `<span style="cursor: pointer;" onclick="deleteOfflineMessage(${index})" title="删除此楼层">Show more</span>`;
-            
-        const followHtml = msg.isLoading 
-            ? `<span class="offline-deco-btn" style="opacity:0.4; pointer-events:none;">Follow</span>` 
-            : `<span class="offline-deco-btn" style="cursor: pointer;" onclick="editOfflineMessage(${index})" title="修改这段内容">Follow</span>`;
-            
-        const regenHtml = msg.isLoading 
-            ? '' 
-            : `<i class="fas fa-sync-alt" style="font-size:14px; opacity:0.8; cursor:pointer;" onclick="regenOfflineMessage(${index}, ${isSelf})" title="重新生成回复"></i>`;
-
-        group.innerHTML = `
-            <div class="offline-meta-card">
-                <div class="offline-meta-left">
-                    <img src="${avatar}" class="offline-card-avatar">
-                    <div class="offline-name-col">
-                        <div class="offline-card-name">${name}</div>
-                        <div class="offline-card-time">${msg.time}</div>
-                    </div>
-                </div>
-                <div class="offline-meta-right">
-                    <i class="fas ${isSelf ? 'fa-user' : 'fa-star offline-star-icon'}"></i> ${isSelf ? 'User' : genTime}
-                </div>
-            </div>
-            
-            <div class="offline-content-card">
-                <div class="offline-deco-top">
-                    ${deleteHtml}
-                    ${followHtml}
-                </div>
-                <div class="${bodyClass}" id="offline-body-${index}">${formattedText}</div>
-                 <div class="offline-deco-bottom">
-                    <span>Token: ${tokens}t • #${floorNum} Floor</span>
-                    ${regenHtml}
-                </div>
-            </div>
-        `;
-        container.appendChild(group);
-    });
-    
-    // 渲染完自动到底部
-    container.scrollTop = container.scrollHeight;
-}
+function renderOfflineMessages(chat){Journal.render(chat)}
+function offlineValid(m){return !m.isHidden&&!m.isSystem&&!m.isLoading&&!m.isError}
 
 function autoResizeOfflineInput(el) {
     // 每次计算前必须先重置基础高度，这样删除文字时才能缩小
@@ -12079,42 +11911,8 @@ function sendOfflineMsg() {
     const now = new Date();
     const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
 
-    // ★★★ 核心拦截器：楼层隐藏/恢复指令 ★★★
-    const hideMatch = text.match(/^\[(?:隐藏|HIDE)[:：]\s*(\d+)\s*-\s*(\d+)\]$/i);
-    const showMatch = text.match(/^\[(?:恢复|SHOW)[:：]\s*(\d+)\s*-\s*(\d+)\]$/i);
-    
-    if (hideMatch || showMatch) {
-        const isHide = !!hideMatch;
-        const match = hideMatch || showMatch;
-        const start = parseInt(match[1]);
-        const end = parseInt(match[2]);
-        let count = 0;
-
-        chat.offlineMessages.forEach((m, idx) => {
-            const floor = idx + 1;
-            if (floor >= start && floor <= end) {
-                m.isHidden = isHide;
-                count++;
-            }
-        });
-
-        // 插入一条系统提示反馈
-        chat.offlineMessages.push({
-            text: `[系统指令]: 已成功${isHide ? '隐藏' : '恢复'}第 ${start} 到 ${end} 楼，共操作 ${count} 条记录。`,
-            isSelf: true,
-            time: timeStr,
-            genTime: "0.0s",
-            tokens: 0,
-            isSystem: true // 标记为系统消息
-        });
-
-        input.value = '';
-        input.style.height = '32px';
-        saveData();
-        renderOfflineMessages(chat);
-        return; // 拦截成功，直接结束，不触发 AI 回复
-    }
-
+    if(activeOffline.has(chat))return;
+    if(!document.getElementById('apiKey').value)return alert('请先配置主 API，输入内容已保留');
     // --- 正常发送逻辑 ---
     chat.offlineMessages.push({
         text: text,
@@ -12150,6 +11948,7 @@ async function generateOfflineReply(chat) {
     const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
 
     // ★★★ 步骤一：创建占位卡片并上墙 ★★★
+    activeOffline.add(chat);
     const placeholderIndex = chat.offlineMessages.length;
     chat.offlineMessages.push({
         text: "正在思考中...",
@@ -12167,13 +11966,13 @@ async function generateOfflineReply(chat) {
 
     try {
                 let onlineContext = "";
-        if (chat.summaries && chat.summaries.length > 0) {
+        if (chat.offlineSettings?.useOnline!==false && chat.summaries && chat.summaries.length > 0) {
             onlineContext += `【线上的微信记忆摘要】：\n${chat.summaries.map(s => `[记录于 ${s.date}]: ${s.content}`).join('\n')}\n`;
         }
 
         let offlineMem = "";
-        if (chat.offlineSummaries && chat.offlineSummaries.length > 0) {
-            offlineMem = chat.offlineSummaries.map((s, i) => `[记忆片段 ${i+1}]: ${s.content}`).join('\n');
+        if (chat.offlineSettings?.useMemory!==false && chat.offlineSummaries && chat.offlineSummaries.length > 0) {
+            offlineMem = chat.offlineSummaries.filter(m=>m.enabled!==false).map((s, i) => `[记忆片段 ${i+1}]: ${s.content}`).join('\n');
             onlineContext += `【之前的线下见面记忆】：\n${offlineMem}\n`;
         }
 
@@ -12185,7 +11984,7 @@ async function generateOfflineReply(chat) {
         const lengthPrompt = s.length || "300字左右";
         
         // 过滤记录时，剔除这个刚才生成的 isLoading 占位消息
-        const validHistory = chat.offlineMessages.filter(m => !m.isHidden && !m.isSystem && !m.isLoading).slice(-30);
+        const validHistory = chat.offlineMessages.filter(offlineValid).slice(-(s.historyLimit||30));
                 let historyLines = validHistory.map(m => `${m.isSelf ? '用户' : chat.name}: ${m.text}`);
         
         const offlineHistoryText = historyLines.join('\n\n');
@@ -12248,7 +12047,7 @@ ${MiuWorldBook.text(offlineSlots.back)}
         }
 
         let replyText = "";
-        const dialogColor = s.textColor || "#accdec";
+        const dialogColor = s.textColor || "#6254bf";
 
         // ★★★ 步骤二：解析流式或非流式数据 ★★★
         if (isStream) {
@@ -12256,24 +12055,22 @@ ${MiuWorldBook.text(offlineSlots.back)}
             const decoder = new TextDecoder("utf-8");
             
             // 找到刚才那个占位卡片的正文 DOM 元素
-            const targetBodyEl = document.getElementById(`offline-body-${placeholderIndex}`);
+            const targetBodyEl = chat.id===currentOfflineChatId && document.getElementById(`offline-body-${placeholderIndex}`);
             const container = document.getElementById('offline-messages-container');
-            let lastScrollTime = 0;
+            let lastScrollTime = 0, pending='';
 
             while (true) {
                 const { done, value } = await reader.read();
-                if (done) break;
-
-                const chunk = decoder.decode(value, { stream: true });
-                const lines = chunk.split('\n');
-
+                pending+=decoder.decode(value,{stream:!done});
+                const lines=pending.split('\n');
+                pending=done?'':lines.pop();
                 for (const line of lines) {
                     const trimmed = line.trim();
                     if (!trimmed || trimmed === 'data: [DONE]') continue;
                     
-                    if (trimmed.startsWith('data: ')) {
+                    if (trimmed.startsWith('data:')) {
                         try {
-                            const jsonStr = trimmed.substring(6);
+                            const jsonStr = trimmed.substring(5).trim();
                             const json = JSON.parse(jsonStr);
                             const content = json.choices?.[0]?.delta?.content || "";
                             replyText += content;
@@ -12281,16 +12078,16 @@ ${MiuWorldBook.text(offlineSlots.back)}
                     }
                 }
 
+                if(done)break;
                 // 实时渲染流式文字并上色
                 if (targetBodyEl) {
                     let displayTxt = replyText.replace(/<(think|thinking|thought)>[\s\S]*?<\/\1>/gi, '');
-                    let formattedText = displayTxt.replace(/([“"「『]([^”"」』]*)[”"」』])/g, `<span style="color: ${dialogColor};">$1</span>`);
-                    targetBodyEl.innerHTML = formattedText;
+                    if(targetBodyEl.isConnected && chat.id===currentOfflineChatId)Journal.format(targetBodyEl,displayTxt,dialogColor);
                 }
 
                 // 防抽搐平滑向下滚动 (每100ms最多滚一次)
                 const nowT = Date.now();
-                if (nowT - lastScrollTime > 100) {
+                if (chat.id===currentOfflineChatId && nowT - lastScrollTime > 100) {
                     container.scrollTop = container.scrollHeight;
                     lastScrollTime = nowT;
                 }
@@ -12306,6 +12103,7 @@ ${MiuWorldBook.text(offlineSlots.back)}
         replyText = replyText.replace(/^```[\s\S]*?\n/g, '').replace(/```$/g, '').trim();
 
         // 结算耗时和 Token
+        if(!replyText)throw Error("未收到正文，请重试");
         const timeTaken = ((Date.now() - startTime) / 1000).toFixed(1);
         const estimatedTokens = replyText.length; 
 
@@ -12323,7 +12121,7 @@ ${MiuWorldBook.text(offlineSlots.back)}
         console.error("剧场生成报错:", e);
         // 如果报错，将占位符替换为报错信息
         chat.offlineMessages[placeholderIndex] = {
-            text: `Error: ${e.message}`,
+            isError:true, text: `Error: ${e.message}`,
             isSelf: false,
             time: timeStr,
             genTime: "0.0s",
@@ -12331,11 +12129,10 @@ ${MiuWorldBook.text(offlineSlots.back)}
             isSystem: false
         };
     } finally {
-        // ★ 无论成功失败，都执行一次全量刷新和保存
+        activeOffline.delete(chat);
         saveData();
-        renderOfflineMessages(chat);
-        calculateOfflineTokens(chat);
-        checkAndTriggerOfflineSummary(chat);
+        if(currentOfflineChatId===chat.id){renderOfflineMessages(chat);calculateOfflineTokens(chat)}
+        if(!chat.offlineMessages[placeholderIndex].isError)checkAndTriggerOfflineSummary(chat);
     }
 }
 
@@ -12346,6 +12143,7 @@ window.deleteOfflineMessage = function(index) {
     if (!chat || !chat.offlineMessages) return;
     
     // 从数组中精准剔除该楼层
+    if(index<chat.offlineLastSummarizedIndex)chat.offlineLastSummarizedIndex--;
     chat.offlineMessages.splice(index, 1);
     
     saveData();
@@ -12374,7 +12172,8 @@ window.regenOfflineMessage = function(index, isSelf) {
 
     // 3. 执行删除与重生成
     if (confirm(confirmMsg)) {
-        // 从选中的 index 开始，删掉后面的所有消息（截断时间线）
+        if (!document.getElementById('apiKey').value)return alert('请先配置主 API');
+        chat.offlineLastSummarizedIndex=Math.min(index,chat.offlineLastSummarizedIndex||0);
         chat.offlineMessages.splice(index, chat.offlineMessages.length - index);
         
         // 自动保存并刷新界面，营造出“旧消息消失，准备出新消息”的视觉
@@ -13573,86 +13372,53 @@ ${getFullPersona(chat)}
 // =========================================
 
 // 1. 手动范围总结触发器
-async function triggerOfflineRangeSummary() {
-    const chat = chatList.find(c => c.id === currentOfflineChatId);
-    if (!chat) return;
-
-    const startVal = parseInt(document.getElementById('offlineSummaryStart').value);
-    const endVal = parseInt(document.getElementById('offlineSummaryEnd').value);
-    const totalMsgs = chat.offlineMessages ? chat.offlineMessages.length : 0;
-
-    if (isNaN(startVal) || isNaN(endVal) || startVal < 1) {
-        alert("请输入有效的起始范围 (必须大于0)");
-        return;
-    }
-    
-    const sliceStart = Math.max(0, startVal - 1);
-    const sliceEnd = Math.min(totalMsgs, endVal);
-    
-    if (sliceStart >= sliceEnd) {
-        alert(`范围无效！起始(${startVal}) 必须小于 结束(${endVal})`);
-        return;
-    }
-    
-    const msgsToProcess = chat.offlineMessages.slice(sliceStart, sliceEnd);
-    
-    if (msgsToProcess.filter(m => !m.isHidden && !m.isSystem && !m.isLoading).length === 0) {
-        alert("选定范围内没有有效的对话记录！");
-        return;
-    }
-
-    if (!confirm(`确定要总结第 ${startVal} 到 ${sliceEnd} 楼的剧情吗？`)) return;
-
-    try {
-        const s = chat.offlineSettings || {};
-        await executeOfflineSummaryApi(chat, msgsToProcess, s.summaryPrompt);
-        alert("剧情总结完成并已归档！");
-        
-        // 刷新界面
-        renderOfflineSummaryUI(chat);
-        calculateOfflineTokens(chat);
-    } catch (e) {
-        alert("总结失败: " + e.message);
-    }
+async function triggerOfflineRangeSummary(){
+    const chat=chatList.find(c=>c.id===currentOfflineChatId);
+    if(!chat||Journal.busy(chat))return alert("请等待生成结束");
+    const a=Number(document.getElementById('offlineSummaryStart').value),b=Number(document.getElementById('offlineSummaryEnd').value);
+    if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||a>b||b>chat.offlineMessages.length)return alert('请检查楼层范围');
+    if(!chat.offlineMessages.slice(a-1,b).some(offlineValid))return alert('范围内没有可总结的对话');
+    if(!confirm('总结第 '+a+' 至 '+b+' 楼并存入记忆库？'))return;
+    const button=document.getElementById('jr-summarize');button.disabled=true;
+    try{
+        await archiveStory(chat,a-1,b,document.getElementById('offline-mem-prompt').value,false);
+        if(currentOfflineChatId===chat.id)Journal.page('memory');
+    }catch(e){alert('总结失败：'+e.message)}finally{button.disabled=false}
 }
-
-// 2. 自动总结检查器 (在 generateOfflineReply 的 finally 里调用)
-async function checkAndTriggerOfflineSummary(chat) {
-    const s = chat.offlineSettings || {};
-    if (!s.autoSummary) return; 
-
-    const threshold = s.summaryThreshold || 20;
-    const msgs = chat.offlineMessages || [];
-    
-    let lastIndex = chat.offlineLastSummarizedIndex || 0;
-    if (lastIndex > msgs.length) lastIndex = 0; 
-    
-    const unsummarizedCount = msgs.length - lastIndex;
-
-    if (unsummarizedCount >= threshold) {
-        if (chat.isOfflineSummarizing) return;
-        
-        chat.isOfflineSummarizing = true;
-        try {
-            console.log(`[线下剧场] 触发自动总结，第 ${lastIndex} 到 ${msgs.length} 楼...`);
-            const msgsToProcess = msgs.slice(lastIndex);
-            
-            await executeOfflineSummaryApi(chat, msgsToProcess, s.summaryPrompt);
-            
-            chat.offlineLastSummarizedIndex = msgs.length;
-            saveData();
-            
-            renderOfflineSummaryUI(chat);
-            calculateOfflineTokens(chat);
-        } catch (e) {
-            console.error("线下自动总结失败:", e);
-        } finally {
-            chat.isOfflineSummarizing = false;
+async function checkAndTriggerOfflineSummary(chat){
+    const s=chat.offlineSettings||{},msgs=chat.offlineMessages;
+    if(!s.autoSummary||summaryJobs.has(chat))return;
+    const start=chat.offlineLastSummarizedIndex>msgs.length?0:chat.offlineLastSummarizedIndex||0;
+    if(msgs.slice(start).filter(offlineValid).length<(s.summaryThreshold||20))return;
+    try{await archiveStory(chat,start,msgs.length,s.summaryPrompt,true)}
+    catch(e){if(currentOfflineChatId===chat.id)alert('自动总结失败：'+e.message)}
+}
+async function archiveStory(chat,start,end,prompt,auto){
+    const rows=chat.offlineMessages.slice(start,end).filter(offlineValid);
+    if(!rows.length||summaryJobs.has(chat))return;
+    summaryJobs.add(chat);chat.isOfflineSummarizing=true;
+    try{
+        const content=await executeOfflineSummaryApi(chat,rows,prompt);
+        if(!content)throw Error('未生成有效总结');
+        const cursor=chat.offlineLastSummarizedIndex;
+        const hide=auto&&chat.offlineSettings?.hideAfter;
+        const record={content,range:'第 '+(start+1)+' 至 '+end+' 楼',enabled:true};
+        (chat.offlineSummaries??=[]).push(record);
+        if(auto||start<=(cursor||0))chat.offlineLastSummarizedIndex=Math.max(cursor||0,end);
+        if(hide)rows.forEach(m=>m.isHidden=true);
+        chat.isOfflineSummarizing=false;
+        if(!await saveData()){
+            chat.offlineSummaries.pop();chat.offlineLastSummarizedIndex=cursor;
+            if(hide)rows.forEach(m=>m.isHidden=false);
+            throw Error('无法保存，已保留原楼层');
         }
+        Journal.sync(chat);
+    }finally{
+        chat.isOfflineSummarizing=false;summaryJobs.delete(chat);
+        if(currentOfflineChatId===chat.id)Journal.render(chat);
     }
 }
 
-// 3. 核心 API 请求 (修复称呼问题，优先自定义提示词)
 async function executeOfflineSummaryApi(chat, messagesArray, customPrompt) {
     const apiConfig = window.getApiCredentials('summary');
     const endpoint = apiConfig.endpoint;
@@ -13685,7 +13451,7 @@ async function executeOfflineSummaryApi(chat, messagesArray, customPrompt) {
 ${finalInstruction}
 
 【待总结的剧情片段】：
-${promptText.slice(0, 12000)} 
+${promptText}
 `;
 
     const response = await fetch(`${endpoint}/chat/completions`, {
@@ -13706,10 +13472,7 @@ ${promptText.slice(0, 12000)}
     const data = await response.json();
     const summaryText = data.choices[0].message.content.trim();
 
-    if (!chat.offlineSummaries) chat.offlineSummaries = [];
-    chat.offlineSummaries.push({
-        content: summaryText
-    });
+    return summaryText;
 }
 
 /* ========================================= */
