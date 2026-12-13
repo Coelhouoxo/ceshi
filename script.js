@@ -1503,6 +1503,7 @@ function openGeneralSettings() { document.getElementById('generalSettingsPage').
 function closeGeneralSettings() { document.getElementById('generalSettingsPage').classList.remove('active'); }
 
 function renderMessages(chat, container = document.getElementById('roomMessages')) {
+    if (container.id==='roomMessages' && container.ownerDocument===document && window.PhoneVisit?.peer) chat=PhoneVisit.peer;
     const isPreview = container.ownerDocument !== document;
     let previousVisibleRow;
     let lastVisibleMessage;
@@ -2659,9 +2660,9 @@ function renderChatList() {
     if (!container) return;
     container.innerHTML = ''; // 清空旧内容
 
-    const query = (document.getElementById('inbox-query')?.value || '').trim().toLocaleLowerCase();
+    const query = window.PhoneVisit?.inbox ? '' : (document.getElementById('inbox-query')?.value || '').trim().toLocaleLowerCase();
     const lastActivity = chat => chat.messages?.[chat.messages.length - 1]?.timestamp || chat.id;
-    const visibleChats = chatList.filter(chat =>
+    const visibleChats = (window.PhoneVisit?.inbox || chatList).filter(chat =>
         [chat.name, chat.msg || chat.preview].some(value => String(value || '').toLocaleLowerCase().includes(query))
     ).sort((a, b) => Number(!!b.isPinned) - Number(!!a.isPinned)
         || lastActivity(b) - lastActivity(a));

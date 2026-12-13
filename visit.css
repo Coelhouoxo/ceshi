@@ -22,32 +22,70 @@
 #pv .face{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#e8edf4;flex:none}
 #pv.live{height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
 #pv.live::backdrop{background:transparent;backdrop-filter:none}
-body.pv-live #appOverlay{visibility:hidden!important;opacity:0!important}
 #pv .island{position:absolute;top:max(env(safe-area-inset-top),14px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:6px 13px 6px 7px;background:#141418;color:white;border-radius:36px;box-shadow:0 5px 18px #0002;z-index:2;width:max-content;max-width:92%;font-size:13px}
 #pv .island span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #pv .island time{font-variant-numeric:tabular-nums;color:#9ee6bd}
 #pv .island button{padding:6px 9px;background:#38383d;color:white}
-#pv .talk{background:#fffffff2;backdrop-filter:blur(24px);padding:15px 17px;margin:10px 12px max(14px,env(safe-area-inset-bottom));max-height:44dvh;z-index:1;border:1px solid #e8eaed}
-#pv .talk p{margin:3px 0 11px}
-#pv form input{background:#f0f1f5;border-radius:20px;padding:10px 13px;flex:1;font-size:16px}
-#pv .screen{position:absolute;inset:0;background:#f3f4f8;padding:calc(max(14px,env(safe-area-inset-top)) + 61px) 18px 0;overflow:auto;animation:pvOpen .38s cubic-bezier(.2,.7,.2,1)}
-#pv .screen .line{justify-content:flex-start}
-#pv .screen .line span{white-space:pre-wrap}
-#pv .bubble{width:fit-content;max-width:81%;border-radius:19px 19px 19px 5px;padding:10px 14px;background:white;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}
-#pv .mine{background:#1475ed;color:white;margin-left:auto;border-radius:19px 19px 5px 19px}
 #pv .notice{position:absolute;top:calc(max(14px,env(safe-area-inset-top)) + 57px);left:12px;right:12px;padding:15px 18px;background:#fffffff7;border-radius:22px;box-shadow:0 5px 32px #12223b24;animation:pvOpen .34s;overflow-wrap:anywhere}
 #pv .draft{padding:12px 14px;background:#e5f1ff;color:#084887;border-radius:15px;overflow-wrap:anywhere;margin-bottom:8px}
 @keyframes pvOpen{from{opacity:0;transform:scale(.87) translateY(26px)}}
 @media(prefers-reduced-motion:reduce){#pv *{animation:none!important}}
 #chatRoom #chatToolsPanel [data-chat-tool=visit]{--tool-color:#4677cd}
 #pv b.face{display:inline-grid;place-items:center;background:linear-gradient(145deg,#9bb5d8,#577fa5);color:white;font-weight:550}
-#pv .heading{display:flex;align-items:center;gap:10px;margin:5px 0 20px}
-#pv .heading h2{margin:0;font-size:22px}
-#pv .line>span:last-child{margin-left:auto;color:#97a0b1;font-size:23px}
-#pv .focus{animation:pvFocus .9s .15s forwards}
 #pv .notice .face{float:left;margin-right:12px}
-#pv .bubble:not(.mine){position:relative;margin-left:40px}
-#pv .bubble .face{width:31px;height:31px;position:absolute;bottom:0;left:-40px}
 #pv .talk .bar{margin:7px 0}
-@keyframes pvFocus{to{background:#dfeaf9}}
-body.pv-live .miu-clock #realDateDisplay{visibility:hidden}
+/* The real app tree stays mounted. The transparent modal only owns session controls. */
+body:is([data-visit=home],[data-visit=music],[data-visit=wallet]) #appOverlay,
+body[data-visit=inbox] #chatRoom,body[data-visit=moments] #chatRoom,
+body[data-visit=x] :is(#chatRoom,#chatAppPage),
+body[data-visit=room] #newRoomFooter{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body[data-visit=home] #realDateDisplay{visibility:hidden}
+body[data-visit=x] #forumPage{visibility:visible!important;opacity:1!important;display:block!important;z-index:99999}
+body[data-visit=room] #roomMessages{padding-bottom:166px!important}
+body.pv-live #appOverlay.chat-reading::before{display:none}
+#pv{--glass:rgba(249,250,254,.81);--ink:#191a20;--soft:#60636b;--tile:rgba(255,255,255,.83);--line:rgba(60,60,67,.12);--rim:#ffffffd6;--blue:#087afa;color:var(--ink)}
+#pv:not(.live)::backdrop{background:#16192847;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pv:not(.live){margin:auto auto 0;max-height:95dvh}
+#pv .sheet,#pv .speech,#pv form,#pv .talk .bar,#pv .draft{
+ background:var(--glass);border:1px solid var(--rim);box-shadow:inset 0 1px 2px #fff6,0 6px 26px #141a3520,0 1px 4px #1018330f;
+ -webkit-backdrop-filter:blur(30px) saturate(175%);backdrop-filter:blur(30px) saturate(175%)}
+#pv .sheet{margin:0 9px max(10px,env(safe-area-inset-bottom));padding:22px;border-radius:36px;overscroll-behavior:contain;scrollbar-width:none;animation:pvSlide .3s ease-out}
+#pv .settings{max-height:88dvh;padding:0 14px 18px;background:linear-gradient(155deg,#ffffff36,transparent 55%),var(--glass)}
+#pv .settings .nav{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 -14px 6px;padding:21px 15px 11px;backdrop-filter:blur(24px);background:var(--glass)}
+#pv .nav:before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:36px;height:4px;background:#86868e65;border-radius:5px}
+#pv .nav h2{font-size:17px;margin:0;font-weight:650}
+#pv .nav button{font-size:14px;padding:9px 16px;background:var(--tile);justify-self:start;box-shadow:0 2px 9px #0001,inset 0 0 0 1px var(--rim)}
+#pv .nav .primary{justify-self:end;background:var(--blue);color:white}
+#pv .settings section,#pv details{background:var(--tile);border-radius:22px;box-shadow:0 1px 1px #17192904,inset 0 0 0 1px var(--rim);margin:7px 0 20px}
+#pv label,#pv .line{background:none;position:relative;border:0;padding:11px 15px;font-size:16px;min-height:51px}
+#pv label+label:after{content:"";position:absolute;left:16px;right:0;top:0;height:1px;transform:scaleY(.5);background:var(--line)}
+#pv label select{font-size:15px;color:var(--soft);text-align-last:right}
+#pv input[type=checkbox]{width:48px;height:28px;transition:background .2s}
+#pv input[type=checkbox]:before{width:24px;height:24px;box-shadow:0 1px 5px #12162230}
+#pv input:checked:before{transform:translateX(20px)}
+#pv .settings small{margin:8px 14px;color:var(--soft);line-height:1.45}
+#pv .settings label .face{width:30px;height:30px;margin-right:2px;font-size:14px}
+#pv .settings label input{margin-left:auto}
+#pv details{padding:12px 15px;margin-bottom:10px}
+#pv details summary{list-style:none;font-size:16px}
+#pv details summary:after{content:'›';float:right;font-size:22px;line-height:22px;color:var(--soft)}
+#pv details[open] summary:after{transform:rotate(90deg)}
+#pv .island{top:max(5px,env(safe-area-inset-top));font-size:12px;gap:6px;padding:4px 5px 4px 4px}
+#pv .island .face{width:25px;height:25px}
+#pv .island button{padding:4px 10px}
+#pv .talk{display:flex;flex-direction:column;gap:9px;padding:9px 14px max(13px,env(safe-area-inset-bottom));margin:0 0 var(--keyboard,0);max-height:55dvh;overflow:auto;border-radius:0;box-shadow:none;background:linear-gradient(transparent,#68738610 90%);scrollbar-width:none}
+#pv .speech{align-self:flex-start;display:flex;align-items:center;gap:10px;max-width:94%;padding:8px 16px 8px 8px;border-radius:25px 25px 25px 10px;animation:pvSlide .26s}
+#pv .speech p{font-size:15px;line-height:1.5;margin:2px 0;max-height:15dvh;overflow:auto}
+#pv .speech .face{width:33px;height:33px}
+#pv form{padding:6px 7px 6px 18px;border-radius:32px;order:4}
+#pv form input{background:none;color:inherit;font-size:16px;flex:1;outline:0;min-height:35px;cursor:text}
+#pv form input::placeholder{color:var(--soft)}
+#pv form button.primary{border-radius:50%;width:35px;height:35px;background:var(--blue);font-size:24px;padding:0;line-height:32px}
+#pv .talk .bar{margin:0;border-radius:27px;padding:5px}
+#pv .draft{padding:11px 16px;margin:0;border-radius:23px 23px 9px 23px;color:inherit}
+#pv .notice{background:var(--tile);backdrop-filter:blur(22px)}
+@keyframes pvSlide{from{opacity:0;transform:translateY(22px)}}
+@media(prefers-color-scheme:dark){#pv{--glass:#212328de;--ink:#fafafa;--soft:#b6bac3;--tile:#34353bdd;--line:#ffffff26;--rim:#ffffff28;color-scheme:dark}#pv button:not(.primary,.stop){background:#474950}#pv small{color:var(--soft)}}
+body[data-visit=x] #forumPage,body[data-visit=wallet] #native-wallet,body[data-visit=moments] #view-moments{translate:0 38px}
+#pv .talk .bar:has(>button:only-child){align-self:flex-end}
+#pv .bar:has(>button:only-child) button{font-size:14px;padding:7px 14px}

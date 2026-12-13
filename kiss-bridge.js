@@ -60,6 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
     room.append(host);
     const $ = selector => root.querySelector(selector);
     const history = $('.history');
+    const visitStyles=document.createElement('style');
+    visitStyles.textContent=':host([visiting]) .composer,:host([visiting]) .tools,:host([visiting]) .tools-dismiss{display:none!important}:host([visiting]) .history{padding-bottom:165px!important}';
+    root.append(visitStyles);
+    host.dismissTools=()=>toolsOpen(false);
     const input = $('textarea');
     const submit = $('.submit');
     const albumStates = new Map();
@@ -285,12 +289,12 @@ document.addEventListener('DOMContentLoaded', () => {
         row.className = 'message-wrapper ' + (sent ? 'sent' : 'received');
         const content = nativeRow.querySelector('.content');
         if (!content) return null;
-        const key = String(currentChatId) + ':' + content.dataset.index;
+        const key = String(window.PhoneVisit?.peer?.id ?? currentChatId) + ':' + content.dataset.index;
         row.dataset.id = key;
         row.dataset.index = content.dataset.index;
         const line = document.createElement('div');
         line.className = 'message-bubble-row';
-        const messageChat=chatList.find(c=>String(c.id)===String(currentChatId));
+        const messageChat=(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId)));
         const sourceMessage=messageChat?.messages?.[Number(content.dataset.index)];
         if(sourceMessage?.type==='family_notice'){
             row.classList.add('family-notice-row');const notice=document.createElement('span');notice.className='family-notice';notice.textContent=sourceMessage.text;line.append(notice);row.append(line);frameMap.set(row,content);return row;
@@ -302,11 +306,11 @@ document.addEventListener('DOMContentLoaded', () => {
             row.classList.add('music-message');
             line.append(window.MiuMusic.cardNode(sourceMessage,document,messageChat.id));
         } else if(orderSource && window.MiuCommerce){
-            const chat=chatList.find(c=>String(c.id)===String(currentChatId));
+            const chat=(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId)));
             const message=chat?.messages?.[Number(content.dataset.index)];
             if(message)line.append(window.MiuCommerce.cardNode(message));
         } else if(coupleSource){
-            const chat=chatList.find(c=>String(c.id)===String(currentChatId));
+            const chat=(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId)));
             const card=document.createElement('button');card.type='button';card.className='cp-chat-invite';
             const accepted=coupleSource.classList.contains('accepted'),rejected=coupleSource.classList.contains('rejected');
             card.dataset.state=accepted?'accepted':rejected?'rejected':'pending';
@@ -328,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const foot=document.createElement('span');foot.className='cp-footer';foot.innerHTML='<span>'+(accepted?'进入空间':rejected?'查看详情':'查看邀请')+'</span><span class="cp-open">'+window.MiuPay.icon('chevron')+'</span>';
             card.append(header,main,foot);card.onclick=()=>window.MiuCouplePages?.openInvite(currentChatId);line.append(card);
         } else if(content.querySelector('[data-family-message]') && window.MiuFamily){
-            const chat=chatList.find(c=>String(c.id)===String(currentChatId));
+            const chat=(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId)));
             const message=chat?.messages?.[Number(content.dataset.index)];
             if(message)line.append(window.MiuFamily.node(message,chat));
         } else if (content.classList.contains('conversation-text')) {
@@ -410,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
             line.append(rich);
         }
         row.prepend(line);
-        const chat=chatList.find(c=>String(c.id)===String(currentChatId));
+        const chat=(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId)));
         const message=chat?.messages?.[Number(content.dataset.index)];
         if(message){decorateReactions(row,message,chat);window.MiuContacts?.decorateFailure(row,line,message,chat);}
         const show=sent?chat?.showUserAvatar===true:chat?.showAiAvatar===true;
@@ -443,7 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
         for(const [name,list]of Object.entries(categories)){const title=document.createElement('h3');title.textContent=name;panel.append(title);const grid=document.createElement('div');grid.className='cs-emoji-grid';for(const value of list.split(' ')){const b=document.createElement('button');b.type='button';b.textContent=value;b.setAttribute('aria-label','贴 '+value);b.onclick=()=>react(chat,message,value);grid.append(b);}panel.append(grid);}layer.append(scrim,panel);layer.hidden=false;
     }
     function openMenu(row) {
-        const sourceContent=frameMap.get(row),chat=chatList.find(c=>String(c.id)===String(currentChatId)),message=chat?.messages?.[Number(row.dataset.index)];
+        const sourceContent=frameMap.get(row),chat=(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId))),message=chat?.messages?.[Number(row.dataset.index)];
         if(!sourceContent||!message||message.isRecalled)return;toolsOpen(false);
         const index=Number(row.dataset.index),sent=row.classList.contains('sent');
         const layer=$('.menu-layer');layer.replaceChildren();
@@ -514,16 +518,17 @@ document.addEventListener('DOMContentLoaded', () => {
         initial.hidden = !image.hidden;
         image.onerror = () => { image.hidden = true; initial.hidden = false; };
     }
-    const replies=ChatReplies.create({host,root,chat:()=>chatList.find(c=>String(c.id)===String(currentChatId)),source,makeRow,cancel:()=>cancelReply(),schedule});
+    const replies=ChatReplies.create({host,root,chat:()=>(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId))),source,makeRow,cancel:()=>cancelReply(),schedule});
     function sync() {
         pending = 0;
         if(!room.classList.contains('active')||document.hidden)return;
-        const changed = previousId !== currentChatId;
+        const shownId=window.PhoneVisit?.peer?.id ?? currentChatId;
+        const changed = previousId !== shownId;
         const stick = changed || history.scrollHeight-history.scrollTop-history.clientHeight<180;
         const scroll = history.scrollTop;
-        previousId = currentChatId;
+        previousId = shownId;
         if(changed)closeMenu();
-        const appearanceChat=chatList.find(c=>String(c.id)===String(currentChatId));
+        const appearanceChat=(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId)));
         for(const [side,key]of [['user','bubbleUserColor'],['ai','bubbleAiColor']]){const color=ChatOptions.hex(appearanceChat?.[key]);host.toggleAttribute('custom-'+side,!!color);if(color){host.style.setProperty('--cs-'+side,color);host.style.setProperty('--cs-'+side+'-ink',ChatOptions.ink(color));}else{host.style.removeProperty('--cs-'+side);host.style.removeProperty('--cs-'+side+'-ink');}}
         document.getElementById('appOverlay').scrollTop = 0;
         if (changed && room.classList.contains('active')) {
@@ -598,7 +603,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize',()=>{closeMenu();schedule();},{passive:true});
     room.addEventListener('chat-appearance-change',schedule);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
-    new MutationObserver(()=>{const c=chatList.find(c=>String(c.id)===String(currentChatId));root.querySelectorAll('.tapback').forEach(b=>MessageReactions.paintBadge(b,c,host.hasAttribute('wallpaper'),host.hasAttribute('dark-backdrop')));}).observe(host,{attributes:true,attributeFilter:['dark-backdrop','wallpaper']});
+    new MutationObserver(()=>{const c=(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId)));root.querySelectorAll('.tapback').forEach(b=>MessageReactions.paintBadge(b,c,host.hasAttribute('wallpaper'),host.hasAttribute('dark-backdrop')));}).observe(host,{attributes:true,attributeFilter:['dark-backdrop','wallpaper']});
     schedule();
 });
 

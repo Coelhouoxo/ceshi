@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync('visit.js','utf8')
- .replace('return {settings,ask,context,offer}', 'return {context,pages,prefs,mayReply,recent}');
+ .replace('return {settings,ask,context,offer,', 'return {decode,context,pages,prefs,mayReply,recent,');
 function setup(){
  const win={},doc={addEventListener(){},body:{append(){}},createElement:()=>({}),getElementById:()=>({classList:{contains:()=>true}})};
  const list=[{id:1,messages:[{text:'看下手机'}]},{id:2,name:'A'},{id:3,name:'B',isBlocked:true},{id:4,name:'C'}];
@@ -26,4 +26,14 @@ test('no hidden, recalled, failed or excluded messages in inspection',()=>{
  c.visitAsked=Date.now();assert.equal(api.context(c),'');
  c.visitLog=[{note:'past'}];c.phoneVisit.memory=false;
  assert.equal(api.context(c),'');
+});
+test('visit accepts fenced, streaming and plain model replies without inventing sends',()=>{
+ const {api:{decode}}=setup();
+ const frame=content=>JSON.stringify({choices:[{message:{content}}]});
+ assert.deepEqual(decode(frame('先看看\n```json\n{"index":"2","say":"嗯"}\n```')),{index:2,say:'嗯'});
+ const stream=['{"say":','"你好"}'].map(content=>'data: '+JSON.stringify({choices:[{delta:{content}}]})).join('\n');
+ assert.equal(decode(stream+"\ndata: [DONE]").say,"你好");
+ assert.deepEqual(decode(frame('就看看。')),{say:'就看看。'});
+ assert.throws(()=>decode(frame('{"say":')),/不完整/);
+ assert.throws(()=>decode(frame('')),/空内容/);
 });

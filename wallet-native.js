@@ -73,7 +73,7 @@
   }
   function activityRows() {
     const s = state(),
-      list = s.transactions.filter(
+      list = (window.PhoneVisit?.billing || s.transactions).filter(
         (t) =>
           (filter === "all" || (filter === "family" ? !!t.relativeCardId : t.type === filter)) &&
           `${t.category} ${t.note || ""} ${t.date} ${t.bankCardName || ""}`
@@ -96,7 +96,7 @@
   function render() {
     const scroll = root.querySelector("main")?.scrollTop || 0;
     const cardScroll = root.querySelector(".nw-cards")?.scrollLeft || 0;
-    window.MiuFamily?.sync();
+    if(!window.PhoneVisit?.billing) window.MiuFamily?.sync();
     const s = state(),
       all = s.transactions;
     orderKinds=new Map(s.orders.map(o=>[o.id,o.kind]));
@@ -562,6 +562,7 @@
     }
   };
   window.MiuWalletView = {
+    showActivity(){page="activity";filter="all";query="";root.hidden=false;render();},
     openFamily(id) {window.MiuFamily.sync();root.hidden=false;go('family-card',id);},
     transactionForOrder(id) {
       const t = state().transactions.find((t) => t.orderId === id);
