@@ -9,10 +9,9 @@ const Archive = (() => {
   const isText=k=>k==='avatarImg'||(k.startsWith('ai_sim_')&&k!=='ai_sim_saves');
   const isLocal=k=>keys.includes(k)||k.startsWith('ceshi.heartVoice.ui.');
   const exclusive=fn=>navigator.locks?navigator.locks.request('miu.storage.recovery',fn):fn();
-  const loading=document.createElement('dialog');
-  loading.textContent='正在读取本机存档…';
-  loading.style.cssText='border:none;border-radius:18px;padding:22px';
-  document.body.append(loading);loading.oncancel=e=>e.preventDefault();loading.showModal();
+  // Keep the desktop visible while preventing edits before hydration.
+  const desktop=document.getElementById?.('phoneFrame');
+  if(desktop) desktop.inert=true;
   const forumKey = k => /^(forum|mono|xForum:)/.test(k);
   const owner = 'miu.save.owner', tab = crypto.randomUUID();
   const journal = 'archive.pending', prefix = 'archive.snapshot.';
@@ -32,7 +31,7 @@ const Archive = (() => {
   }
   function block(msg,e) {
     if (failed) return;
-    failed=true;loading.remove();
+    failed=true;
     console.error(msg,e);
     const dialog=document.createElement('dialog');
     dialog.style.cssText='padding:26px;border:0;border-radius:22px;max-width:80vw';
@@ -108,7 +107,9 @@ const Archive = (() => {
     }
   }
   function loaded(){
-    check(owns());active=true;loading.remove();unlock();
+    check(owns());active=true;
+    if(desktop) desktop.inert=false;
+    unlock();
     setTimeout(()=>daily().catch(e=>warn('自动快照未完成，请手动导出备份。',e)),1800);
   }
   async function capture(){
