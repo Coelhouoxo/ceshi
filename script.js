@@ -4225,6 +4225,7 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m
         return { role: m.isSelf ? "user" : "assistant", content: datePrefix + contentToSend };
     });
     
+    systemPrompt += window.PhoneVisit?.context(chat) || '';
     const reactionRequest = window.MessageReactions?.prepare(chat);
     if (reactionRequest?.prompt) systemPrompt += reactionRequest.prompt;
     const messagesPayload = MiuWorldBook.payload(wbData.slots, systemPrompt, contextMsgs);
@@ -4827,8 +4828,9 @@ const blockMatch = mainText.match(/\[\s*BLOCK_USER\s*\]/i);
             }
             if(blockMatch){await window.MiuContacts?.service.setBlock(chat.id,'role',true);break;}
         }
-        chat.lastSeenMomentTime = Date.now(); 
+        chat.lastSeenMomentTime = Date.now();
         saveData();
+        if(!isRegenerate) window.PhoneVisit?.offer(chat,parsedObj.phoneVisit);
 
     } catch (error) { 
         if(window.ContactLink?.blocked(chat)||(Number(chat.contactRevision)||0)!==contactGenerationRevision)return;

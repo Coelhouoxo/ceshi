@@ -467,7 +467,8 @@
 </div>
     </div>
 
-    <div class="tools-grid" id="toolsMainMenu"><button type="button" class="tool-item" data-chat-tool="music" onclick="toggleChatTools(); MiuMusic.open()"><span class="tool-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l11-2v12M9 8l11-2M3 18c0-3 6-4 6-1s-6 4-6 1m11-2c0-3 6-4 6-1s-6 4-6 1"/></svg></span><span class="tool-name">音乐</span></button><button type="button" class="tool-item" data-chat-tool="food" onclick="MiuCommerce.open('food')"><span class="tool-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-4 3-5 8 0 9"/></svg></span><span class="tool-name">外卖</span></button><button type="button" class="tool-item" data-chat-tool="shop" onclick="MiuCommerce.open('shop')"><span class="tool-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l1 14H4L5 7Zm3 0V6a4 4 0 0 1 8 0v1"/></svg></span><span class="tool-name">购物</span></button>
+    <div class="tools-grid" id="toolsMainMenu"><button type="button" class="tool-item" data-chat-tool="visit" onclick="if(document.getElementById('chatToolsPanel').classList.contains('active'))toggleChatTools(); PhoneVisit.ask()"><span class="tool-icon-box"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="5" y="2" width="13" height="20" rx="3"/><path d="M10 19h3"/><circle cx="11" cy="10" r="3.3"/><path d="m13.5 12.5 2 2"/></svg></span><span class="tool-name">反查</span></button>
+    <button type="button" class="tool-item" data-chat-tool="music" onclick="toggleChatTools(); MiuMusic.open()"><span class="tool-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l11-2v12M9 8l11-2M3 18c0-3 6-4 6-1s-6 4-6 1m11-2c0-3 6-4 6-1s-6 4-6 1"/></svg></span><span class="tool-name">音乐</span></button><button type="button" class="tool-item" data-chat-tool="food" onclick="MiuCommerce.open('food')"><span class="tool-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-4 3-5 8 0 9"/></svg></span><span class="tool-name">外卖</span></button><button type="button" class="tool-item" data-chat-tool="shop" onclick="MiuCommerce.open('shop')"><span class="tool-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l1 14H4L5 7Zm3 0V6a4 4 0 0 1 8 0v1"/></svg></span><span class="tool-name">购物</span></button>
     <button type="button" class="tool-item" data-chat-tool="mcp" id="mcp-chat-menu-btn"><span class="tool-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 2-7 12h6l-1 8 9-13h-7z"/></svg></span><span class="tool-name">强制调用</span></button>
     <!-- 第1个：表情 -->
     <div class="tool-item" data-chat-tool="emoji" onclick="openStickerView()">
@@ -1324,12 +1325,12 @@
     <script defer src="chat-options.js?v=1"></script>
     <script defer src="chat-reactions.js?v=2"></script>
     <script defer src="chat-replies.js?v=2"></script>
-    <script defer src="kiss-bridge.js?v=flows-6"></script>
+    <script defer src="kiss-bridge.js?v=flows-7"></script>
     <script defer src="heart-voice-model.js?v=2"></script>
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
     <script src="worldbook-model.js?v=2"></script>
-    <script data-cfasync="false" src="script.js?v=save-2"></script>
+    <script data-cfasync="false" src="script.js?v=visit-1"></script>
     <link rel="stylesheet" href="music-chat.css?v=5" data-keep-color>
     <link rel="stylesheet" href="music-app.css?v=3&layout=1" data-keep-color>
     <link rel="stylesheet" href="music-approved.css?v=18&layout=1" data-keep-color>
@@ -1357,7 +1358,7 @@
     <script src="masks.js?v=1" defer></script>
     <script src="diary.js?v=2" defer></script>
     <script src="moments.js?v=3" defer></script>
-    <script src="chat-details.js?v=8" defer></script>
+    <script src="chat-details.js?v=9" defer></script>
 <div class="glass-popup-overlay" id="glassPopup">
     <div class="glass-popup-box">
         <div class="glass-popup-title" id="glassTitle">标题</div>
@@ -2453,6 +2454,8 @@
 <script src="mcp/view.js?v=4"></script>
 <script src="mcp/app.js?v=4"></script>
 <script src="account-flow.js?v=4"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=2"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=2"></script><script src="sticker-library.js?v=3"></script><script src="contact-link-model.js?v=2"></script><script src="contacts.js?v=3"></script></body>
+<link rel="stylesheet" href="visit.css?v=1">
+<script src="visit.js?v=1"></script>
 </html>
 
 
