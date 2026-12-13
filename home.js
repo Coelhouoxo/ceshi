@@ -400,6 +400,7 @@
 
     function renderText(field, original) {
         defaults.set(field, original);
+        field.dataset.edited=customText.has(field.dataset.homeText)?"1":"0"; if(field.dataset.edited==="1")delete field.dataset.localized;
         let text = customText.get(field.dataset.homeText) ?? original;
         if(field.dataset.homeText==='app-name-else'&&text==='else')text='Else';
         if(field.dataset.homeText==='app-name-music'&&text==='music')text='Music';
@@ -620,6 +621,8 @@
     const lunarDays = '一二三四五六七八九十';
 
     function formatClockDate(date) {
+        const language=window.PhoneLocale?.code();
+        if(language&&language!=='zh-CN')return new Intl.DateTimeFormat(language,{month:'long',day:'numeric',weekday:'short'}).format(date);
         const solar = dateFormat.format(date);
         const parts = Object.fromEntries(lunarFormat.formatToParts(date).map(part => [part.type, part.value]));
         const day = Number(parts.day);
@@ -644,13 +647,15 @@
         const firstColumn = (displayedMonth.getDay() + 6) % 7;
         const monthLength = new Date(year, month + 1, 0).getDate();
         const currentMonth = year === today.getFullYear() && month === today.getMonth();
-        calendarMonth.textContent = monthFormat.format(displayedMonth).toUpperCase();
+        const locale=window.PhoneLocale?.code();
+        const calendarLocale=locale&&locale!=='zh-CN'?locale:'en';
+        calendarMonth.textContent = new Intl.DateTimeFormat(calendarLocale,{month:'long',year:'numeric'}).format(displayedMonth).toUpperCase();
         calendarDays.replaceChildren();
 
-        weekdays.forEach(weekday => {
+        weekdays.forEach((weekday,i) => {
             const heading = document.createElement('span');
             heading.className = 'miu-weekday';
-            heading.textContent = weekday;
+            heading.textContent = calendarLocale==='en'?weekday:new Intl.DateTimeFormat(calendarLocale,{weekday:'narrow'}).format(new Date(2024,0,i+1));
             calendarDays.append(heading);
         });
         for (let day = 1 - firstColumn; day <= monthLength; day++) {
@@ -696,6 +701,7 @@
     });
     updateTime();
     renderCalendar();
+    window.addEventListener('miu-language',()=>{renderText(dateLabel,formatClockDate(new Date()));renderCalendar()});
     setInterval(updateTime, 1000);
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) updateTime();

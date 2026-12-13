@@ -855,7 +855,7 @@
             <div class="api-settings-page" id="generalSettingsPage">
                 <div class="api-header"><i class="fas fa-chevron-left api-back-btn" onclick="closeGeneralSettings()"></i><span class="api-title">设置</span><div style="width:40px"></div></div>
                 <div class="api-content">
-                    <div class="api-input-group"><label>数据备份与恢复</label><button class="api-save-btn" onclick="exportBackup()"><i class="fas fa-file-export"></i> 导出备份 (JSON)</button><button class="api-save-btn" style="background:#fff; color:#000; border:1px solid #ddd;" onclick="document.getElementById('importInput').click()"><i class="fas fa-file-import"></i> 恢复备份</button></div>
+                    <div class="api-input-group"><label>数据备份与恢复</label><button class="api-save-btn" onclick="exportBackup()"><i class="fas fa-file-export"></i> 导出备份</button><button class="api-save-btn" style="background:#fff; color:#000; border:1px solid #ddd;" onclick="document.getElementById('importInput').click()"><i class="fas fa-file-import"></i> 恢复备份</button></div>
                 </div>
             </div>
 
@@ -1169,10 +1169,15 @@
             <!-- Beautify Page (Fix: Layout Update) -->
 <div class="api-settings-page personal-settings" id="beautifyPage">
     <header class="personal-header">
-        <button type="button" class="personal-back" aria-label="返回" onclick="closeBeautifyPage()"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        <button type="button" class="personal-back" aria-label="返回" onclick="closeBeautifyPage()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <h1>个性设置</h1>
     </header>
     <div class="personal-scroll">
+        <h2 class="personal-caption">系统</h2>
+        <div class="personal-group">
+         <button type="button" class="personal-row" id="languageOpen" onclick="StorageUI.language()"><span class="personal-row-icon hub-lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 3 14 0M5 17.5q7-3 14 0"/></svg></span><span class="personal-row-label">语言</span><span id="langValue"></span><span>›</span></button>
+         <button type="button" class="personal-row" id="storageOpen" onclick="openDataModal()"><span class="personal-row-icon hub-storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 14l2-8q.3-1 2-1h10q1.7 0 2 1l2 8"/><rect x="3" y="12" width="18" height="7" rx="2"/><path d="M6 15.5h2m2 0h2"/></svg></span><span class="personal-row-label">存储与备份</span><span>›</span></button>
+        </div>
         <h2 class="personal-caption">壁纸</h2>
         <div class="personal-group personal-pair">
             <div class="personal-pair-item">
@@ -1313,10 +1318,10 @@
     <input type="file" id="musicFileInput" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac" style="display: none;" onchange="handleMusicFile(event)">
     <script data-cfasync="false" src="couple-space.js"></script>
     <script data-cfasync="false" src="wallet.js"></script>
-    <script src="archive.js?v=2"></script>
+    <script src="archive.js?v=3"></script>
     <script data-cfasync="false" src="x-forum-model.js?v=3"></script>
     <script data-cfasync="false" src="x-forum-engine.js?v=2"></script>
-    <script data-cfasync="false" src="x-forum.js?v=9a"></script>
+    <script data-cfasync="false" src="x-forum.js?v=10"></script>
     <script src="gallery_app.js"></script>
     <script src="else-app.js?v=8"></script>
     <script data-cfasync="false" src="conversation.js?v=11"></script>
@@ -1330,7 +1335,7 @@
     <script defer src="heart-voice.js?v=4"></script>
     <script src="moment-policy.js?v=1"></script>
     <script src="worldbook-model.js?v=2"></script>
-    <script data-cfasync="false" src="script.js?v=visit-1a"></script>
+    <script data-cfasync="false" src="script.js?v=storage1"></script>
     <link rel="stylesheet" href="music-chat.css?v=5" data-keep-color>
     <link rel="stylesheet" href="music-app.css?v=3&layout=1" data-keep-color>
     <link rel="stylesheet" href="music-approved.css?v=18&layout=1" data-keep-color>
@@ -1343,14 +1348,14 @@
     <script defer src="music-gateway.js?v=4"></script>
     <script defer src="music-icons.js?v=4"></script>
     <script defer src="music-contrast.js?v=3"></script>
-    <script defer src="music-app.js?v=20"></script>
+    <script defer src="music-app.js?v=21"></script>
     <script data-cfasync="false" src="api-settings.js?v=worldbook-1" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="desktop-icons.js?v=6" defer></script>
     <script src="home-layout.js?v=3" defer></script>
     <script src="home-tone.js?v=1" defer></script>
     <script src="home-dock-liquid.js?v=6" defer></script>
-    <script data-cfasync="false" src="home.js?v=17" defer></script>
+    <script data-cfasync="false" src="home.js?v=18" defer></script>
     <script src="home-presets.js?v=1" defer></script>
     <script src="settings-hub.js?v=2" defer></script>
     <script src="font-manager.js?v=1" defer></script>
@@ -1634,57 +1639,6 @@
             <div class="toast-name" id="toast-name">Name</div>
             <div class="toast-msg" id="toast-msg">Message content...</div>
         </div>
-    </div>
-</div>
-<!-- 在 index.html 中找到 id="backup-modal" 的区域 -->
-<div id="backup-modal" class="modal-overlay" onclick="closeDataModal()">
-    <div class="modal-card" style="max-height:84dvh;overflow-y:auto" onclick="event.stopPropagation()">
-        <div class="modal-title">数据管理</div>
-        <div class="storage-status-box" style="margin-bottom: 15px; background: #f5f5f5; padding: 10px; border-radius: 8px;">
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:#666; margin-bottom:5px;">
-                <span>浏览器存储占用</span>
-                <span id="storage-text">计算中...</span>
-            </div>
-            <div style="width:100%; height:6px; background:#e0e0e0; border-radius:3px; overflow:hidden;">
-                <div id="storage-bar" style="width:0%; height:100%; background:#4cd964; transition: width 0.5s;"></div>
-            </div>
-            <div style="font-size:10px; color:#999; margin-top:5px; text-align: center;">
-                建议每天备份一次，防止浏览器自动清理缓存
-            </div>
-        </div>
-        <div class="modal-btn" id="btn-smart-export" onclick="exportSmartSplit()">
-    <i class="fas fa-boxes"></i> 智能分卷备份 (大文件)
-</div>
-        <!-- 旧的导出按钮 (改个名字叫"单文件导出") -->
-        <div class="modal-btn" onclick="exportBackup()">
-            <i class="fas fa-file-export"></i> 单文件导出
-        </div>
-        <div class="modal-btn" onclick="exportChatsOnly(this)">
-    <i class="fas fa-comments"></i> 仅导出聊天记录
-</div>
-        <button style="width:100%" class="modal-btn" onclick="Archive.history()">恢复本机快照</button>
-        <button style="width:100%" class="modal-btn" onclick="Archive.legacy()">找回旧版 X 数据</button>
-        <small>请保管备份密码。恢复新分卷请一次选齐，旧版请逐个导入。合并保留本机钱包和布局，迁移请选 2。</small>
-        <div class="modal-btn" onclick="document.getElementById('importInput').click()">
-            <i class="fas fa-file-import"></i> 恢复备份
-        </div>
-
-        <!-- ★★★ 新增：压缩图片按钮 ★★★ -->
-        <div class="modal-btn" onclick="compressAlbumImagesInDB()">
-            <i class="fas fa-compress-arrows-alt"></i> 压缩图片
-        </div>
-
-        <div class="modal-btn" onclick="openGithubModal()" style="color: #24292e;">
-            <i class="fab fa-github"></i> GitHub 云端备份
-        </div>
-        
-        <!-- 重置 (危险操作) -->
-        <div class="modal-btn danger" style="margin-top:20px;" onclick="resetAllData()">
-            <i class="fas fa-trash-alt"></i> 清除所有数据 (重置)
-        </div>
-        
-        <!-- 取消 -->
-        <div class="modal-btn cancel" style="margin-top:5px;" onclick="closeDataModal()">取消</div>
     </div>
 </div>
 </div>
@@ -2456,6 +2410,9 @@
 <script src="account-flow.js?v=4"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6a"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=2"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=2"></script><script src="sticker-library.js?v=3"></script><script src="contact-link-model.js?v=2"></script><script src="contacts.js?v=3"></script></body>
 <link rel="stylesheet" href="visit.css?v=3">
 <script src="visit.js?v=3"></script>
+<link rel="stylesheet" href="storage-ui.css?v=1">
+<script src="locale.js?v=1"></script>
+<script src="storage-ui.js?v=1"></script>
 </html>
 
 

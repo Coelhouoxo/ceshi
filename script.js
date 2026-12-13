@@ -1319,11 +1319,19 @@ function renderPersonalPreview(scene) {
     preview.documentElement.style.cssText = document.documentElement.style.cssText;
     preview.body.className = document.body.className;
     preview.body.style.cssText = document.body.style.cssText;
+    function staticPreview(node) {
+        const copy = preview.importNode(node, true);
+        copy.querySelectorAll('script').forEach(script => script.remove());
+        for (const el of [copy, ...copy.querySelectorAll('*')]) {
+            for (const key of el.getAttributeNames()) if (/^on/i.test(key)) el.removeAttribute(key);
+        }
+        return copy;
+    }
     const shell = preview.importNode(document.getElementById('phoneFrame'), false);
     preview.body.replaceChildren(shell);
 
     if (scene === 'home') {
-        shell.append(preview.importNode(document.querySelector('#phoneFrame > .miu-home'), true));
+        shell.append(staticPreview(document.querySelector('#phoneFrame > .miu-home')));
         followPersonalDesktopScroll();
         return;
     }
@@ -1333,7 +1341,7 @@ function renderPersonalPreview(scene) {
     overlay.classList.remove('miu-settings-route');
     overlay.classList.add('active');
     const source = document.getElementById('chatRoom');
-    const room = preview.importNode(source, true);
+    const room = staticPreview(source);
     room.classList.add('active');
     room.classList.remove('kiss-connected');
     room.querySelector('ceshi-kiss-view')?.remove();
@@ -9809,25 +9817,8 @@ function handleToastClick() {
 /* ========================================= */
 
 // 1. 弹窗开关控制
-function openDataModal() {
-    const modal = document.getElementById('backup-modal');
-    if(modal) {
-        document.body.append(modal);
-        modal.style.setProperty('z-index','2147483600','important');
-        clearTimeout(modal.hideTimer);
-        modal.style.display = 'flex';
-        // 稍微延时加 opacity 动画
-        setTimeout(() => modal.style.opacity = '1', 10);
-    }
-}
-
-function closeDataModal() {
-    const modal = document.getElementById('backup-modal');
-    if(modal) {
-        modal.style.opacity = '0';
-        modal.hideTimer=setTimeout(() => modal.style.display = 'none', 300);
-    }
-}
+function openDataModal() { return StorageUI.open(); }
+function closeDataModal() { StorageUI.close(); }
 
 // 2. 导出全量备份 (整合：聊天 + 设置 + 论坛 + 钱包 + 面具 + 音乐)
 function exportBackup() { return Archive.download(); }
@@ -10297,14 +10288,6 @@ async function compressAlbumImagesInDB() {
         return;
     }
 
-    const btn = document.querySelector('#backup-modal .modal-btn[onclick="compressAlbumImagesInDB()"]');
-    // 防止找不到按钮报错
-    if (btn) {
-        const originalText = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在压缩中...';
-        btn.style.pointerEvents = 'none'; 
-    }
-
     let totalSaved = 0; 
     let count = 0;      
 
@@ -10366,11 +10349,6 @@ async function compressAlbumImagesInDB() {
     } catch (e) {
         console.error(e);
         alert("压缩出错：" + e.message);
-    } finally {
-        if (btn) {
-            btn.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> 瘦身：压缩相册图片';
-            btn.style.pointerEvents = 'auto';
-        }
     }
 }
 
@@ -10801,14 +10779,6 @@ async function triggerDailyBackupReminder() {
 // 4. 挂钩到现有的导出函数
 // ★★★ 请找到原本的 exportBackup 函数，在成功后加入重置时间的代码 ★★★
 // (下面是一个包装函数，你可以替换原有的 exportBackup 或者修改原有的)
-// 5. 挂钩到现有的 openDataModal (每次打开面板时刷新数据)
-const originalOpenDataModal = window.openDataModal;
-window.openDataModal = function() {
-    if (typeof originalOpenDataModal === 'function') originalOpenDataModal();
-    // 刷新存储条
-    checkStorageHealth();
-}
-
 // =========================================
 // ★★★ 智能分卷导出系统 (解决大文件崩溃问题) ★★★
 // =========================================

@@ -173,7 +173,23 @@
  float.addEventListener('pointerup',finishDrag);float.addEventListener('pointercancel',finishDrag);float.addEventListener('click',()=>{if(Date.now()<ignoreClickUntil)return;showTogether();});float.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();showTogether();return;}const d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(d){e.preventDefault();const p=floatPosition();state.position={x:p.x+d[0],y:p.y+d[1]};floatPosition();persist();}});
  const resize=()=>{if(!float.hidden)floatPosition();if(!together.hidden)paintTogether();};window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);document.addEventListener('visibilitychange',()=>{if(!document.hidden){resize();updateLive();}});setInterval(()=>{if(!float.hidden||!together.hidden)updateLive();},1000);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!sheet.hidden){e.stopImmediatePropagation();closeSheet();}else if(!together.hidden){expanded=false;paintTogether();}else if(!app.hidden){e.stopImmediatePropagation();back();}}if(e.key==='Tab'&&!sheet.hidden){const all=[...sheet.querySelectorAll('button,input,textarea')].filter(n=>!n.disabled&&n.getClientRects().length),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}},true);
- window.MiuMusic={open,close,ready,searchTracks:q=>G.search(q),play,next,previous,toggle,receiveInvite,markup,cardNode,cardAction,showTogether,invite:()=>trackNow()?inviteSheet(trackNow()):open('search'),snapshot:()=>({current:trackNow(),session:state.session,playing,lyric:M.lyricAt(rows,audio.currentTime),route:route.name}),context:()=>state.session?'\n【正在一起听】你和用户正在一起听《'+(trackNow()?.name||'')+'》，当前歌词：'+M.lyricAt(rows,audio.currentTime):''};
+ window.MiuMusic={open,close,ready,
+   async clearRecent(expected){
+     await ready;
+     const old=state.settings.searchHistory||[];
+     if(!readyDone||JSON.stringify(old)!==expected)throw Error('请重新扫描');
+     state.settings.searchHistory=[];
+     try{await persist()}catch(e){state.settings.searchHistory=old;throw e}
+   },
+   releaseResults(){
+     if(!app.hidden||searching)return false;
+     const keep=new Set([...queue,...state.tracks.map(t=>t.id),state.currentId]);
+     results=[];playlistResults=[];searchText='';
+     for(const id of catalog.keys())if(!keep.has(id))catalog.delete(id);
+     if(['results','detail'].includes(route.name))route={name:'home'};
+     return true;
+   },
+   searchTracks:q=>G.search(q),play,next,previous,toggle,receiveInvite,markup,cardNode,cardAction,showTogether,invite:()=>trackNow()?inviteSheet(trackNow()):open('search'),snapshot:()=>({current:trackNow(),session:state.session,playing,lyric:M.lyricAt(rows,audio.currentTime),route:route.name}),context:()=>state.session?'\n【正在一起听】你和用户正在一起听《'+(trackNow()?.name||'')+'》，当前歌词：'+M.lyricAt(rows,audio.currentTime):''};
  window.toggleMusicPanel=show=>show?open():close();window.openMusicSearchModal=()=>open('search');window.openMusicImportModal=importSheet;window.openListenTogether=showTogether;window.closeListenTogether=()=>{expanded=false;paintTogether();};window.togglePlayback=()=>run(toggle);window.nextTrack=()=>run(next);window.prevTrack=()=>run(previous);window.playTrack=index=>{const t=musicPlaylist[index];if(t&&!t.isKeepAlive)run(()=>play(t));};window.saveMusicPlaylist=async()=>{await ready;for(const t of musicPlaylist)if(!t.isKeepAlive)register(t,true);bridge();await persist();};window.renderPlaylist=()=>{if(readyDone){for(const t of musicPlaylist)if(!t.isKeepAlive)register(t,true);bridge();render();}};
  const initDesktop=()=>{const tile=document.querySelector('[data-home-item="star"] .miu-tile'),label=document.querySelector('[data-home-item="star"] .miu-app-name');if(tile){tile.removeAttribute('data-home-pick-image');tile.setAttribute('data-home-edit-icon','');tile.setAttribute('onclick','MiuMusic.open()');tile.setAttribute('aria-label','Music');}if(label){label.setAttribute('data-home-launch-label','');label.setAttribute('onclick','MiuMusic.open()');label.tabIndex=0;label.setAttribute('role','button');label.onkeydown=e=>{if(e.key==='Enter')open();};}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initDesktop,{once:true});else initDesktop();

@@ -2,11 +2,11 @@
 const Archive = (() => {
   'use strict';
   const tables = ['globalSettings','chats','apiConfig','playlist','posts','userMasks'];
-  const keys = ['miu_wallet_data','avatarImg','miu-home-layout-v4','miu-home-todos','miu-home-text-v1',
+  const keys = ['miu.locale','miu_wallet_data','avatarImg','miu-home-layout-v4','miu-home-todos','miu-home-text-v1',
     'else_library_v2','else_reading_v2','else_creation_v2','else_genres_v1','ai_sim_saves',
     'miu.mcp.v1','miu.mcp.sessions.v1','miu.mcp.api.v1','miu.mcp.activity.v2','miu.mcp.preferences.v2',
     'miu.mcp.credentials.v1','ai_sim_url','ai_sim_model','ai_sim_api_override','ai_sim_key','ai_sim_system_prompt'];
-  const isText=k=>k==='avatarImg'||(k.startsWith('ai_sim_')&&k!=='ai_sim_saves');
+  const isText=k=>k==='miu.locale'||k==='avatarImg'||(k.startsWith('ai_sim_')&&k!=='ai_sim_saves');
   const isLocal=k=>keys.includes(k)||k.startsWith('ceshi.heartVoice.ui.');
   const exclusive=fn=>navigator.locks?navigator.locks.request('miu.storage.recovery',fn):fn();
   // Keep the desktop visible while preventing edits before hydration.
@@ -185,6 +185,7 @@ const Archive = (() => {
   }
   function validate(x) {
     check(plain(x.data)&&plain(x.forum)&&plain(x.local),'备份结构错误');
+    if(x.galleries!=null)check(Array.isArray(x.galleries)&&x.galleries.every(g=>plain(g)&&Array.isArray(g.gallery)&&g.chatId!=null),'相册格式错误');
     for(const [t,rows] of Object.entries(x.data)){
       check(tables.includes(t)&&Array.isArray(rows),'未知数据表');
       const seen=new Set();
@@ -221,6 +222,7 @@ const Archive = (() => {
   }
   async function restore(input){
     const x=normalize(input);validate(x);
+    if(window.StorageUI)return StorageUI.preview(x,(part,mode)=>{validate(part);return exclusive(()=>apply(part,mode))});
     const mode=prompt('仅恢复可信备份，恢复前会保存本机快照。输入 1 合并（保留本机冲突项），2 用备份替换同编号记录和对应设置。取消则退出。','1');
     if(!['1','2'].includes(mode))return;
     return exclusive(()=>apply(x,mode));
@@ -234,7 +236,9 @@ const Archive = (() => {
         check(Array.isArray(g.gallery),'相册格式错误');
         const c=before.data.chats.find(c=>c.id===g.chatId);
         check(c,'缺少对应角色，请先导入聊天分卷');
-        (x.data.chats??=[]).push({...c,gallery:g.gallery});
+        const existing=x.data.chats?.find(row=>row.id===c.id);
+        if(existing)existing.gallery=g.gallery;
+        else (x.data.chats??=[]).push({...c,gallery:g.gallery});
       }
       for(const [t,rows] of Object.entries(x.data)){
         const current=new Map(before.data[t].map(r=>[r.id,r]));
@@ -295,6 +299,7 @@ const Archive = (() => {
     return v;
   }
   function password(create){
+    if(window.StorageUI)return StorageUI.password(create);
     return new Promise((resolve,reject)=>{
       const d=document.createElement('dialog');
       d.style.cssText='width:min(82vw,360px);padding:22px;border:none;border-radius:20px;color:#171719;background:white';
@@ -315,18 +320,42 @@ const Archive = (() => {
     const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
     return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},key,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
   }
-  async function seal(data,pass){
+  async function transform(body,compress,limit=0){
+    const stream=new Blob([body]).stream().pipeThrough(compress?new CompressionStream('gzip'):new DecompressionStream('gzip'));
+    const reader=stream.getReader(),chunks=[];
+    let size=0;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      size+=value.length;
+      if(!compress&&size>limit){await reader.cancel();throw Error('备份解压长度异常')}
+      chunks.push(value);
+    }
+    if(!compress)check(size===limit,'备份长度不匹配');
+    return new Blob(chunks).arrayBuffer();
+  }
+  async function seal(data,pass,compress=false){
     const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
     const body=new TextEncoder().encode(JSON.stringify(await pack(data)));
-    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},await derive(pass,salt),body);
+    const compact=compress&&typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+    if(compact)check(body.length<=536870912,'数据较大，请分项导出');
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},await derive(pass,salt),compact?await transform(body,true):body);
+    if(compact)return {format:'miu5-locked',size:body.length,salt:b64(salt),iv:b64(iv),payload:b64(cipher)};
     return {format:'miu4-locked',salt:b64(salt),iv:b64(iv),payload:b64(cipher)};
   }
+  const locked=x=>['miu4-locked','miu5-locked'].includes(x?.format);
   async function open(x,pass){
-    if(x.format!=='miu4-locked')return x;
+    if(!locked(x))return x;
+    check(typeof x.payload==='string'&&typeof x.iv==='string'&&typeof x.salt==='string','备份结构错误');
     const key=await derive(pass,bytes(x.salt));
     let body;
     try{body=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(x.iv)},key,bytes(x.payload))}
     catch{throw Error('密码错误或备份损坏，未写入数据')}
+    if(x.format==='miu5-locked'){
+      check(typeof DecompressionStream==='function','当前浏览器不支持解压');
+      check(Number.isSafeInteger(x.size)&&x.size>0&&x.size<=536870912,'备份解压长度异常');
+      body=await transform(body,false,x.size);
+    }
     return JSON.parse(new TextDecoder().decode(body),revive);
   }
   function split(x,size=24*1024*1024){
@@ -337,10 +366,11 @@ const Archive = (() => {
     const first=files[0];
     if(files.length===1 && first.total===undefined)return first;
     files.sort((a,b)=>a.index-b.index);
-    check(files.every((f,i)=>f.format==='miu4-locked'&&f.total===files.length&&f.index===i&&f.salt===first.salt&&f.iv===first.iv),'请一次选齐同一套分卷，不能缺卷或重复');
+    check(files.every((f,i)=>locked(f)&&f.format===first.format&&f.size===first.size&&f.total===files.length&&f.index===i&&f.salt===first.salt&&f.iv===first.iv),'请一次选齐同一套分卷，不能缺卷或重复');
     return {...first,payload:files.map(f=>f.payload).join('')};
   }
   async function download(kind='full'){
+    if(window.StorageUI)return StorageUI.exportPage(kind);
     try{
       check(writable());
       const pass=await password(true);
@@ -376,17 +406,32 @@ const Archive = (() => {
     }
     return result;
   }
-  async function restoreFile(x){return restore(await open(x,x.format==='miu4-locked'?await password(false):''))}
+  async function restoreFile(x){
+    if(!locked(x))return restore(x);
+    const pass=await password(false);
+    const decoded=window.StorageUI?await StorageUI.progress('正在解密…',()=>open(x,pass)):await open(x,pass);
+    return restore(decoded);
+  }
   async function importFiles(input){
     const list=Array.from(input.files);input.value='';
     if(!list.length)return;
-    try{
+    const read=async()=>{
       const files=[];
-      for(const file of list)files.push(JSON.parse(await file.text(),revive));
-      await restoreFile(join(files));
-    }catch(e){alert('未完成恢复：'+e.message)}
+      for(const file of list){
+        const text=await file.text();
+        let json;
+        try{json=JSON.parse(text,revive)}catch{throw Error('无法识别该备份文件')}
+        check(plain(json),'无效备份');files.push(json);
+      }
+      return join(files);
+    };
+    try{
+      const value=window.StorageUI?await StorageUI.progress('正在验证文件…',read):await read();
+      await restoreFile(value);
+    }catch(e){if(e.name!=='AbortError'){if(window.StorageUI)StorageUI.error(e);else alert('未完成恢复：'+e.message)}}
   }
   async function history(){
+    if(window.StorageUI)return StorageUI.snapshots();
     try{
       const list=await ids();
       if(!list.length)return alert('暂无本机快照');
@@ -405,5 +450,32 @@ const Archive = (() => {
     check(writable());
     await Dexie.delete('ForumApp-v1');
   }
-  return {ready,attach,start,loaded,block,warn,writable,download,cloud,restoreFile,importFiles,history,legacy,reset};
+  async function prepare(kind,pass,selection){
+    check(writable());
+    const value=kind==='chats'?{format:'miu4',data:{chats:await db.chats.toArray()},forum:{},local:{}}:await capture();
+    const part=selection?selection(value):value;
+    validate(part);
+    const file=await seal(part,pass,kind!=='compatible');
+    return kind==='split'?split(file,12*1024*1024):[file];
+  }
+  async function createSnapshot(){
+    check(writable());
+    const value=await capture();
+    check(writable());
+    await write(()=>snapshot(value,'手动快照'));
+  }
+  async function dropOld(idsToRemove){
+    check(writable());
+    return write(async()=>{
+      const removable=(await ids()).slice(1);
+      check(idsToRemove.every(k=>removable.includes(k)),'请重新扫描');
+      await db.globalSettings.bulkDelete(idsToRemove);
+    });
+  }
+  async function fromSnapshot(id){
+    check((await ids()).includes(id),'请重新扫描');
+    const entry=await db.globalSettings.get(id);
+    return restore(entry.value);
+  }
+  return {ready,attach,createSnapshot,prepare,dropOld,fromSnapshot,ids,start,loaded,block,warn,writable,download,cloud,restoreFile,importFiles,history,legacy,reset};
 })();

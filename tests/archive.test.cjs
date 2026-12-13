@@ -35,3 +35,33 @@ test('encrypted split export authenticates all parts and round trips binary medi
   assert.equal(await decoded.file.text(),'音乐');
   assert.equal(decoded.message,orig.message);
 });
+
+test('compressed backup checks sizes and rejects missing and unrelated parts',async()=>{
+  const orig={body:'消息'.repeat(5000),media:new Blob(['audio'])};
+  const enc=await archive.seal(orig,'long-password',true);
+  assert.equal(enc.format,'miu5-locked');
+  const parts=archive.split(enc,64);
+  assert.ok(parts.length>1);
+  assert.throws(()=>archive.join(parts.slice(1)));
+  assert.throws(()=>archive.join([{...parts[0],salt:'alien'},...parts.slice(1)]));
+  for(const size of [enc.size+1,enc.size-1,536870913])await assert.rejects(archive.open({...enc,size},'long-password'));
+  const decoded=await archive.open(archive.join(parts.reverse()),'long-password');
+  assert.equal(decoded.body,orig.body);
+  assert.equal(await decoded.media.text(),'audio');
+});
+
+test('selective restore isolates credentials, music, wallet, galleries and forum',()=>{
+  const ui=readFileSync('storage-ui.js','utf8').replace('return {open,close,password,','return {partition,pick,open,close,password,');
+  const {partition,pick}=new Function('document','window',ui+';return window.StorageUI;')(
+    {createElement:()=>({dataset:{}}),body:{append(){}}},{});
+  const settings=[{id:'main'},{id:'music-app-v1'}];
+  const groups=partition({data:{globalSettings:settings,apiConfig:[{id:1}],playlist:[{id:2}],chats:[{id:3,messages:[]}]},
+    local:{miu_wallet_data:'{}'},forum:{forumPosts:[]},galleries:[{chatId:3,gallery:[]}]});
+  assert.throws(()=>pick(groups,new Set()));
+  const music=pick(groups,new Set([2]));
+  archive.validate(music);
+  assert.deepEqual(music,{format:'miu4',data:{globalSettings:[settings[1]],playlist:[{id:2}]},local:{},forum:{}});
+  assert.deepEqual(pick(groups,new Set([1,2])).data.globalSettings,settings);
+  assert.equal(pick(groups,new Set([0])).galleries[0].chatId,3);
+  assert.deepEqual(pick(groups,new Set([4])).local,{miu_wallet_data:'{}'});
+});
