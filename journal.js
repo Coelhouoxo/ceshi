@@ -8,6 +8,7 @@ const Journal=(()=>{
   info:'M12 2a10 10 0 1 0 .01 0M12 10v7m0-11v.4',
   undo:'M9 4L3 10l6 6M4 10h11a5 5 0 1 1 0 10h-3',
   redo:'M15 4l6 6-6 6m5-6H9a5 5 0 1 0 0 10h3',
+  inner:'M8 16C4 16 2 13.5 2 10S5 4 8 4C10 1 16 2 17 5C23 5 24 15 17 16ZM8 20a1 1 0 1 0 0-.1M4 22h.1',
   quote:'M10 4Q2 6 2 14a4 4 0 1 0 5-4q0-2 4-4zM21 4q-8 2-8 10a4 4 0 1 0 5-4q0-2 4-4z',
   settings:'M4 7h4m4 0h8M4 17h8m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m4 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
@@ -59,11 +60,13 @@ const Journal=(()=>{
  input.addEventListener('compositionend',record);
  $('jr-undo').onclick=()=>restore(undo,redo);
  $('jr-redo').onclick=()=>restore(redo,undo);
- $('jr-quote').onclick=()=>{
+ function surround(left,right){
    const a=input.selectionStart,b=input.selectionEnd;
-   input.setRangeText('“'+input.value.slice(a,b)+'”',a,b);
+   input.setRangeText(left+input.value.slice(a,b)+right,a,b);
    input.focus();input.setSelectionRange(a+1,b+1);autoResizeOfflineInput(input);record();
- };
+ }
+ $('jr-quote').onclick=()=>surround('“','”');
+ if($('jr-inner'))$('jr-inner').onclick=()=>surround('〔','〕');
  function editMode(on){
    editing=on;stage.classList.toggle('jr-editing',on);
    $('jr-edit').setAttribute('aria-pressed',on);
@@ -106,7 +109,7 @@ const Journal=(()=>{
  function preview(){
    const box=$('jr-preview'),s=reading();
    typography(box,s);
-   format(box,'雨停了，他收起伞，在路灯下等我。\n“走吧，一起回家。”',$('offline-color-input').value);
+   format(box,'雨停了。*他收起伞，回头看了我一眼。*\n〔要是这条路再长一点就好了。〕\n“走吧，一起回家。”',$('offline-color-input').value);
    if(s.showNumbers)box.prepend(make('small','#1'));
  }
  function setReading(s){
@@ -117,7 +120,7 @@ const Journal=(()=>{
    preview();
  }
  settings.querySelector('[data-jpage="style"]').addEventListener('input',preview);
- $('jr-reset').onclick=()=>{$('offline-color-input').value='#171717';setReading({})};
+ $('jr-reset').onclick=()=>{$('offline-color-input').value='#28545b';setReading({})};
  $('offline-wb-list').addEventListener('change',counts);
  let draft=[],base='',selected=new Set();
  function setup(chat,view){
@@ -127,7 +130,7 @@ const Journal=(()=>{
    $('offline-mem-auto-toggle').checked=!!s.autoSummary;
    $('offline-opening-input').value='';
    $('jr-story').value=s.storyTitle||'';
-   $('offline-color-input').value=s.textColor==='#6254bf'?'#171717':s.textColor||'#171717';
+   $('offline-color-input').value=s.textColor==='#6254bf'?'#28545b':s.textColor||'#28545b';
    setReading(s);
    $('offline-wb-list').replaceChildren();
    for(const wb of worldBooks){
@@ -197,14 +200,37 @@ const Journal=(()=>{
    if(!await saveData()){rows.forEach((m,i)=>m.isHidden=old[i]);return}
    selected.clear();floors();counts();render(chat);
  }
+ function dialogueInk(color){
+   const hex=String(color||'').trim();
+   if(!/^#[\da-f]{6}$/i.test(hex)||/^#(?:6254bf|171717)$/i.test(hex))return '#28545b';
+   const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16));
+   const scale=Math.min(1,108/(.2126*r+.7152*g+.0722*b));
+   return 'rgb('+[r,g,b].map(v=>Math.round(scale*v)).join(',')+')';
+ }
  function format(el,text,color){
    const frag=document.createDocumentFragment();
-   for(const part of String(text||'').split(/([“"「『][^”"」』]+[”"」』])|\n+/g)){
-     if(!part?.trim())continue;
-     const quote=/^[“"「『].*[”"」』]$/s.test(part);
-     const block=make('div',part.trim(),quote?'jr-quote':'jr-prose');
-     if(quote&&color&&color!=='#6254bf')block.style.color=color;
-     frag.append(block);
+   el.style.setProperty('--jr-dialogue',dialogueInk(color));
+   const tokens=/〔[^〕]+〕|【(?:心声|心理|内心(?:独白)?)[：:][^】]+】|(?:心想|暗想|心道|心里想|心中暗道)[：:]?[“「『"][^”」』"]+[”」』"]|“[^”]+”|「[^」]+」|『[^』]+』|"[^"]+"|\*\*[^*]+\*\*|\*[^*]+\*/g;
+   for(const raw of String(text||'').split(/\r?\n/)){
+     const line=raw.trim();
+     if(!line)continue;
+     const p=make('div','','jr-prose');
+     if(/^(?:【(?:内心独白|心声|心理|内心)】|(?:内心独白|心声|心理|内心)[：:])/.test(line)){
+       p.append(make('span',line,'jr-thought'));
+     }else{
+       let cursor=0;
+       for(const match of line.matchAll(tokens)){
+         const part=match[0];
+         if(match.index>cursor)p.append(line.slice(cursor,match.index));
+         if(part.startsWith('**'))p.append(make('strong',part.slice(2,-2)));
+         else if(part.startsWith('*'))p.append(make('span',part.slice(1,-1),'jr-action'));
+         else if(/^[“「『"]/.test(part))p.append(make('span',part,'jr-quote'));
+         else p.append(make('span',part,'jr-thought'));
+         cursor=match.index+part.length;
+       }
+       if(cursor<line.length)p.append(line.slice(cursor));
+     }
+     frag.append(p);
    }
    el.replaceChildren(frag);
  }
