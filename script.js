@@ -1510,6 +1510,7 @@ function handleImportFile(input) { return Archive.importFiles(input); }
 function openGeneralSettings() { document.getElementById('generalSettingsPage').classList.add('active'); }
 function closeGeneralSettings() { document.getElementById('generalSettingsPage').classList.remove('active'); }
 
+const messageWindows=new WeakMap();
 function renderMessages(chat, container = document.getElementById('roomMessages')) {
     if (container.id==='roomMessages' && container.ownerDocument===document && window.PhoneVisit?.peer) chat=PhoneVisit.peer;
     const isPreview = container.ownerDocument !== document;
@@ -1528,20 +1529,21 @@ function renderMessages(chat, container = document.getElementById('roomMessages'
     const otherAvatar = chat.avatar; 
     
     // ★★★ 核心修复：将渲染上限从 50 降为 30，减少卡顿 ★★★
-    const RENDER_LIMIT = 30; 
+    const RENDER_LIMIT = isPreview ? 30 : messageWindows.get(chat)||30;
     const totalMsgs = chat.messages.length;
     let startIndex = 0;
     
     // 判断是否需要折叠
-    if ((isPreview || !chat.showFullHistory) && totalMsgs > RENDER_LIMIT) {
+    if (totalMsgs > RENDER_LIMIT) {
         startIndex = totalMsgs - RENDER_LIMIT;
         
         // 添加“加载更多”按钮
         const loadBtnDiv = document.createElement('div');
         loadBtnDiv.style.cssText = "text-align:center; padding:15px; cursor:pointer; color:#999; font-size:12px;";
-        loadBtnDiv.innerHTML = `<i class="fas fa-history"></i> 点击加载更早的 ${startIndex} 条记录`;
+        loadBtnDiv.innerHTML = `<i class="fas fa-history"></i> 加载更早消息（还剩 ${startIndex} 条）`;
         loadBtnDiv.onclick = function() {
-            chat.showFullHistory = true; 
+            messageWindows.set(chat,RENDER_LIMIT+50);
+            chat.showFullHistory = true;
             const oldHeight = container.scrollHeight;
             renderMessages(chat); 
             container.scrollTop = container.scrollHeight - oldHeight;
@@ -2041,6 +2043,7 @@ function openChatRoom(id) {
     }
     // ===========================================
 
+    messageWindows.delete(chat);
     chat.showFullHistory = false;
     if (chat.inboxUnread) {
         chat.inboxUnread = false;
@@ -2508,26 +2511,14 @@ function closeApiSettings(force = false) {
 }
 // [修改] 适配新的底栏类名 (.nav-item)
 function switchAppTab(index) {
-    // 1. 隐藏所有页面
-    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-    
-    // 2. 移除底栏所有按钮的 active 状态
-    // 注意：这里改成了 .nav-item
-    document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
-    
-    // 3. 显示目标页面
-    const views = ['view-messages', 'view-diary', 'view-moments', 'view-me'];
-    const targetView = document.getElementById(views[index]);
-    if (targetView) {
-        targetView.classList.add('active');
-    }
-    
-    // 4. 激活目标按钮
-    // 注意：这里也改成了 .nav-item
-    const navItems = document.querySelectorAll('.nav-item');
-    if (navItems[index]) {
-        navItems[index].classList.add('active');
-    }
+    const ids=['view-messages','view-diary','view-moments','view-me'];
+    const target=document.getElementById(ids[index]);
+    if(!target)return;
+    ids.forEach(id=>{
+        const view=document.getElementById(id);
+        if(view)view.classList.toggle('active',view===target);
+    });
+    document.querySelectorAll('.nav-item').forEach((button,i)=>button.classList.toggle('active',i===Number(index)));
 }
 function editText(el) { const t = prompt("修改:", el.innerText); if(t) { el.innerText=t; saveData(); } }
 function editLocation() { const el = document.getElementById('locationText'); const t = prompt("位置:", el.innerText); if(t) { el.innerText=t; saveData(); } }
@@ -11669,7 +11660,7 @@ function autoResizeSettingInput(el) {
 
 // 1. 直接进入线下剧场
 function enterOfflineStage() {
-    toggleChatTools(); 
+    if(document.getElementById('chatToolsPanel')?.classList.contains('active'))toggleChatTools();
     const chat = chatList.find(c => c.id === currentChatId);
     if (!chat) return;
 
@@ -11926,9 +11917,7 @@ function sendOfflineMsg() {
     input.value = '';
     input.style.height = '32px';
     
-    saveData();
-    renderOfflineMessages(chat);
-    
+    // 生成函数同步保存用户消息与占位楼层，避免连续刷新两次。
     // 正常发送后触发AI
     generateOfflineReply(chat);
 }
@@ -12054,10 +12043,8 @@ ${MiuWorldBook.text(offlineSlots.back)}
             const reader = response.body.getReader();
             const decoder = new TextDecoder("utf-8");
             
-            // 找到刚才那个占位卡片的正文 DOM 元素
-            const targetBodyEl = chat.id===currentOfflineChatId && document.getElementById(`offline-body-${placeholderIndex}`);
             const container = document.getElementById('offline-messages-container');
-            let lastScrollTime = 0, pending='';
+            let lastPaint=-Infinity, pending='';
 
             while (true) {
                 const { done, value } = await reader.read();
@@ -12079,18 +12066,16 @@ ${MiuWorldBook.text(offlineSlots.back)}
                 }
 
                 if(done)break;
-                // 实时渲染流式文字并上色
-                if (targetBodyEl) {
-                    let displayTxt = replyText.replace(/<(think|thinking|thought)>[\s\S]*?<\/\1>/gi, '');
-                    if(targetBodyEl.isConnected && chat.id===currentOfflineChatId)Journal.format(targetBodyEl,displayTxt,dialogColor);
-                }
-
-                // 防抽搐平滑向下滚动 (每100ms最多滚一次)
-                const nowT = Date.now();
-                if (chat.id===currentOfflineChatId && nowT - lastScrollTime > 100) {
-                    container.scrollTop = container.scrollHeight;
-                    lastScrollTime = nowT;
-                }
+                // Reacquire the row after switching scenes or loading older floors.
+                const now=performance.now();
+                if(chat.id!==currentOfflineChatId||now-lastPaint<65||!replyText)continue;
+                const target=document.getElementById('offline-body-'+placeholderIndex);
+                if(!target)continue;
+                lastPaint=now;
+                const follow=container.scrollHeight-container.scrollTop-container.clientHeight<64;
+                const display=replyText.replace(/<(think|thinking|thought)>[\s\S]*?(?:<\/\1>|$)/gi,'');
+                Journal.format(target,display||'正在续写…',dialogColor);
+                if(follow)container.scrollTop=container.scrollHeight;
             }
         } else {
             // 非流式直接提取
@@ -12131,7 +12116,7 @@ ${MiuWorldBook.text(offlineSlots.back)}
     } finally {
         activeOffline.delete(chat);
         saveData();
-        if(currentOfflineChatId===chat.id){renderOfflineMessages(chat);calculateOfflineTokens(chat)}
+        if(currentOfflineChatId===chat.id){Journal.render(chat,'keep');calculateOfflineTokens(chat)}
         if(!chat.offlineMessages[placeholderIndex].isError)checkAndTriggerOfflineSummary(chat);
     }
 }
