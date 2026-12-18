@@ -523,6 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
         image.onerror = () => { image.hidden = true; initial.hidden = false; };
     }
     const replies=ChatReplies.create({host,root,chat:()=>(window.PhoneVisit?.peer || chatList.find(c=>String(c.id)===String(currentChatId))),source,makeRow,cancel:()=>cancelReply(),schedule});
+    let historyAnchor=null;
     function sync() {
         pending = 0;
         if(!room.classList.contains('active')||document.hidden)return;
@@ -566,7 +567,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (native.querySelector('.fa-history')) {
                     note.className = 'load-more-btn';
-                    note.onclick = () => native.click();
+                    note.onclick = () => {
+                        historyAnchor={height:history.scrollHeight,top:history.scrollTop};
+                        native.click();
+                    };
                 }
                 rows.push(note);
             }
@@ -596,7 +600,10 @@ document.addEventListener('DOMContentLoaded', () => {
             updateInput();
         }
         $('.surface').style.setProperty('--composer-height',composer.offsetHeight+'px');
-        history.scrollTop = stick ? history.scrollHeight : scroll;
+        history.scrollTop = historyAnchor&&!changed
+            ? historyAnchor.top+history.scrollHeight-historyAnchor.height
+            : stick ? history.scrollHeight : scroll;
+        historyAnchor=null;
         optics.schedule();
     }
     function schedule() { if (!pending) pending=requestAnimationFrame(sync); }

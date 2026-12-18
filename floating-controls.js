@@ -29,6 +29,6 @@ function scan(){frame=0;for(const record of active)if(!record.parent.isConnected
  }measure(record);}}
 function schedule(){if(!frame&&!document.hidden)frame=requestAnimationFrame(scan);}
 const observer=new ResizeObserver(schedule);
-function start(){scan();new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.attributeName==='hidden'||r.attributeName==='class'))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});window.addEventListener('resize',schedule,{passive:true});document.addEventListener('visibilitychange',schedule);}
+function start(){scan();new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('#offline-messages-container')&&(r.type!=='childList'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1))))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});window.addEventListener('resize',schedule,{passive:true});document.addEventListener('visibilitychange',schedule);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
