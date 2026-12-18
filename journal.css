@@ -57,25 +57,29 @@
 .jr .jr-heading h1{margin:0 0 5px;font-size:28px;line-height:1.28;font-weight:750}
 .jr .jr-heading small{font-size:15px;color:#888}
 #offline-chat-overlay .offline-card-body{font-size:var(--jr-size);line-height:var(--jr-leading,1.54);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;user-select:text;text-align:left;margin:0}
-.jr :is(.jr-prose,.jr-quote){margin-bottom:var(--jr-gap,1.26em)}
-.jr .jr-quote{border-left:3px solid var(--accent);padding-left:10px;font-weight:650}
-.jr article+article{margin-top:18px;padding-top:18px;border-top:1px solid #dedee4}
-.jr .jr-meta{display:flex;align-items:center;gap:9px;margin-bottom:8px;min-height:22px}
-.jr .jr-author{font-size:14px;font-weight:650;color:#505665;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jr .jr-prose{margin:0 0 calc(var(--jr-gap,1.26em) * .62);color:#303338}
+.jr .jr-quote{color:var(--jr-dialogue,#28545b);font-weight:600}
+.jr .jr-action{color:#606973;font-style:italic}
+.jr .jr-thought{color:#735c46;font-family:"Songti SC","Noto Serif CJK SC",serif}
+.jr .jr-prose:has(>.jr-thought:only-child){padding-inline:.4em}
+.jr article+article{margin-top:24px}
+.jr .jr-meta{display:flex;align-items:center;gap:10px;margin-bottom:9px;min-height:22px}
+.jr .jr-meta:after{content:"";flex:1;min-width:18px;height:1px;background:#e3e5e6}
+.jr .jr-author{font-size:14px;font-weight:650;color:#344c51;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jr .jr-number{flex:none;font-variant-numeric:tabular-nums}
 .jr .jr-self .jr-meta{flex-direction:row-reverse}
-.jr .jr-self .jr-author{color:#ad3242}
-#offline-chat-overlay .jr-self .offline-card-body{margin-left:6%;padding:12px 15px;background:#fff3f3;border-radius:16px 4px 16px 16px}
+.jr .jr-self .jr-author{color:#655946}
+#offline-chat-overlay .jr-self .offline-card-body{margin-left:5%}
 .jr .offline-card-body>:last-child{margin-bottom:0}
 .jr:not(.jr-editing) .jr-meta :is(button,.jr-edit-only){display:none}
-.jr .jr-meta button{flex:none;width:44px;margin-left:auto}
-.jr .jr-self .jr-meta button{margin:0 auto 0 0}
+.jr .jr-meta button{flex:none;width:44px;order:1}
+
 .jr footer{padding:0 14px max(10px,env(safe-area-inset-bottom));border-top:1px solid #e5e5e5;flex:none;background:white}
 .jr footer>div{max-width:710px;margin:auto;gap:6px}
 .jr footer .jr-tools{height:42px;margin-left:max(-8px,calc(50% - 363px));gap:2px}
 .jr .jr-tools .jr-icon{width:18px;height:18px}
 .jr .jr-tools button:disabled{color:#aaa;opacity:1}
-.jr #jr-edit[aria-pressed=true]{background:#ffeded;border-radius:10px}
+.jr #jr-edit[aria-pressed=true]{background:#e9eeef;border-radius:10px}
 .jr :is(#jr-quote,#jr-send) svg{fill:currentColor;stroke:none}
 .jr footer #offline-msg-input{background:#f3f3f4!important;color:#171717!important;border:1px solid #e3e3e4;border-radius:9px;padding:6px 12px;line-height:23px;outline:none;max-height:120px}
 .jr #offline-msg-input::placeholder{color:#8f8f92}
@@ -125,3 +129,6 @@
 #offline-setup-overlay .preset-manager-body :is(.preset-btn,select){min-height:44px;width:100%;border-radius:10px}
 #offline-setup-overlay .preset-manager-body>div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 #offline-setup-overlay .preset-manager-body button{flex:1 1 110px}
+
+#offline-chat-overlay.jr{--accent:#414d50}
+.jr footer #offline-msg-input{flex:1;min-width:0;resize:none}
