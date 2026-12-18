@@ -239,8 +239,10 @@ const Journal=(()=>{
      if(m.isSystem||m.isHidden)return;
      const item=make('article','',m.isSelf?'jr-self':''),line=make('div','','jr-meta'),more=make('button'),body=make('div','','offline-card-body');
      more.setAttribute('aria-label','第 '+(i+1)+' 楼操作');more.append(glyph('more'));more.disabled=busy(chat);more.onclick=()=>actions(chat,m,i);
-     if(s.showNumbers)body.dataset.floor='#'+(i+1);
-     line.append(make('small',(m.isSelf?'我':chat.name)+' · '+(i+1)+' 楼'),more);
+     const author=make('small',m.isSelf?'我':chat.name||'AI','jr-author');
+     line.append(author);
+     line.append(make('small',(i+1)+' 楼',s.showNumbers?'jr-number':'jr-number jr-edit-only'));
+     line.append(more);
      body.id='offline-body-'+i;format(body,m.isLoading?'正在续写…':m.text,s.textColor);
      item.append(line,body);root.append(item);
    });
