@@ -57,12 +57,19 @@
 .jr .jr-heading h1{margin:0 0 5px;font-size:28px;line-height:1.28;font-weight:750}
 .jr .jr-heading small{font-size:15px;color:#888}
 #offline-chat-overlay .offline-card-body{font-size:var(--jr-size);line-height:var(--jr-leading,1.54);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;user-select:text;text-align:left;margin:0}
-.jr .offline-card-body[data-floor]:before{content:attr(data-floor);font-size:13px;color:var(--secondary)}
 .jr :is(.jr-prose,.jr-quote){margin-bottom:var(--jr-gap,1.26em)}
 .jr .jr-quote{border-left:3px solid var(--accent);padding-left:10px;font-weight:650}
-.jr .jr-meta{display:none}
-.jr.jr-editing .jr-meta{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);color:var(--accent)}
-.jr .jr-meta button{width:44px}
+.jr article+article{margin-top:18px;padding-top:18px;border-top:1px solid #dedee4}
+.jr .jr-meta{display:flex;align-items:center;gap:9px;margin-bottom:8px;min-height:22px}
+.jr .jr-author{font-size:14px;font-weight:650;color:#505665;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jr .jr-number{flex:none;font-variant-numeric:tabular-nums}
+.jr .jr-self .jr-meta{flex-direction:row-reverse}
+.jr .jr-self .jr-author{color:#ad3242}
+#offline-chat-overlay .jr-self .offline-card-body{margin-left:6%;padding:12px 15px;background:#fff3f3;border-radius:16px 4px 16px 16px}
+.jr .offline-card-body>:last-child{margin-bottom:0}
+.jr:not(.jr-editing) .jr-meta :is(button,.jr-edit-only){display:none}
+.jr .jr-meta button{flex:none;width:44px;margin-left:auto}
+.jr .jr-self .jr-meta button{margin:0 auto 0 0}
 .jr footer{padding:0 14px max(10px,env(safe-area-inset-bottom));border-top:1px solid #e5e5e5;flex:none;background:white}
 .jr footer>div{max-width:710px;margin:auto;gap:6px}
 .jr footer .jr-tools{height:42px;margin-left:max(-8px,calc(50% - 363px));gap:2px}
