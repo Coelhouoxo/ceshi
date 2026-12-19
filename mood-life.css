@@ -16,13 +16,26 @@ dialog.mood-sheet{--bg:#f2f2f7;--group:#fff;--fg:#151519;--sub:#686870;--blue:#0
 .mood-sheet h3,.mood-sheet p{font:14px/1.5 -apple-system,sans-serif!important;color:var(--sub);margin:8px 10px 4px}
 .mood-sheet h3{margin-top:17px;margin-bottom:6px}
 .mood-sheet section{background:var(--group);padding:0 15px;border-radius:19px}
-.mood-sheet label,.mood-sheet .ml-interval:not([hidden]){display:flex;align-items:center;gap:11px;min-height:56px;position:relative}
-.mood-sheet label+label:before,.mood-sheet .ml-interval:before{content:'';position:absolute;inset:0 0 auto 34px;border-top:1px solid var(--line)}
+.mood-sheet label{display:flex;align-items:center;gap:11px;min-height:56px;position:relative}
+.mood-sheet label+label:before{content:'';position:absolute;inset:0 0 auto 34px;border-top:1px solid var(--line)}
 .mood-sheet i{display:flex;width:23px;height:23px;color:var(--blue)}
-.mood-sheet .ml-interval{padding-left:34px}
-.mood-sheet select{margin-left:auto;border:none;background:var(--group);font:inherit!important;color:var(--blue);height:44px}
 .mood-sheet input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;border:none;padding:3px;border-radius:18px;width:51px;height:31px;background:var(--off);box-sizing:border-box;flex:none}
 .mood-sheet input[type=checkbox]:checked{background:#34c759}
-.mood-sheet input:before{content:'';display:block;background:white;width:25px;height:25px;border-radius:50%;box-shadow:0 1px 4px #0003}
-.mood-sheet input:checked:before{transform:translateX(20px)}
+.mood-sheet input[type=checkbox]:before{content:'';display:block;background:white;width:25px;height:25px;border-radius:50%;box-shadow:0 1px 4px #0003}
+.mood-sheet input[type=checkbox]:checked:before{transform:translateX(20px)}
 @media(prefers-color-scheme:dark){dialog.mood-sheet{--bg:#1c1c1e;--fg:#fff;--sub:#bebec7;--group:#2c2c2e;--off:#55555b;--blue:#64b5ff}}
+.mood-sheet .ml-body [hidden]{display:none!important}
+.mood-sheet .ml-schedule{margin-top:14px;padding:4px 15px 9px}
+.mood-sheet .ml-between,.mood-sheet .ml-range{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px}
+.mood-sheet .ml-range{padding:6px 0;font-size:14px;color:var(--sub)}
+.mood-sheet .ml-period{border-bottom:1px solid var(--line);padding-bottom:6px}
+.mood-sheet .ml-period strong{font-size:15px}
+.mood-sheet .ml-schedule button{background:none;border:none;color:var(--blue);font:inherit;padding:0;min-height:42px}
+.mood-sheet .ml-period button{color:#e44242;font-size:14px}
+.mood-sheet .ml-body input:is([type=time],[type=number]){box-sizing:border-box;flex:0 1 auto;min-width:0;min-height:36px;border:none;border-radius:10px;background:var(--bg);color:var(--fg);font-size:16px;padding:5px 8px;text-align:center}
+.mood-sheet input[type=time]{width:44%}
+.mood-sheet input[type=number]{width:76px}
+.mood-sheet .ml-range input[type=number]{width:52px}
+.mood-sheet .ml-error{color:#e33}
+.mood-sheet .ml-error:empty{display:none}
+#wxMomentModal .wx-sheet{max-height:80dvh;overflow:auto}

@@ -4832,7 +4832,7 @@ const blockMatch = mainText.match(/\[\s*BLOCK_USER\s*\]/i);
         }
         chat.lastSeenMomentTime = Date.now();
         if (moodPlan && parsedObj.replies?.length) {
-            window.MoodLife?.apply(chat, moodPlan, parsedObj.moodLife);
+            window.MoodLife?.afterReply(chat, moodPlan, parsedObj);
         }
         saveData();
         if(!isRegenerate) window.PhoneVisit?.offer(chat,parsedObj.phoneVisit);
@@ -8209,7 +8209,7 @@ ${momentsText}
 // =========================================
 // ★★★ 修复版：AI 自主生活行为系统 (引用版) ★★★
 // =========================================
-async function triggerAiSocialAction(chat, source = 'chat') {
+async function triggerAiSocialAction(chat, source = 'chat', moodPlan = null) {
     if (source === 'life' && !window.ChatDetails?.proactiveEnabled(chat)) return;
     // 使用中央路由分流
     const apiConfig = window.getApiCredentials('chat');
@@ -8285,7 +8285,6 @@ if (typeof getVirtualTimePrompt === 'function') {
     }
 
     systemPrompt += window.WechatMoments?.aiPrompt(chat) || '';
-    const moodPlan = source === 'moment' && window.MoodLife?.plan(chat, true);
     if (source === 'moment') {
         if (!moodPlan) return;
         systemPrompt = [fullPersona, wbContext, '角色当地时间：'+timeContext, recentChat,
