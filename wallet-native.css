@@ -1238,3 +1238,39 @@ html.miu-pay-open body {
 #native-wallet > header.nw-root-header > button {
   grid-column:3;grid-row:1;justify-self:end;
 }
+
+#native-wallet[data-page=family-card]{background-color:#f3f4f8!important}
+#native-wallet .fc-page{--fc-paper:#fff;--fc-ink:#181b22;--fc-sub:#686e7b;color:var(--fc-ink);max-width:440px;margin:auto;padding-bottom:16px}
+.fc-face{position:relative;isolation:isolate;overflow:hidden;padding:20px;border-radius:24px;color:white;background:radial-gradient(ellipse at 100% 10%,#647a98,transparent 62%),linear-gradient(125deg,#28384f,#101827);box-shadow:0 9px 20px -10px #1e314c88}
+.fc-face:after{content:'';position:absolute;width:270px;height:400px;right:-160px;top:-140px;transform:rotate(32deg);border-radius:50%;box-shadow:0 0 0 1px #ffffff38,0 0 0 14px #ffffff0b,0 0 0 15px #ffffff28,0 0 0 31px #ffffff0c,0 0 0 32px #fff2,0 0 0 50px #ffffff09,0 0 0 51px #ffffff16;z-index:-1}
+.fc-face.fc-off{filter:grayscale(1)}
+.fc-top,.fc-caption,.fc-top b,.fc-actions,.fc-info>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#native-wallet .fc-top svg{width:21px;height:21px}
+.fc-top span{padding:4px 10px;border-radius:18px;background:#ffffff21;font-size:12px}
+.fc-value{margin:20px 0 13px}
+.fc-value small,.fc-caption{color:#e1e8f4;font-size:13px}
+.fc-value strong{display:block;letter-spacing:-.04em;font-size:clamp(26px,8.7vw,40px);font-weight:600;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fc-bar{height:4px;border-radius:5px;background:#ffffff30;overflow:hidden;margin-bottom:9px}
+.fc-bar div{height:100%;background:#d8eaff;border-radius:5px}
+.fc-caption{flex-wrap:wrap}
+.fc-actions{margin:19px 0 16px;align-items:stretch}
+#native-wallet .fc-actions button{display:grid;flex:1;gap:6px;justify-items:center;background:var(--fc-paper);font-size:14px;font-weight:500;min-width:0;border-radius:17px;padding:13px 1px}
+#native-wallet .fc-actions svg{width:21px;height:21px;color:#3673bb}
+.fc-info{padding:0 16px;background:var(--fc-paper);border-radius:20px}
+.fc-info>div{padding:14px 0;font-size:15px}
+.fc-info>div+div{border-top:1px solid #80848e20}
+.fc-info span,.fc-info small,.fc-empty{color:var(--fc-sub);flex-shrink:0}
+.fc-info strong{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.fc-person i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#39577c;background:#e4ecf6;font:600 17px sans-serif;flex:none}
+.fc-person div{flex:1;overflow-wrap:anywhere}
+.fc-person b{display:block;font-size:16px}
+.fc-person span{font-size:13px;letter-spacing:.06em}
+#native-wallet .fc-page h2{margin:22px 4px 10px;font-size:17px}
+#native-wallet .fc-page .nw-list{background:var(--fc-paper);border:0}
+.fc-empty{text-align:center;font-size:14px;padding:23px 0}
+#native-wallet button.fc-revoke{display:block;width:100%;padding:14px;margin-top:20px;border-radius:16px;color:#d73541;background:var(--fc-paper);font-size:15px}
+@media(prefers-color-scheme:dark){
+ #native-wallet[data-page=family-card]{background-color:#111216!important}
+ #native-wallet .fc-page{--fc-ink:#f3f4f7;--fc-sub:#b1b7c2;--fc-paper:#22242a}
+ #native-wallet .fc-actions svg{color:#8dbbfd}
+}

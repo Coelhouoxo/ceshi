@@ -112,3 +112,8 @@ html.hv-open,html.hv-open body{overflow:hidden}
 #heart-voice-overlay .hv-archive-empty h3{font-size:17px;font-weight:500;color:#595061;margin-bottom:10px}
 #heart-voice-overlay .hv-archive-empty p{font-size:13px;line-height:1.8}
 @media(prefers-reduced-motion:reduce){#heart-voice-overlay .hv-history-card{transition:none}}
+
+#heart-voice-overlay .hv-record{position:relative}
+#heart-voice-overlay .hv-record .hv-delete{position:absolute;bottom:0;right:5px;min-width:48px}
+#heart-voice-overlay .hv-panel .hv-delete{display:block;min-height:42px;margin:0 auto;color:#db3035;font-size:14px}
+#heart-voice-overlay .hv-record .hv-history-read{padding-right:44px}

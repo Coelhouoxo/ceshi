@@ -133,6 +133,23 @@
         portrait.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
         parent.append(portrait);
     }
+    let deleting=false;
+    async function removeVoice(entry){
+        const c=activeChat;
+        if(deleting||!c||!confirm('删除这篇历史心声？当前心声和聊天记录会保留。'))return;
+        const index=c.heartVoiceHistory.indexOf(entry);
+        if(index<0||!chatList.includes(c))return;
+        deleting=true;
+        c.heartVoiceHistory.splice(index,1);
+        try{
+            if(!Archive.writable())throw Error();
+            await db.chats.put(c);
+            if(c===activeChat&&overlay.classList.contains('show')){showHistory(true);notify('已删除')}
+        }catch{
+            c.heartVoiceHistory.splice(index,0,entry);
+            notify('删除未保存，请重试');
+        }finally{deleting=false}
+    }
     function showHistoryDetail(entry, index) {
         if (historyDetail.hidden) listScroll = overlay.querySelector('.hv-scroll').scrollTop;
         historyIndex = index;
@@ -169,6 +186,8 @@
         older.type = 'button'; older.disabled = index === historyEntries.length - 1;
         older.onclick = () => showHistoryDetail(historyEntries[index + 1], index + 1);
         overlay.querySelector('.hv-scroll').scrollTop = 0;
+        const del=addText(historyDetail,'button','hv-delete','删除这篇心声');
+        del.type='button';del.onclick=()=>removeVoice(entry);
         historyDetail.tabIndex = -1;
         historyDetail.focus({preventScroll:true});
     }
@@ -208,7 +227,10 @@
             addText(card, 'span', 'hv-history-excerpt', entry.voice?.content);
             addText(card, 'span', 'hv-history-read', '阅读这篇心声');
             button.onclick = () => showHistoryDetail(entry, index);
-            historyList.append(button);
+            const item=addText(historyList,'div','hv-record','');
+            item.append(button);
+            const del=addText(item,'button','hv-delete','删除');
+            del.type='button';del.onclick=()=>removeVoice(entry);
         });
         overlay.querySelector('.hv-scroll').scrollTop = restore ? listScroll : 0;
         if (restore) historyList.querySelectorAll('.hv-history-entry')[historyIndex]?.focus({preventScroll:true});
