@@ -4832,7 +4832,7 @@ const blockMatch = mainText.match(/\[\s*BLOCK_USER\s*\]/i);
         }
         chat.lastSeenMomentTime = Date.now();
         if (moodPlan && parsedObj.replies?.length) {
-            window.MoodLife?.apply(chat, moodPlan, parsedObj.moodLife);
+            window.MoodLife?.afterReply(chat, moodPlan, parsedObj);
         }
         saveData();
         if(!isRegenerate) window.PhoneVisit?.offer(chat,parsedObj.phoneVisit);
@@ -8081,6 +8081,7 @@ setInterval(() => {
 }, 60 * 1000); 
 
 async function simulateCharacterLife() {
+    window.MoodLife?.tick();
     if (!chatList.some(c => window.ChatDetails?.proactiveEnabled(c))) return;
     const now = Date.now();
 
@@ -8208,7 +8209,7 @@ ${momentsText}
 // =========================================
 // ★★★ 修复版：AI 自主生活行为系统 (引用版) ★★★
 // =========================================
-async function triggerAiSocialAction(chat, source = 'chat') {
+async function triggerAiSocialAction(chat, source = 'chat', moodPlan = null) {
     if (source === 'life' && !window.ChatDetails?.proactiveEnabled(chat)) return;
     // 使用中央路由分流
     const apiConfig = window.getApiCredentials('chat');
@@ -8284,6 +8285,11 @@ if (typeof getVirtualTimePrompt === 'function') {
     }
 
     systemPrompt += window.WechatMoments?.aiPrompt(chat) || '';
+    if (source === 'moment') {
+        if (!moodPlan) return;
+        systemPrompt = [fullPersona, wbContext, '角色当地时间：'+timeContext, recentChat,
+            window.WechatMoments?.aiPrompt(chat), moodPlan.prompt].join('\n');
+    }
     try {
         const response = await fetch(`${endpoint}/chat/completions`, {
             method: 'POST',
@@ -8308,6 +8314,11 @@ if (typeof getVirtualTimePrompt === 'function') {
 
         const result = JSON.parse(resultRaw);
         if (source === 'life' && !window.ChatDetails?.proactiveEnabled(chat)) return;
+        if (source === 'moment' || result.action === 'MOOD' || result.action === 'POST') {
+            const data = result.action === 'POST' ? {kind:'moment', text:result.content, pinned:result.pinned} : result.moodLife;
+            if (result.action === 'POST' && window.MoodLife?.apply(chat, moodPlan, data)) await saveData();
+            return;
+        }
         if (['PIN','UNPIN'].includes(result.action)) { await window.WechatMoments?.applyAiDecision(chat,result); return; }
 
         // ============================
