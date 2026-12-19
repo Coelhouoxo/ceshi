@@ -240,14 +240,55 @@
   };
   document.body.append(dialog);dialog.showModal();
  }
- function sceneEntry(item,number,opened){
+ function sceneArt(item,number){
+  const strip=node('span',null,'sc-strip');
+  strip.setAttribute('aria-hidden','true');
+  const text=[item.title,item.content].join('');
+  const row=/教室|校服|樱花|自行车|校园/.test(text)?1:/电梯|灯火|夜景|霓虹/.test(text)?2:number%3;
+  for(let i=0;i<3;i++){
+   const frame=node('span',null,'sc-frame');
+   frame.style.backgroundPosition=(i*50)+'% '+(row*50)+'%';
+   strip.append(frame);
+  }
+  return strip;
+ }
+ function readerControls(entry,index,total){
+  const bar=node('div',null,'sc-tools');
+  const list=document.getElementById('hvView-scenes');
+  function action(label,icon,run){
+   const b=node('button');b.type='button';b.setAttribute('aria-label',label);b.title=label;
+   if(icon)b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icon}"/></svg>`;
+   else b.textContent='Aa';
+   b.onclick=run;bar.append(b);return b;
+  }
+  function step(delta){
+   const target=delta===1?entry.previousElementSibling:entry.nextElementSibling;
+   if(!target)return;
+   entry.open=false;target.open=true;
+   target.querySelector('summary').focus({preventScroll:true});
+   const scroll=list.closest('.hv-scroll');
+   scroll.scrollTop+=target.getBoundingClientRect().top-scroll.getBoundingClientRect().top-scroll.querySelector('.hv-tabs').offsetHeight-10;
+  }
+  action('上一篇','m15 5-7 7 7 7',()=>step(-1)).disabled=index===1;
+  bar.append(node('span',String(index).padStart(2,'0')+' / '+String(total).padStart(2,'0'),'sc-count'));
+  action('下一篇','m9 5 7 7-7 7',()=>step(1)).disabled=index===total;
+  bar.append(node('i'));
+  const toggle=(key)=>{list.classList.toggle(key);list.querySelectorAll('.'+key+'-btn').forEach(b=>b.setAttribute('aria-pressed',String(list.classList.contains(key))))};
+  for(const [name,key,icon] of [['放大正文','sc-big',''],['夜间阅读','sc-dark','M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z']]){
+   const b=action(name,icon,()=>toggle(key));b.className=key+'-btn';b.setAttribute('aria-pressed',String(list.classList.contains(key)));
+  }
+  return bar;
+ }
+ function sceneEntry(item,number,opened,total){
   const entry=node('details'),head=node('summary'),body=node('article',null,'sc-story');
   entry.open=opened;
   const date=item.localDate||new Date(item.timestamp).toLocaleDateString('zh-CN');
   const stamp=[date.replaceAll('-','.'),item.localTime].filter(Boolean).join('  ');
   const index=String(number).padStart(2,'0');
   const label=node('span','SCENE  '+index,'sc-no');
-  head.append(label,node('strong',item.title||item.mood||'无题'),node('span',stamp,'sc-date'));
+  const mast=node('span',null,'sc-mast');
+  mast.append(node('em','Side Story'),node('span','NO. '+index));
+  head.append(label,mast,sceneArt(item,number),node('strong',item.title||item.mood||'无题'),node('span',stamp,'sc-date'));
   if(item.tag)head.append(node('small',item.tag,'sc-tag'));
   // Preserve entries written with the earlier structured preview as plain prose.
   const lines=[item.content,...(item.items||[]).map(x=>[x.name,x.line].filter(Boolean).join('：'))];
@@ -261,7 +302,7 @@
   }
   const footer=node('footer',null,'sc-end');
   footer.append(node('span','FIN'),node('span',index));
-  body.append(footer);entry.append(head,body);return entry;
+  body.append(footer);entry.append(head,readerControls(entry,number,total),body);return entry;
  }
  function draw(c){
   const list=document.getElementById('hvView-scenes');
@@ -272,7 +313,7 @@
    empty.append(node('strong','小剧场'),node('p','有了新的番外，就会收在这里。'));
    list.append(empty);return;
   }
-  for(let i=items.length-1;i>=0;i--)list.append(sceneEntry(items[i],i+1,i===items.length-1));
+  for(let i=items.length-1;i>=0;i--)list.append(sceneEntry(items[i],i+1,i===items.length-1,items.length));
  }
  window.MoodLife={plan,apply,afterReply,open,draw,tick};
 })();
