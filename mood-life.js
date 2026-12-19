@@ -7,45 +7,58 @@
  const settings=c=>c.moodSettings||{};
  const enabled=c=>Object.keys(kinds).filter(k=>settings(c)[k]===true);
  const interval=c=>[10,30,120].includes(settings(c).minutes)?settings(c).minutes:30;
- const eligible=c=>chatList.includes(c)&&!window.ContactLink?.blocked(c)&&!c.isBlocked&&!c.isUserBlocked&&
-  (!c.lastMoodAt||Date.now()-c.lastMoodAt>=interval(c)*60000);
+ const eligible=c=>chatList.includes(c)&&!window.ContactLink?.blocked(c)&&!c.isBlocked&&!c.isUserBlocked;
+ const pending=new WeakSet();
  function plan(c,scheduled=false){
-  const allowed=eligible(c)?enabled(c):[];
+  if(!eligible(c))return null;
+  const allowed=enabled(c).filter(k=>(k==='moment')===scheduled);
   if(!allowed.length)return null;
   const v=c.currentHeartVoice||{};
   const instruction=scheduled?
-   '除原有行为外，也可以选择 {"action":"MOOD","moodLife":{"kind":"类型","text":"正文","mood":"此刻心情"}}。选择 MOOD 时不另发聊天消息。':
-   '保留 replies 和 heartVoice。在 heartVoice.mutter 中用角色口吻吐槽或嘀咕一句。另加顶层字段 "moodLife":{"kind":"类型","text":"正文","mood":"此刻心情"}，没有行动时 moodLife 为 null。';
-  return {allowed,revision:c.contactRevision||0,prompt:'\n【心声与主动生活】'+instruction+
-   '\n上一条心声（仅作情绪参考）'+JSON.stringify([clean(v.content,300),clean(v.mutter,100)])+
-   '\n请根据性格、新对话和此刻的心声判断是否想表达。比如争执后可能想私下写日记、发一句含蓄的动态，也可以沉默。不要为了完成任务而发，不重复已有内容。最多选一种，kind 只能是以下英文值。text 只写成品，最多 450 字，不含指令或标签。\n'+allowed.map(k=>k+'：'+hints[k]).join('\n')+'\n'};
+   '只决定是否在朋友圈发布一条动态。返回 {"action":"POST","content":"正文"} 或 {"action":"NONE"}。不可发消息或通话。':
+   '照常生成 replies 和 heartVoice，心声里的 mutter 是角色的一句小声吐槽。依据本轮心声再决定是否写日记、构想小剧场。两者独立可选，通常不写，只有触动时才写。顶层 moodLife 默认为 []，有内容时才放入 {"kind":"类型","text":"正文","mood":"心情"}，每种最多一条，不得发朋友圈。';
+  return {allowed,revision:c.contactRevision||0,scheduled,prompt:'\n【主动生活】'+instruction+
+   '\n上次心声（情绪参考）'+JSON.stringify([clean(v.content,300),clean(v.mutter,100)])+
+   '\n结合性格、最近对话及此刻心情判断，争执后也可以沉默。不要重复旧内容或透露私人对话。每项最多 450 字。\n'+allowed.map(k=>k+'：'+hints[k]).join('\n')+'\n'};
  }
- function apply(c,plan,data,scheduled=false){
-  if(!plan||!data||!eligible(c)||plan.revision!==(c.contactRevision||0))return false;
-  const kind=data.kind,text=clean(data.text,1800),mood=clean(data.mood,24);
-  if(!plan.allowed.includes(kind)||!enabled(c).includes(kind)||!text||/<[^>]+>/.test(text))return false;
-  const now=Date.now(),entry={content:text,timestamp:now,mood};
-  if(kind==='moment'){
-   if(momentList.some(m=>String(m.userId)===String(c.id)&&m.content===text))return false;
-   let id=now;
-   while(momentList.some(m=>String(m.id)===String(id)))id++;
-   momentList.unshift({id,userId:c.id,userName:c.name,userAvatar:c.avatar,pinned:data.pinned===true,pinnedAt:data.pinned===true?now:0,
-    handle:'@'+c.name,time:'刚刚',content:text,images:[],likes:0,isLiked:false,comments:[]});
-   globalData.moments=momentList;
-  }else{
-   const list=kind==='diary'?(c.diaryEntries??=[]):(c.moodScenes??=[]);
-   if(list.some(x=>x.content===text))return false;
-   list.push(entry);
+ function apply(c,request,data){
+  if(!request||!eligible(c)||request.revision!==(c.contactRevision||0))return false;
+  const seen=new Set(),now=Date.now(),stamp=MiuApi.localStamp(c);
+  for(const row of (Array.isArray(data)?data:[data]).slice(0,2)){
+   const kind=row?.kind,text=clean(row?.text,1800);
+   if(!request.allowed.includes(kind)||!enabled(c).includes(kind)||seen.has(kind)||!text||/<[^>]+>/.test(text))continue;
+   if(kind==='moment'){
+    if(momentList.some(m=>String(m.userId)===String(c.id)&&m.content===text))continue;
+    let id=now;
+    while(momentList.some(m=>String(m.id)===String(id)))id++;
+    momentList.unshift({id,userId:c.id,userName:c.name,userAvatar:c.avatar,pinned:row.pinned===true,pinnedAt:row.pinned===true?now:0,
+     handle:'@'+c.name,...stamp,time:stamp.localDate+' '+stamp.localTime,content:text,images:[],likes:0,isLiked:false,comments:[]});
+    globalData.moments=momentList;
+   }else{
+    const list=kind==='diary'?(c.diaryEntries??=[]):(c.moodScenes??=[]);
+    if(list.some(x=>x.content===text))continue;
+    list.push({content:text,timestamp:now,...stamp,mood:clean(row.mood,24)});
+   }
+   seen.add(kind);
   }
-  c.lastMoodAt=now;
-  if(scheduled||kind==='moment')c.lastMomentTime=now;
-  if(kind==='moment'){
-   window.renderMomentFeed?.();
-   if(scheduled)window.showNotification?.(c,'发布了新动态');
+  if(seen.has('moment')){window.renderMomentFeed?.();window.showNotification?.(c,'发布了新动态')}
+  if(seen.has('diary'))window.DiaryUI?.refreshFeed?.(c.id);
+  if(seen.size)document.dispatchEvent(new CustomEvent('mood-life-change',{detail:c}));
+  return !!seen.size;
+ }
+ async function tick(){
+  if(!Archive.writable())return;
+  for(const c of [...chatList]){
+   if(!settings(c).moment||pending.has(c)||!eligible(c))continue;
+   const now=Date.now();
+   if(!c.lastMomentCheck){c.lastMomentCheck=now;continue}
+   if(now-c.lastMomentCheck<interval(c)*60000)continue;
+   pending.add(c);c.lastMomentCheck=now;
+   try{
+    await db.chats.put(c);
+    if(eligible(c)&&settings(c).moment)await triggerAiSocialAction(c,'moment');
+   }catch(e){console.warn('动态检查未完成',e)}finally{pending.delete(c)}
   }
-  if(kind==='diary')window.DiaryUI?.refreshFeed?.(c.id);
-  document.dispatchEvent(new CustomEvent('mood-life-change',{detail:c}));
-  return true;
  }
  function node(tag,text,cls){
   const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;
@@ -54,32 +67,43 @@
   if(!c||document.querySelector('.mood-sheet'))return;
   const dialog=node('dialog','','mood-sheet'),head=node('header'),cancel=node('button','取消'),done=node('button','完成');
   dialog.setAttribute('aria-label','主动生活');head.append(cancel,node('strong','主动生活'),done);
-  dialog.append(head,node('p',c.name+' · 根据心声和最近的对话自主决定，也可以保持沉默。'));
-  const box=node('section'),inputs={};
-  for(const [key,label] of Object.entries(kinds)){
-   const row=node('label'),input=node('input'),copy=node('span',label);
-   copy.append(node('small',({moment:'发布到朋友圈',diary:'写入角色的日记本',scene:'保存在心声 · 小剧场'})[key]));
-   input.type='checkbox';input.setAttribute('role','switch');input.setAttribute('aria-label',label);input.checked=settings(c)[key]===true;
-   inputs[key]=input;row.append(copy,input);box.append(row);
+  const body=node('div','','ml-body'),inputs={},writing=node('section'),social=node('section');
+  const paths={
+   diary:'M5 3h13a2 2 0 0 1 2 2v16H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2Zm-2 15a3 3 0 0 1 3-3h14M8 3v12m4-7h4',
+   scene:'M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0L2 6l18-4 1 4-18 4Zm4-5 3 3m3-4 3 3',
+   moment:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z'
+  };
+  for(const key of ['diary','scene','moment']){
+   const row=node('label'),input=node('input'),copy=node('span',({diary:'写日记',scene:'写小剧场',moment:'主动发动态'})[key]);
+   const icon=node('i');icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';
+   input.type='checkbox';input.setAttribute('role','switch');input.setAttribute('aria-label',kinds[key]);input.checked=settings(c)[key]===true;
+   inputs[key]=input;row.append(icon,copy,input);(key==='moment'?social:writing).append(row);
   }
-  const line=node('label','最短间隔'),select=node('select');
+  const line=node('div','','ml-interval'),select=node('select');
+  select.setAttribute('aria-label','动态检查间隔');
   for(const n of [10,30,120])select.add(new Option(n===120?'2 小时':n+' 分钟',n));
-  select.value=interval(c);line.append(select);box.append(line);
-  const status=node('p','三项共用间隔。随聊天回复生成，不额外请求 API。开启「主动消息」后，角色也能在原有的定时检查中选择这些行动。');
-  status.setAttribute('role','status');dialog.append(box,status);
+  select.value=interval(c);line.append(node('span','检查间隔'),select);social.append(line);
+  const sync=()=>{line.hidden=!inputs.moment.checked};inputs.moment.onchange=sync;sync();
+  const status=node('p','页面运行时单独调用聊天 API，角色自行决定是否发布。');
+  status.setAttribute('role','status');
+  const author=node('div','','ml-author'),clock=MiuApi.localStamp(c);
+  author.append(node('strong',c.name),node('span',clock.localDate+'  '+clock.localTime));
+  body.append(author,node('h3','随聊天生成'),writing,node('p','每轮回复时根据心情决定，可不写。不额外调用 API。'),node('h3','朋友圈'),social,status);
+  dialog.append(head,body);
   cancel.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();
   dialog.onkeydown=e=>e.stopPropagation();
   dialog.oncancel=e=>{if(done.disabled)e.preventDefault()};
   done.onclick=async()=>{
    if(done.disabled||!chatList.includes(c))return;
    cancel.disabled=done.disabled=true;
-   const old=c.moodSettings;
+   const old=c.moodSettings,previous=c.lastMomentCheck;
    c.moodSettings={minutes:Number(select.value)};
    for(const key in inputs)c.moodSettings[key]=inputs[key].checked;
+   if(c.moodSettings.moment&&!old?.moment)c.lastMomentCheck=Date.now();
    try{
     if(!Archive.writable())throw Error();
     await db.chats.put(c);
-   }catch{c.moodSettings=old;status.textContent='未能保存，请检查存储空间后重试。';cancel.disabled=done.disabled=false;return}
+   }catch{c.moodSettings=old;c.lastMomentCheck=previous;status.textContent='未能保存，请检查存储空间后重试。';cancel.disabled=done.disabled=false;return}
    dialog.close();document.dispatchEvent(new CustomEvent('mood-life-change',{detail:c}));
   };
   document.body.append(dialog);dialog.showModal();
@@ -92,9 +116,9 @@
   if(!c.moodScenes?.length)list.append(node('p','还没有小剧场。可在「主动生活」里开启。'));
   for(const item of [...(c.moodScenes||[])].reverse()){
    const a=node('article');
-   a.append(node('small',[new Date(item.timestamp).toLocaleString('zh-CN'),item.mood].filter(Boolean).join(' · ')),node('p',item.content));
+   a.append(node('small',[item.localDate?item.localDate+' '+item.localTime:new Date(item.timestamp).toLocaleString('zh-CN'),item.mood].filter(Boolean).join(' · ')),node('p',item.content));
    list.append(a);
   }
  }
- window.MoodLife={plan,apply,open,draw};
+ window.MoodLife={plan,apply,open,draw,tick};
 })();

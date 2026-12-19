@@ -18,7 +18,7 @@
  function asDate(entry){if(entry.localDate&&/^\d{4}-\d{2}-\d{2}$/.test(entry.localDate)){const [y,m,d]=entry.localDate.split('-').map(Number);return new Date(y,m-1,d);}const value=String(entry.date||'');const parts=value.match(/(?:(\d{4})[年/.-])?(\d{1,2})[月/.-](\d{1,2})/);if(parts)return new Date(Number(parts[1])||(Number(entry.timestamp)>0?new Date(Number(entry.timestamp)).getFullYear():new Date().getFullYear()),Number(parts[2])-1,Number(parts[3]));if(Number(entry.timestamp)>0){const date=new Date(Number(entry.timestamp));if(!isNaN(date))return date;}return null;}
  function stamp(entry){return asDate(entry)?.getTime()||0;}
  const dateKey=date=>date?[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'):'';
- function formatted(entry){const d=asDate(entry);if(!d)return{date:entry.date||'日期未记录',year:'',time:''};return{date:`${d.getMonth()+1}月${d.getDate()}日·星期${'日一二三四五六'[d.getDay()]}`,year:String(d.getFullYear()),time:Number(entry.timestamp)>0?new Date(Number(entry.timestamp)).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}):''};}
+ function formatted(entry){const d=asDate(entry);if(!d)return{date:entry.date||'日期未记录',year:'',time:''};return{date:`${d.getMonth()+1}月${d.getDate()}日·星期${'日一二三四五六'[d.getDay()]}`,year:String(d.getFullYear()),time:entry.localTime|| (Number(entry.timestamp)>0?new Date(Number(entry.timestamp)).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}):'')};}
  function content(entry){const doc=new DOMParser().parseFromString(String(entry.content||'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/(p|div)>/gi,'\n'),'text/html');doc.querySelectorAll('script,style,iframe,object').forEach(n=>n.remove());return{text:doc.body.textContent||'',images:[...new Set([...(Array.isArray(entry.images)?entry.images:[]),...[...doc.images].map(img=>img.getAttribute('src'))])].filter(src=>safeImage(src)!==fallback).slice(0,9)};}
  async function persist(target){if(target==='me')await db.globalSettings.update('main',{myDiaryEntries:globalData.myDiaryEntries,handle:globalData.handle});else{const c=chat(target);if(c)await db.chats.put(c);}await saveData();}
  let toastTimer, editorSession=0;
@@ -72,7 +72,7 @@
  window.renderDiaryEntries=(list,target)=>{if(String(target)===String(state.target)||state.target==='all')render();};
  window.editDiaryHandle=(target,event)=>{event?.stopPropagation();editHandle(target==='me'?'me':chat(target)?.id||target);};
  window.deleteDiaryEntry=index=>{const target=state.target,list=entries(target);if(list[index])removeEntry({target,entry:list[index],index});};
- window.addDiaryEntry=async(target,text)=>{if(!String(text).trim())return;const entry={content:String(text),timestamp:Date.now(),localDate:dateKey(new Date())};entries(target).push(entry);await persist(target);if(state.target===target)render();};
+ window.addDiaryEntry=async(target,text)=>{if(!String(text).trim())return;const entry={content:String(text),timestamp:Date.now(),...(target==='me'?{localDate:dateKey(new Date())}:MiuApi.localStamp(chat(target)))};entries(target).push(entry);await persist(target);if(state.target===target)render();};
  window.DiaryUI={notice,refreshFeed(target){if(state.page==='feed'&&(String(state.target)===String(target)||state.target==='all'))render()}};
  async function generate(){if(state.generating!=null)return;if(state.target==='me'||state.target==='all'){openEditor(null);return;}const target=state.target;if(!window.getApiCredentials('diary')?.key){dialog('尚未配置 API','请先在 API 设置中配置日记使用的接口。','知道了',()=>{}, {cancel:'取消'});return;}state.generating=target;render();try{await generateDiaryForTarget(target);}catch{notice('生成失败，请重试');}finally{state.generating=null;render();}}
  window.triggerDiaryGeneration=generate;
@@ -110,14 +110,16 @@ async function generateDiaryForTarget(targetId) {
         const recentMsgs = chat.messages.slice(-30).map(m => `${m.isSelf ? '用户' : '我'}: ${m.text}`).join('\n');
         
         const wbContext = typeof getWorldBookContext === 'function' ? getWorldBookContext(chat, recentMsgs) : "";
-        const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+        const written=MiuApi.localStamp(chat);
+        const today=written.localDate;
         const todaysMoments = typeof momentList !== 'undefined' ? momentList
-            .filter(m => m.userId === chat.id && m.id > oneDayAgo)
+            .filter(m => String(m.userId)===String(chat.id) && (m.localDate||MiuApi.authorClock(chat,null,'char',Number(m.id)||Date.now()).localDate)===today)
             .map(m => `[朋友圈]: ${m.content}`)
             .join('\n') : "";
 
         const systemPrompt = `
 【角色指令】：
+你所在的时间为 ${MiuApi.timeDescription(chat)}，只写今天的日记。
 你是“${chat.name}”。请暂时忘掉AI身份，用**“茉莉”的笔触**写一篇私密日记。
 ${getFullPersona(chat)}
 ${wbContext ? `【世界观】：\n${wbContext}\n` : ''}
@@ -224,7 +226,7 @@ ${todaysMoments || "（无）"}
 
                 if (!chat.diaryEntries) chat.diaryEntries = [];
                 chat.diaryEntries.push({
-                    date: item.date || "今日",
+                    ...written, date: written.localDate,
                     content: finalContent,
                     timestamp: Date.now()
                 });

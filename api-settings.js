@@ -130,10 +130,29 @@ const MiuApi = (() => {
         return String(value).replace(/[&<>"']/g, character => escaped[character]);
     }
 
+    // Snapshot the author's wall clock separately from the real ordering timestamp.
+    function authorClock(chat, fallbackZone, side='char', now=Date.now()) {
+        const offset=chat?.[side+'TimeOffset'];
+        const shifted=Number.isFinite(offset);
+        const custom=!shifted && timeMode()==='custom';
+        const date=custom?clockDate():new Date(now+(shifted?offset:0));
+        let zone=custom?Intl.DateTimeFormat().resolvedOptions().timeZone:
+            chat?.[side+'Timezone']||fallbackZone||(chat?'Asia/Shanghai':Intl.DateTimeFormat().resolvedOptions().timeZone);
+        const options={year:'numeric',month:'2-digit',day:'2-digit',weekday:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
+        let fmt;
+        try{fmt=new Intl.DateTimeFormat('en-CA',{...options,timeZone:zone})}
+        catch{zone='Asia/Shanghai';fmt=new Intl.DateTimeFormat('en-CA',{...options,timeZone:zone})}
+        const parts=Object.fromEntries(fmt.formatToParts(date).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+        const localDate=[parts.year,parts.month,parts.day].join('-'),localTime=parts.hour+':'+parts.minute;
+        return {date,zone,parts,localDate,localTime};
+    }
+    function localStamp(chat,fallbackZone){
+        const {localDate,localTime}=authorClock(chat,fallbackZone);
+        return {localDate,localTime};
+    }
     function timeDescription(chat, side = 'char') {
         const mode = timeMode();
-        const date = clockDate();
-        const zone = mode === 'custom' ? '' : chat?.[side + 'Timezone'];
+        const {date,zone}=authorClock(chat,null,side);
         if (mode === 'fuzzy') {
             const hour = Number(formatClock(date, zone, 'en-GB', { hour: 'numeric', hourCycle: 'h23' }));
             const period = hour < 6 ? '凌晨' : hour < 12 ? '上午' : hour < 14 ? '中午' : hour < 18 ? '下午' : '晚上';
@@ -928,5 +947,5 @@ const MiuApi = (() => {
         applyModel(value('iosModelManual'));
     });
 
-    return { open, back, hydrate, speechContext, speechBookMatches, createCallSpeech, endpoint, request, getAuxRoute, messageVoice, minimaxSpeech, generateImage, imageReady, timeMode, messageTime, timeDescription, escapeHtml };
+    return { open, back, hydrate, speechContext, speechBookMatches, createCallSpeech, endpoint, request, getAuxRoute, messageVoice, minimaxSpeech, generateImage, imageReady, timeMode, authorClock, localStamp, messageTime, timeDescription, escapeHtml };
 })();
