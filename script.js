@@ -4228,6 +4228,8 @@ const hasRelativeCard = chat.messages.some(m => m.type === 'relative_card' && !m
     systemPrompt += window.PhoneVisit?.context(chat) || '';
     const reactionRequest = window.MessageReactions?.prepare(chat);
     if (reactionRequest?.prompt) systemPrompt += reactionRequest.prompt;
+    const moodPlan = !isRegenerate && window.MoodLife?.plan(chat);
+    if (moodPlan) systemPrompt += moodPlan.prompt;
     const messagesPayload = MiuWorldBook.payload(wbData.slots, systemPrompt, contextMsgs);
 
     // ★★★ 修复点：这里补上了丢失的 try {  ★★★
@@ -4829,6 +4831,9 @@ const blockMatch = mainText.match(/\[\s*BLOCK_USER\s*\]/i);
             if(blockMatch){await window.MiuContacts?.service.setBlock(chat.id,'role',true);break;}
         }
         chat.lastSeenMomentTime = Date.now();
+        if (moodPlan && parsedObj.heartVoice && parsedObj.replies?.length) {
+            window.MoodLife?.apply(chat, moodPlan, parsedObj.moodLife);
+        }
         saveData();
         if(!isRegenerate) window.PhoneVisit?.offer(chat,parsedObj.phoneVisit);
 
@@ -8279,6 +8284,8 @@ if (typeof getVirtualTimePrompt === 'function') {
     }
 
     systemPrompt += window.WechatMoments?.aiPrompt(chat) || '';
+    const moodPlan = source === 'life' && window.MoodLife?.plan(chat, true);
+    if (moodPlan) systemPrompt += moodPlan.prompt;
     try {
         const response = await fetch(`${endpoint}/chat/completions`, {
             method: 'POST',
@@ -8303,6 +8310,11 @@ if (typeof getVirtualTimePrompt === 'function') {
 
         const result = JSON.parse(resultRaw);
         if (source === 'life' && !window.ChatDetails?.proactiveEnabled(chat)) return;
+        if (result.action === 'MOOD' || result.action === 'POST') {
+            const data = result.action === 'POST' ? {kind:'moment', text:result.content, pinned:result.pinned} : result.moodLife;
+            if (window.MoodLife?.apply(chat, moodPlan, data, true)) await saveData();
+            return;
+        }
         if (['PIN','UNPIN'].includes(result.action)) { await window.WechatMoments?.applyAiDecision(chat,result); return; }
 
         // ============================
@@ -8413,30 +8425,7 @@ else if (mainText.includes('photo-msg-img')) desc = "[照片]";
                 }
             }
         }
-        // 2. POST (发动态)
-        else if (result.action === 'POST' && result.content) {
-            const aiHandle = `@${chat.name}`; 
-            const newMoment = {
-                id: Date.now(),
-                userId: chat.id,
-                userName: chat.name,
-                userAvatar: chat.avatar,
-                handle: aiHandle,
-                time: '刚刚',
-                content: result.content,
-                images: [],
-                likes: 0, isLiked: false, comments: []
-            };
-            await window.WechatMoments?.applyAiDecision(chat,result,newMoment);
-            momentList.unshift(newMoment);
-            chat.lastMomentTime = Date.now();
-            await db.chats.put(chat); 
-            if(typeof saveMomentsToDB === 'function') saveMomentsToDB();
-            if(typeof renderMomentFeed === 'function') renderMomentFeed();
-            console.log(`[自主行为] ${chat.name} 发圈: ${result.content}`);
-            if (typeof showNotification === 'function') showNotification(chat, `发布了新动态: ${result.content}`);
-        } 
-
+        // 视频通话
         else if (result.action === 'VIDEO_CALL') {
     console.log(`[自主行为] ${chat.name} 发起视频通话`);
     const now = new Date();
