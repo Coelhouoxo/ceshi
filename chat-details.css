@@ -93,3 +93,10 @@
 .cs-book-preset small{font-size:12px;color:#8e8e93;margin-top:5px}
 #csRoot .cs-books-use{min-height:44px;padding:9px 16px;border-radius:22px;background:#eef5ff;color:#007aff;flex:none}
 #csRoot .cs-books-action{display:block;width:100%;text-align:left;min-height:52px;padding:16px;color:#007aff;border-top:.5px solid #eee;line-height:1.5;overflow-wrap:anywhere}
+
+#csRoot .cs-book-toggle{display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0;overflow-wrap:anywhere;font:inherit;font-weight:600;background:none;border:0;padding:12px 0;color:inherit}
+#csRoot .cs-book-toggle:before{content:'';width:7px;height:7px;flex:none;border:solid #888a90;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+#csRoot .cs-book-toggle[aria-expanded=true]:before{transform:rotate(45deg)}
+#csRoot .cs-book-check small{color:#808189;font-size:13px;font-variant-numeric:tabular-nums}
+#csRoot .cs-book-items{padding-left:18px}
+#csRoot .cs-book-items[hidden]{display:none}

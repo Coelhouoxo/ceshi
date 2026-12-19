@@ -67,17 +67,23 @@
   if(!window.mammoth)throw Error('Word读取组件未加载，请稍后重试');
   const result=await mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()}),doc=new DOMParser().parseFromString(result.value,'text/html'),rows=[];
   for(const block of doc.querySelectorAll('p,li,h1,h2,h3')){
+   if(block.matches('li')&&block.querySelector('p'))continue;
    const text=block.textContent.trim(),parsed=M.parse(text);rows.push(...parsed.filter(r=>M.source(r.src)));
    for(const img of block.querySelectorAll('img'))rows.push({name:text||img.alt||'表情 '+(rows.length+1),src:img.getAttribute('src')});
-   for(const a of block.querySelectorAll('a[href]'))if(M.source(a.getAttribute('href')))rows.push({name:a.textContent||text,src:a.getAttribute('href')});
+   for(const a of block.querySelectorAll('a[href]')){
+    const src=M.source(a.getAttribute('href'));
+    if(!src||parsed.some(r=>M.source(r.src)===src))continue;
+    const label=a.textContent.trim();
+    rows.push({name:M.source(label)?text.replace(label,'').trim():label||text,src});
+   }
   }return rows;
  }
  function batch(){
   draft=[];const card=shell('批量导入'),file=field(card,'选择图片或文件','','file');file.multiple=true;file.accept='image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,.txt,.json,.docx';const pasted=field(card,'或粘贴链接列表','','textarea');pasted.placeholder='每行一项：名称:图片链接\n也可以直接粘贴JSON列表';const target=category(card,''),status=make('p','expression-status'),preview=make('div','expression-import-preview');status.setAttribute('role','status');card.append(status,preview);
   let reading=false;
-  const draw=()=>{preview.replaceChildren();draft.slice(0,200).forEach((row,i)=>{const n=make('div','expression-import-row');n.append(image(row.src));const input=make('input');input.value=row.name;input.setAttribute('aria-label','第'+(i+1)+'项名称');input.oninput=()=>row.name=input.value;n.append(input,button('移除',()=>{draft.splice(i,1);draw();}));preview.append(n);});};
-  file.onchange=async()=>{const files=[...file.files];const token=++uploadToken;reading=true;draft=[];preview.replaceChildren();if(files.length>200||files.reduce((sum,f)=>sum+f.size,0)>64*1024*1024){status.textContent='每批最多200个文件，总大小不超过64MB';reading=false;return;}status.textContent='正在读取…';try{let rows=[];for(const f of files){if(/^image\//i.test(f.type))rows.push({name:f.name.replace(/\.[^.]+$/,''),src:await readImage(f)});else rows.push(...await documentRows(f));if(token!==uploadToken)return;}draft=rows.map(r=>M.normalize(r)).filter(r=>r.src);if(draft.length>500)throw Error('每批最多500个表情，请分批导入');draw();status.textContent='已读取 '+draft.length+' 项，可修改名称后保存';}catch(e){if(token===uploadToken){draft=[];status.textContent=e.message;}}finally{if(token===uploadToken)reading=false;}};
-  submit(card,'确认导入',async()=>{if(reading)throw Error('文件还在读取，请稍候');const rows=[...draft,...M.parse(pasted.value)];if(rows.length>500)throw Error('每批最多500个表情');const result=M.merge(read(),rows,target.value.trim());if(!result.added)throw Error('没有可导入的新表情，请检查格式或重复项');await persist(result.items);overlay.hidden=true;group='all';paint();notice('已导入 '+result.added+' 项'+(result.duplicate?'，跳过重复 '+result.duplicate+' 项':'')+(result.invalid?'，无效 '+result.invalid+' 项':''));});
+  const draw=()=>{preview.replaceChildren();draft.forEach((row,i)=>{const n=make('div','expression-import-row');n.append(image(row.src));const input=make('input');input.value=row.name;input.setAttribute('aria-label','第'+(i+1)+'项名称');input.oninput=()=>row.name=input.value;n.append(input,button('移除',()=>{draft.splice(i,1);draw();status.textContent='待导入 '+draft.length+' 项';}));preview.append(n);});};
+  file.onchange=async()=>{const files=[...file.files];const token=++uploadToken;reading=true;draft=[];preview.replaceChildren();if(files.length>200||files.reduce((sum,f)=>sum+f.size,0)>64*1024*1024){status.textContent='每批最多200个文件，总大小不超过64MB';reading=false;return;}status.textContent='正在读取…';try{let rows=[];for(const f of files){if(/^image\//i.test(f.type))rows.push({name:f.name.replace(/\.[^.]+$/,''),src:await readImage(f)});else rows.push(...await documentRows(f));if(token!==uploadToken)return;}draft=M.merge([],rows).items;if(draft.length>500)throw Error('每批最多500个表情，请分批导入');draw();status.textContent='已读取 '+draft.length+' 项，可修改名称后保存';}catch(e){if(token===uploadToken){draft=[];status.textContent=e.message;}}finally{if(token===uploadToken)reading=false;}};
+  submit(card,'确认导入',async()=>{if(reading)throw Error('文件还在读取，请稍候');const rows=[...draft,...M.parse(pasted.value)];const result=M.merge(read(),rows,target.value.trim());if(result.added>500)throw Error('每批最多500个表情');if(!result.added)throw Error('没有可导入的新表情，请检查格式或重复项');await persist(result.items);overlay.hidden=true;group='all';paint();notice('已导入 '+result.added+' 项'+(result.duplicate?'，跳过重复 '+result.duplicate+' 项':'')+(result.invalid?'，无效 '+result.invalid+' 项':''));});
  }
  function move(){if(!selection.size)return;const card=shell('移动分组'),target=category(card,'');submit(card,'移动 '+selection.size+' 个表情',async()=>{const category=target.value.trim()||'默认';await persist(read().map(s=>selection.has(s.id)?{...s,category}:s));overlay.hidden=true;selection.clear();manage=false;group=category==='默认'?'ungrouped':category;paint();notice('分组已更新');});}
  function remove(){if(!selection.size)return;const card=shell('删除表情');card.append(make('p','expression-copy','将删除选中的 '+selection.size+' 个表情。已经发送的聊天记录不会改变。'));submit(card,'删除这 '+selection.size+' 项',async()=>{await persist(read().filter(s=>!selection.has(s.id)));overlay.hidden=true;selection.clear();paint();notice('已删除所选表情');});}

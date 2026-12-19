@@ -331,3 +331,12 @@ body:has(#forumPage.x-forum:not([hidden])) #musicToast.mu-toast{top:auto!importa
 #xForumRoot[data-route=scene] main>.x-row:last-of-type{border-radius:0 0 12px 12px}
 #xForumRoot[data-route=scene] main>.x-section{margin:5cqw 4.4cqw 0;padding:4.4cqw 0;border-top:1px solid var(--x-line);border-bottom:none}
 #xForumRoot[data-route=scene] main>.x-section p{line-height:1.76;overflow-wrap:anywhere}
+
+/* Text-only pictures share a compact thumbnail in the feed, detail and quotes. */
+#xForumRoot .x-photo-note{display:flex;align-items:center;gap:12px;max-width:100%;margin-top:10px;text-align:left;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+#xForumRoot .x-photo-note img{display:block;flex:none;width:min(28vw,112px);height:auto;aspect-ratio:1;border-radius:12px;border:1px solid var(--x-line)}
+#xForumRoot .x-photo-note span{font-size:.91em;line-height:1.55;color:var(--x-muted,inherit);min-width:0}
+#xForumRoot .x-quote .x-photo-note img{width:min(21vw,76px)}
+#xForumRoot .x-quote .x-photo-note span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#xForumRoot :is(.x-post,.x-detail) .x-media-grid:not(.x-multi) img{max-height:min(52vw,245px);object-fit:contain}
+#xForumRoot .x-quote .x-quoted-image{width:auto;max-width:100%;max-height:112px;object-fit:contain}

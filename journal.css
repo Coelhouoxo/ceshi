@@ -90,10 +90,13 @@
 .jr #offline-msg-input::placeholder{color:#8f8f92}
 .jr #jr-send{width:36px}
 .jr #jr-send .jr-icon{width:25px;height:25px}
-#offline-setup-overlay.jr{z-index:50001!important;transform:none;visibility:hidden;pointer-events:none;justify-content:flex-end;align-items:center;background:#0005!important;opacity:0;transition:opacity .2s,visibility .2s}
-#offline-setup-overlay.jr.active{visibility:visible;opacity:1;pointer-events:auto}
-.jr-sheet{display:flex;flex-direction:column;background:#fafafa;width:min(100%,680px);height:min(100%,max(570px,72dvh));border-radius:17px 17px 0 0;overflow:hidden;transform:translateY(100%);transition:transform .24s}
-.active .jr-sheet{transform:none}
+/* Keep the scrim separate so fading it never flattens the scrolling sheet. */
+#offline-setup-overlay.jr{z-index:50001!important;transform:none;visibility:hidden;pointer-events:none;justify-content:flex-end;align-items:center;background:transparent!important;transition:visibility 0s .22s;isolation:isolate}
+#offline-setup-overlay.jr.active{visibility:visible;pointer-events:auto;transition-delay:0s}
+#offline-setup-overlay.jr:before{content:'';position:absolute;inset:0;background:#0005;opacity:0;transition:opacity .2s;pointer-events:none}
+#offline-setup-overlay.jr.active:before{opacity:1}
+.jr-sheet{display:flex;flex-direction:column;background:#fafafa;width:min(100%,680px);height:min(100%,max(570px,72dvh));border-radius:17px 17px 0 0;overflow:hidden;transform:translate3d(0,100%,0);transition:transform .22s ease-out}
+#offline-setup-overlay.active .jr-sheet{transform:translate3d(0,0,0)}
 .jr-sheet:before{content:'';width:40px;height:5px;flex:none;background:#bdbdbd;border-radius:6px;margin:8px auto 4px}
 .jr-sheet>header{position:relative;min-height:48px;justify-content:center}
 .jr-sheet header b{font-size:19px;color:#161616}
@@ -113,7 +116,7 @@
 .jr-sheet [data-page] small{font-size:16px}
 #offline-setup-overlay.jr main .jr-list #jr-limit{color:#707070;width:auto;margin-left:auto}
 .jr:not(.active)#offline-chat-overlay{pointer-events:none}
-@media(prefers-reduced-motion:reduce){.jr-sheet,#offline-setup-overlay.jr{transition:none}}
+@media(prefers-reduced-motion:reduce){.jr-sheet,#offline-setup-overlay.jr,#offline-setup-overlay.jr:before{transition:none}}
 
 #offline-setup-overlay .jr-sheet{background:#f3f3f7;border-radius:24px 24px 0 0;height:min(100%,max(570px,85dvh))}
 #offline-setup-overlay .jr-sheet header b{font-size:18px;font-weight:650}
