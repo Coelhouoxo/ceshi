@@ -196,8 +196,15 @@
   const time=item.localTime||'';
   const label=node('span','SCENE  '+String(number).padStart(2,'0'),'sc-no');
   const title=node('strong',item.title||item.mood||'未命名片段');
+  if(Array.from(title.textContent).length>7)title.classList.add('sc-long');
   const stamp=node('span',[date.replaceAll('-','.'),time].filter(Boolean).join('  '),'sc-date');
-  head.append(label,title,stamp);
+  const art=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  art.setAttribute('viewBox','0 0 124 88');art.setAttribute('class','sc-art');art.setAttribute('aria-hidden','true');
+  art.innerHTML=`<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+   <path d="M9 72C38 79 118 28 106 17C95 6 4 54 12 70C19 83 103 36 110 20"/>
+   <path d="M50 56C41 42 35 28 45 29C53 30 57 39 57 39C66 14 86 9 77 28C71 43 56 50 50 56" stroke-width="2.2"/>
+   </g><path fill="currentColor" d="M88 43Q88 55 99 55Q88 55 88 67Q87 55 77 55Q87 55 88 43M29 13Q29 21 36 21Q29 21 29 29Q28 21 22 21Q28 21 29 13M105 45L106 49 110 50 106 51 105 55 104 51 100 50 104 49Z"/>`;
+  head.append(art,label,title,stamp);
   if(item.mood&&item.title)head.append(node('small',item.mood,'sc-mood'));
   for(const line of String(item.content||'').split(/\n+/)){
    if(!line.trim())continue;
@@ -212,7 +219,7 @@
    aside.append(node('small','心声'),node('p',item.aside));
    body.append(aside);
   }
-  body.append(node('div','◆','sc-end'));
+
   entry.append(head,body);return entry;
  }
  function draw(c){
