@@ -336,3 +336,10 @@
 #musicApp[data-mu-playing=true] .mu-session-wave i{animation-play-state:running}
 @keyframes mu-session-pulse{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){#musicApp .mu-session-wave i{animation:none}}
+
+#musicApp .mu-local-list{position:relative;min-width:0}
+#musicApp .mu-local-list .mu-tile{width:100%}
+#musicApp .mu-local-list small{padding-right:46px}
+#musicApp .mu-list-delete{position:absolute;right:0;bottom:-8px;min-width:44px;min-height:34px;font-size:13px;border:0;background:none;color:#d52c3a}
+.mu-list-remove{color:#d52c3a!important;background:none;border:none;display:block;margin:6px auto;padding:10px 14px;font-size:15px}
+@media(prefers-color-scheme:dark){#musicApp .mu-list-delete,.mu-list-remove{color:#ff6961!important}}

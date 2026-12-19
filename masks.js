@@ -29,18 +29,21 @@
  };
  window.toggleMaskListEdit=()=>{editingList=!editingList;renderMaskList();};
  window.openUserMaskPage=()=>{editingList=false;byId('userMaskPage').classList.add('active');renderMaskList();};
- function openEditor(mask){
+ let afterSave=null;
+ function openEditor(mask,done=null,seed=null){
+  afterSave=done;
   captureFocus();editingMaskId=mask?.id ?? null;
   byId('maskEditorTitle').textContent=mask?'编辑面具':'新建面具';byId('addMaskModal').querySelector('.btn-confirm-modal').textContent=mask?'保存':'完成';
-  byId('newMaskName').value=mask?.name || '';byId('newMaskPersona').value=mask?.persona || '';
-  byId('newMaskAvatar').src=mask?.avatar || defaultAvatar;byId('newMaskAvatar').onerror=()=>{byId('newMaskAvatar').src=defaultAvatar;};
+  byId('newMaskName').value=mask?.name||seed?.userRealName||'';byId('newMaskPersona').value=mask?.persona||seed?.userPersona||'';
+  if(done)byId('addMaskModal').querySelector('.btn-confirm-modal').textContent='保存并使用';
+  byId('newMaskAvatar').src=mask?.avatar || seed?.userAvatar || defaultAvatar;byId('newMaskAvatar').onerror=()=>{byId('newMaskAvatar').src=defaultAvatar;};
   byId('maskEditorDelete').hidden=!mask;formError();byId('addMaskModal').style.display='flex';byId('addMaskModal').classList.add('show');
   byId('addMaskModal').querySelector('.mask-editor-scroll').scrollTop=0;
  }
  window.openAddMaskModal=()=>openEditor(null);
  window.editMask=id=>{const mask=userMasks.find(item=>String(item.id)===String(id));if(mask)openEditor(mask);};
- window.closeAddMaskModal=()=>{byId('addMaskModal').style.display='none';byId('addMaskModal').classList.remove('show');hideMaskAvatarMenu();closeMaskLinkDialog();editingMaskId=null;restoreFocus();};
- let saving=false;
+ window.closeAddMaskModal=()=>{if(saving&&!afterCommit)return;afterSave=null;byId('addMaskModal').style.display='none';byId('addMaskModal').classList.remove('show');hideMaskAvatarMenu();closeMaskLinkDialog();editingMaskId=null;restoreFocus();};
+ let saving=false,afterCommit=false;
  window.confirmSaveMask=async()=>{
   if(saving)return;const name=byId('newMaskName').value.trim();if(!name){formError('请填写面具姓名');byId('newMaskName').focus();return;}
   const button=byId('addMaskModal').querySelector('.btn-confirm-modal');saving=true;button.disabled=true;formError();
@@ -48,16 +51,18 @@
    const id=editingMaskId ?? Date.now();const previous=userMasks.find(item=>item.id===id);
    const mask={...previous,id,name,persona:byId('newMaskPersona').value.trim(),avatar:byId('newMaskAvatar').src};
    await db.userMasks.put(mask);const index=userMasks.findIndex(item=>item.id===id);if(index<0)userMasks.push(mask);else userMasks[index]=mask;
-   renderMaskList();closeAddMaskModal();
+   const apply=afterSave;renderMaskList();afterCommit=true;closeAddMaskModal();afterCommit=false;apply?.(mask);
   }catch{formError('保存失败，请重试');}finally{saving=false;button.disabled=false;}
  };
+ window.saveUserMaskPreset=(seed,done)=>openEditor(null,done,seed);
+ window.createMaskForChar=()=>{closeMaskSelector();openEditor(null,mask=>selectMaskForChar(mask));};
  window.openMaskSelectorForChar=()=>{captureFocus();selectedId=tempSelectedMaskId;renderSelection();byId('maskSelectorModal').style.display='flex';};
  function renderSelection(){
   const list=byId('maskSelectorList');list.replaceChildren();
   [null,...userMasks].forEach(mask=>{
    const button=document.createElement('button');button.type='button';button.className='mask-select-option';button.setAttribute('role','radio');const selected=String(selectedId ?? '')===String(mask?.id ?? '');button.setAttribute('aria-checked',String(selected));
    button.append(avatar(mask),copy(mask,!mask));const check=document.createElement('span');check.className='mask-select-check';check.textContent=selected?'✓':'';check.setAttribute('aria-hidden','true');button.append(check);
-   button.onclick=()=>{selectedId=mask?.id ?? null;renderSelection();};list.append(button);
+   button.onclick=()=>selectMaskForChar(mask);list.append(button);
   });
  }
  window.closeMaskSelector=()=>{byId('maskSelectorModal').style.display='none';restoreFocus();};

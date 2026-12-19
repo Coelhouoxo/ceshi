@@ -9,7 +9,7 @@
 <!-- 核心：沉浸式状态栏 -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#FDEFF2">
+<meta name="theme-color" content="#ffffff">
 
     
     <!-- 外部库 -->
@@ -18,7 +18,7 @@
     <script src="vendor-forage.js?v=1.10.0"></script>
     <script async src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <!-- 引入样式文件 -->
-     <link rel="manifest" href="manifest.json?v=7">
+     <link rel="manifest" href="manifest.json?v=8">
     <link rel="stylesheet" href="style.css?layout=1">
     <link rel="stylesheet" href="conversation.css?v=22&layout=1">
     <link rel="stylesheet" href="x-forum.css?v=4" data-keep-color><link rel="stylesheet" href="x-reference.css?v=1" data-keep-color><link rel="stylesheet" href="x-controls.css?v=5" data-keep-color>
@@ -37,7 +37,10 @@
     <link rel="stylesheet" href="chat-details.css?v=4&layout=1">
     <link rel="stylesheet" href="heart-voice.css?v=5&layout=1">
 <link rel="stylesheet" href="mcp/ios.css?v=4&layout=1">
-<link rel="stylesheet" href="couple-pages.css?v=9&layout=1"><link rel="stylesheet" href="wallet-native.css?v=6&layout=1"><link rel="stylesheet" href="commerce.css?v=3&layout=1"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=3"><link rel="stylesheet" href="chat-surfaces.css?v=5"><link rel="stylesheet" href="sticker-library.css?v=2"><link rel="stylesheet" href="contacts.css?v=4"></head>
+<link rel="stylesheet" href="couple-pages.css?v=9&layout=1"><link rel="stylesheet" href="wallet-native.css?v=6&layout=1"><link rel="stylesheet" href="commerce.css?v=3&layout=1"><link rel="stylesheet" href="chat-cards.css?v=2"><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="worldbook.css?v=3"><link rel="stylesheet" href="chat-surfaces.css?v=5"><link rel="stylesheet" href="sticker-library.css?v=2"><link rel="stylesheet" href="contacts.css?v=4">
+    <link rel="stylesheet" href="journal.css?v=7">
+    <style>#offline-setup-overlay.jr:not(.active){visibility:hidden}</style>
+</head>
 <body>
     <div class="phone-frame" id="phoneFrame">
         <main class="miu-home" aria-label="小手机桌面">
@@ -1340,7 +1343,7 @@
     <script data-cfasync="false" src="script.js?v=journal3"></script>
     <link rel="stylesheet" href="music-chat.css?v=5" data-keep-color>
     <link rel="stylesheet" href="music-app.css?v=3&layout=1" data-keep-color>
-    <link rel="stylesheet" href="music-approved.css?v=18&layout=1" data-keep-color>
+    <link rel="stylesheet" href="music-approved.css?v=19&layout=1" data-keep-color>
     <link rel="stylesheet" href="liquid-glass.css?v=4" data-keep-color>
     <link rel="stylesheet" href="floating-controls.css?v=3&layout=1" data-keep-color>
     <script defer src="floating-controls.js?v=5"></script>
@@ -1350,7 +1353,7 @@
     <script defer src="music-gateway.js?v=4"></script>
     <script defer src="music-icons.js?v=4"></script>
     <script defer src="music-contrast.js?v=3"></script>
-    <script defer src="music-app.js?v=21"></script>
+    <script defer src="music-app.js?v=22"></script>
     <script data-cfasync="false" src="api-settings.js?v=worldbook-1" defer></script>
     <script src="image-workshop.js?v=4" defer></script>
     <script src="desktop-icons.js?v=6" defer></script>
@@ -1362,10 +1365,10 @@
     <script src="settings-hub.js?v=2" defer></script>
     <script src="font-manager.js?v=1" defer></script>
     <script src="app-fixes.js?v=1" defer></script>
-    <script src="masks.js?v=1" defer></script>
+    <script src="masks.js?v=2" defer></script>
     <script src="diary.js?v=2" defer></script>
     <script src="moments.js?v=3a" defer></script>
-    <script src="chat-details.js?v=10" defer></script>
+    <script src="chat-details.js?v=11" defer></script>
 <div class="glass-popup-overlay" id="glassPopup">
     <div class="glass-popup-box">
         <div class="glass-popup-title" id="glassTitle">标题</div>
@@ -2032,7 +2035,7 @@
  </div>
 </div>
 <div id="maskSelectorModal" class="wb-modal-overlay mask-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="maskSelectorTitle" onclick="if(event.target===this)closeMaskSelector()">
- <section class="mask-sheet"><div class="mask-sheet-handle"></div><header class="mask-sheet-header"><h2 id="maskSelectorTitle">选择面具</h2><button type="button" class="mask-glass mask-close" onclick="closeMaskSelector()" aria-label="关闭面具选择">×</button></header><div id="maskSelectorList" class="mask-select-list" role="radiogroup" aria-label="面具"></div><button type="button" class="mask-sheet-done" onclick="confirmMaskSelection()">完成</button></section>
+ <section class="mask-sheet"><div class="mask-sheet-handle"></div><header class="mask-sheet-header"><h2 id="maskSelectorTitle">选择面具</h2><button type="button" class="mask-glass mask-close" onclick="closeMaskSelector()" aria-label="关闭面具选择">×</button></header><div id="maskSelectorList" class="mask-select-list" role="radiogroup" aria-label="面具"></div><button type="button" class="mask-sheet-done" onclick="createMaskForChar()">＋ 新建面具并使用</button></section>
 </div>
 <div id="maskAvatarMenu" class="mask-sheet-overlay" role="dialog" aria-modal="true" aria-label="更换头像" onclick="if(event.target===this)hideMaskAvatarMenu();event.stopPropagation()">
  <div class="mask-avatar-sheet"><div class="mask-avatar-options"><p>更换头像</p><button type="button" onclick="triggerMaskAvatarFile(event)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 5"/></svg>从相册选择</button><button type="button" onclick="changeMaskAvatarByLink(event)"><svg viewBox="0 0 24 24"><path d="m10 13 4-4M8 15l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 3 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0)"/></svg>使用图片链接</button></div><button type="button" class="mask-avatar-cancel" onclick="hideMaskAvatarMenu()">取消</button></div>
@@ -2323,11 +2326,10 @@
 <script src="mcp/view-base.js?v=3"></script>
 <script src="mcp/view.js?v=4"></script>
 <script src="mcp/app.js?v=4"></script>
-<script src="account-flow.js?v=5"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6a"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=2"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=3"></script><script src="sticker-library.js?v=4"></script><script src="contact-link-model.js?v=2"></script><script src="contacts.js?v=3"></script></body>
+<script src="account-flow.js?v=5"></script><script src="couple-pages.js?v=10"></script><script src="commerce-model.js?v=4"></script><script src="wallet-payments.js?v=4"></script><script src="family-cards.js?v=2"></script><script src="wallet-native.js?v=6a"></script><script src="commerce.js?v=4"></script><script src="white-theme.js?v=2"></script><script src="chat-surfaces.js?v=2"></script><script src="sticker-model.js?v=3"></script><script src="sticker-library.js?v=5"></script><script src="contact-link-model.js?v=2"></script><script src="contacts.js?v=3"></script></body>
 <link rel="stylesheet" href="visit.css?v=3">
 <script src="visit.js?v=3"></script>
 <link rel="stylesheet" href="storage-ui.css?v=3">
-<link rel="stylesheet" href="journal.css?v=7">
 <script src="journal.js?v=6"></script>
 <script src="locale.js?v=2"></script>
 <script src="storage-ui.js?v=2"></script>
