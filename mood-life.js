@@ -2,7 +2,53 @@
 (() => {
  'use strict';
  const kinds={moment:'定时发布',onChat:'聊天触发',quiet:'安静时段',diary:'主动写日记',scene:'主动写小剧场'};
- const hints={moment:'朋友圈可见。用生活化短句分享感受，隐去私聊原文、姓名和隐私。',diary:'仅写入自己的日记。用第一人称写下具体细节和没说出口的话。',scene:'只在心声展示。写一段想象中的小剧场，有动作和对白，不当成真实经历。'};
+ const hints={moment:'朋友圈可见。用生活化短句分享感受，隐去私聊原文、姓名和隐私。',diary:'仅写入自己的日记。用第一人称写下具体细节和没说出口的话。'};
+ function storyPrompt(c){
+  const recent=(c.moodScenes||[]).slice(-5).map(x=>[x.tag,x.title,x.content?.slice(0,30)]);
+  return `小剧场是独立的虚构文字番外，不影响现实聊天与记忆。有灵感才写，可一次写1至3篇，每篇单独放入 moodLife，宁缺毋滥。对象为 {"kind":"scene","title":"短篇名","tag":"自拟题材","text":"分段的完整小说正文"}。
+没有题材清单。可以把两个人放在平行世界，也可以只写此时生活的另一种可能。自由改变年代、身份、叙述者、篇幅、节奏和结局。若选择R18亲密题材，仅限明确为成年且双方自愿的角色，标为R18。根据人物关系自然选择，不必每次写爱情。
+让读者从一句话或一个动作认出角色。写具体发生的事，给每篇一个独有的细节。可轻可重，可长可短，不套固定开头、反转或收尾。正文用自然段，直接引语用中文双引号，不写栏目、帖子、聊天记录、人物状态、心声、日记、分析或感想。不复述本轮内容。每篇约100至400字，同轮多篇总计尽量不超过600字。各篇在设定和冲突上拉开距离，不能是同一情节换皮。以下仅为近期作品资料，请避开相似桥段和题名：${JSON.stringify(recent)}。`;
+ }
+ function normalize(s){
+  return typeof s==='string'?s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,''):'';
+ }
+ function overlaps(a,b){
+  const n=Math.min(a.length,b.length);
+  if(!n)return false;
+  if(a===b)return true;
+  if(n<6)return false;
+  if(a.includes(b)||b.includes(a))return true;
+  if(n<10)return false;
+  if(a.length>b.length)[a,b]=[b,a];
+  const grams=new Set();
+  for(let i=0;i<b.length-2;i++)grams.add(b.slice(i,i+3));
+  let hit=0;
+  for(let i=0;i<a.length-2;i++)if(grams.has(a.slice(i,i+3)))hit++;
+  return hit/(n-2)>.62;
+ }
+ function makeScene(c,row,data,result){
+  const title=clean(row.title,36),content=clean(row.text,1800),tag=clean(row.tag,14);
+  if(!content||/<[^>]+>|https?:\/\//i.test([title,tag,content].join(' ')))return;
+  const past=c.moodScenes||[];
+  if(past.some(x=>(title&&normalize(x.title)===normalize(title))||normalize(x.content)===normalize(content)))return;
+  const prior=[];
+  for(const v of [result?.heartVoice,c.currentHeartVoice,...(c.heartVoiceHistory||[]).slice(-10).map(x=>x.voice)]){
+   if(v)prior.push(v.content,v.mutter,v.quote,v.bottomText);
+  }
+  for(const x of past.slice(-15))prior.push(x.content,...(x.items||[]).map(y=>y.line));
+  for(const m of (c.messages||[]).slice(-8))if(typeof m.text==='string'&&m.text.length<8000)prior.push(m.text);
+  for(const d of (c.diaryEntries||[]).slice(-3))prior.push(d.content);
+  for(const x of data)if(x?.kind==='diary')prior.push(x.text);
+  const blocked=prior.map(normalize).filter(Boolean);
+  if(blocked.some(s=>normalize(title)===s))return;
+  const key=normalize(content);
+  if(!key||blocked.some(s=>overlaps(key,s)))return;
+  for(const line of content.split(/\n+/)){
+   const part=normalize(line);
+   if(part.length>=12&&blocked.some(s=>overlaps(part,s)))return;
+  }
+  return {title,tag,content};
+ }
  const clean=(s,n)=>typeof s==='string'&&!/^(?:\.{3}|待生成|null|undefined|无)$/i.test(s.trim())?s.trim().slice(0,n):'';
  const settings=c=>c.moodSettings||{};
  const enabled=c=>Object.keys(kinds).filter(k=>k!=='quiet'&&settings(c)[k]===true);
@@ -35,13 +81,16 @@
   const onChat=settings(c).onChat&&!quiet(settings(c),MiuApi.localStamp(c).localTime);
   if(!allowed.length&&!onChat)return null;
   let prompt='\n【主动生活】照常生成 replies 和 heartVoice。';
-  if(allowed.length)prompt+='根据本轮心声自主决定下列创作，通常留空，也可同时写，每种最多一次。顶层 moodLife 默认为 []，有内容时放入 {"kind":"下列英文类型","text":"正文，最多450字","mood":"心情"}。\n'+allowed.map(k=>k+'：'+hints[k]).join('\n');
+  const scene=allowed.includes('scene')?storyPrompt(c):null;
+  if(allowed.length)prompt+='创作完全可选，通常留空。顶层 moodLife 默认为 []，日记最多一篇。';
+  if(allowed.includes('diary'))prompt+='日记格式 {"kind":"diary","text":"正文，最多450字","mood":"心情"}。'+hints.diary;
+  if(scene)prompt+='\n'+scene;
   if(onChat)prompt+='\n结合本轮对话和心情判断自己是否真的想发朋友圈。仅在有分享冲动时把顶层字段 wantsMoment 设为 true，通常为 false。不要在本次回复中生成动态正文。';
   return {allowed,revision:c.contactRevision||0,onChat,prompt:prompt+'\n'};
  }
  function afterReply(c,request,result){
   if(!request||request.revision!==(c.contactRevision||0)||!eligible(c))return;
-  apply(c,request,result.moodLife);
+  apply(c,request,result.moodLife,result);
   if(request.onChat&&result.wantsMoment===true)publish(c,'onChat');
  }
  async function publish(c,mode){
@@ -60,12 +109,14 @@
    if(settings(c)===s&&eligible(c)&&(!auto||!document.hidden))await triggerAiSocialAction(c,'moment',request);
   }catch(e){console.warn('动态未发布',e)}finally{pending.delete(c)}
  }
- function apply(c,request,data){
+ function apply(c,request,data,result){
   if(!request||!eligible(c)||request.revision!==(c.contactRevision||0))return false;
   const seen=new Set(),now=Date.now(),stamp=MiuApi.localStamp(c);
-  for(const row of (Array.isArray(data)?data:[data]).slice(0,2)){
+  const batch=(Array.isArray(data)?data:[data]).slice(0,8);
+  let stories=0;
+  for(const row of batch){
    const kind=row?.kind,text=clean(row?.text,1800);
-   if(!request.allowed.includes(kind)||!settings(c)[request.mode||kind]||seen.has(kind)||!text||/<[^>]+>/.test(text))continue;
+   if(!request.allowed.includes(kind)||!settings(c)[request.mode||kind]||(kind==='scene'?stories>=3:seen.has(kind))||!text||/<[^>]+>/.test(text))continue;
    if(kind==='moment'){
     if(request.config!==settings(c)||quiet(settings(c),stamp.localTime))continue;
     if(request.mode==='moment'&&(document.hidden||slot(c,stamp)!==request.key))continue;
@@ -75,8 +126,13 @@
     momentList.unshift({id,userId:c.id,userName:c.name,userAvatar:c.avatar,pinned:row.pinned===true,pinnedAt:row.pinned===true?now:0,
      handle:'@'+c.name,...stamp,time:stamp.localDate+' '+stamp.localTime,content:text,images:[],likes:0,isLiked:false,comments:[]});
     globalData.moments=momentList;c.lastMomentCheck=now;
+   }else if(kind==='scene'){
+    const scene=makeScene(c,row,batch,result);
+    if(!scene)continue;
+    stories++;
+    (c.moodScenes??=[]).push({...scene,timestamp:now,...stamp});
    }else{
-    const list=kind==='diary'?(c.diaryEntries??=[]):(c.moodScenes??=[]);
+    const list=c.diaryEntries??=[];
     if(list.some(x=>x.content===text))continue;
     list.push({content:text,timestamp:now,...stamp,mood:clean(row.mood,24)});
    }
@@ -184,17 +240,109 @@
   };
   document.body.append(dialog);dialog.showModal();
  }
- function draw(c){
-  const trigger=document.getElementById('hvLife'),list=document.getElementById('hvView-scenes');
-  trigger.onclick=()=>open(c);
-  trigger.textContent='主动生活 · 动态、日记、小剧场  ›';
-  list.replaceChildren();
-  if(!c.moodScenes?.length)list.append(node('p','还没有小剧场。可在「主动生活」里开启。'));
-  for(const item of [...(c.moodScenes||[])].reverse()){
-   const a=node('article');
-   a.append(node('small',[item.localDate?item.localDate+' '+item.localTime:new Date(item.timestamp).toLocaleString('zh-CN'),item.mood].filter(Boolean).join(' · ')),node('p',item.content));
-   list.append(a);
+ // Deal frames only when a story opens, never for collapsed or hidden entries.
+ let reel=[],previous=[];
+ function dealFrames(){
+  if(!reel.length){
+   const pool=Array.from({length:9},(_,i)=>i);
+   while(pool.length){
+    const choices=reel.length<3?pool.filter(n=>!previous.includes(n)):pool;
+    const n=choices[Math.floor(Math.random()*choices.length)];
+    reel.push(n);
+    pool.splice(pool.indexOf(n),1);
+   }
   }
+  previous=reel.splice(0,3);
+  return previous;
+ }
+ function sceneArt(){
+  const strip=node('span',null,'sc-strip');
+  strip.setAttribute('aria-hidden','true');
+  return strip;
+ }
+ const scenes=document.getElementById('hvView-scenes');
+ function syncFrames(){
+  if(!scenes||scenes.hidden)return;
+  for(const strip of scenes.querySelectorAll('details[open] .sc-strip:empty')){
+   for(const n of dealFrames()){
+    const frame=node('span',null,'sc-frame');
+    frame.style.backgroundPosition=(n%3*50)+'% '+(Math.floor(n/3)*50)+'%';
+    strip.append(frame);
+   }
+  }
+ }
+ if(scenes)new MutationObserver(changes=>{
+  for(const {target,attributeName} of changes){
+   if(attributeName==='open'&&!target.open)target.querySelector('.sc-strip')?.replaceChildren();
+  }
+  syncFrames();
+ }).observe(scenes,{subtree:true,attributes:true,attributeFilter:['open','hidden']});
+ function readerControls(entry,index,total){
+  const bar=node('div',null,'sc-tools');
+  const list=document.getElementById('hvView-scenes');
+  function action(label,icon,run){
+   const b=node('button');b.type='button';b.setAttribute('aria-label',label);b.title=label;
+   if(icon)b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icon}"/></svg>`;
+   else b.textContent='Aa';
+   b.onclick=run;bar.append(b);return b;
+  }
+  function step(delta){
+   const target=delta===1?entry.previousElementSibling:entry.nextElementSibling;
+   if(!target)return;
+   entry.open=false;target.open=true;
+   target.querySelector('summary').focus({preventScroll:true});
+   const scroll=list.closest('.hv-scroll');
+   scroll.scrollTop+=target.getBoundingClientRect().top-scroll.getBoundingClientRect().top-scroll.querySelector('.hv-tabs').offsetHeight-10;
+  }
+  action('上一篇','m15 5-7 7 7 7',()=>step(-1)).disabled=index===1;
+  bar.append(node('span',String(index).padStart(2,'0')+' / '+String(total).padStart(2,'0'),'sc-count'));
+  action('下一篇','m9 5 7 7-7 7',()=>step(1)).disabled=index===total;
+  bar.append(node('i'));
+  const toggle=(key)=>{list.classList.toggle(key);list.querySelectorAll('.'+key+'-btn').forEach(b=>b.setAttribute('aria-pressed',String(list.classList.contains(key))))};
+  for(const [name,key,icon] of [['放大正文','sc-big',''],['夜间阅读','sc-dark','M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z']]){
+   const b=action(name,icon,()=>toggle(key));b.className=key+'-btn';b.setAttribute('aria-pressed',String(list.classList.contains(key)));
+  }
+  return bar;
+ }
+ function sceneEntry(item,number,opened,total){
+  const entry=node('details'),head=node('summary'),body=node('article',null,'sc-story');
+  entry.open=opened;
+  const date=item.localDate||new Date(item.timestamp).toLocaleDateString('zh-CN');
+  const stamp=[date.replaceAll('-','.'),item.localTime].filter(Boolean).join('  ');
+  const index=String(number).padStart(2,'0');
+  const label=node('span','SCENE  '+index,'sc-no');
+  const mast=node('span',null,'sc-mast');
+  mast.append(node('em','Side Story'),node('span','NO. '+index));
+  head.append(label,mast,sceneArt(),node('strong',item.title||item.mood||'无题'),node('span',stamp,'sc-date'));
+  if(item.tag)head.append(node('small',item.tag,'sc-tag'));
+  // Preserve entries written with the earlier structured preview as plain prose.
+  const lines=[item.content,...(item.items||[]).map(x=>[x.name,x.line].filter(Boolean).join('：'))];
+  for(const line of lines.join('\n').split(/\n+/)){
+   if(!line.trim())continue;
+   const p=node('p');
+   for(const part of line.trim().split(/(“[^”]+”|「[^」]+」)/g)){
+    if(part)p.append(/^[“「]/.test(part)?node('q',part):document.createTextNode(part));
+   }
+   body.append(p);
+  }
+  const footer=node('footer',null,'sc-end');
+  footer.append(node('span','FIN'),node('span',index));
+  body.append(footer);entry.append(head,readerControls(entry,number,total),body);return entry;
+ }
+ let drawn,latest;
+ function draw(c){
+  const list=document.getElementById('hvView-scenes');
+  const items=c.moodScenes||[];
+  if(!list.hidden&&list.childElementCount===items.length&&items.length&&drawn===c.id&&latest===items.at(-1))return;
+  drawn=c.id;latest=items.at(-1);
+  list.replaceChildren();
+  if(!items.length){
+   const empty=node('div',null,'sc-empty');
+   empty.append(node('strong','小剧场'),node('p','有了新的番外，就会收在这里。'));
+   list.append(empty);return;
+  }
+  for(let i=items.length-1;i>=0;i--)list.append(sceneEntry(items[i],i+1,i===items.length-1,items.length));
+  syncFrames();
  }
  window.MoodLife={plan,apply,afterReply,open,draw,tick};
 })();
