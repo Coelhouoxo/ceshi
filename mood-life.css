@@ -11,43 +11,22 @@
 #hvView-scenes .sc-no{font:600 10px/14px system-ui;letter-spacing:2.2px;color:#657b90;white-space:pre}
 #hvView-scenes strong{font:600 18px/1.42 var(--song);letter-spacing:1px;margin:5px 0}
 #hvView-scenes .sc-date{font:12px/17px system-ui;white-space:pre;color:#828790;letter-spacing:.4px}
-#hvView-scenes .sc-format{display:none}
-#hvView-scenes>details[open]{--sub:#69717b;--edge:#e1e5e8;--tint:#f5f6f8;color:#202329}
-#hvView-scenes>details[open]>summary{padding:18px 17px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px}
-#hvView-scenes>details[open] .sc-format{display:block;grid-row:1;grid-column:2;margin-right:24px;color:var(--sub);font-size:12px}
-#hvView-scenes>details[open] strong{grid-column:1/-1;min-width:0;font:650 20px/1.42 -apple-system,"PingFang SC",sans-serif;margin:1px 0;letter-spacing:0}
-#hvView-scenes>details[open] .sc-date{grid-column:1/-1;color:var(--sub)}
-#hvView-scenes .sc-story{padding:10px 17px 18px;font:14px/1.65 -apple-system,"PingFang SC",sans-serif}
-#hvView-scenes .sc-lead{white-space:pre-wrap}
-#hvView-scenes .sc-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:13px}
-#heart-voice-overlay #hvView-scenes .sc-strip svg{width:100%;height:auto;padding:3px;border:1px solid var(--edge)}
-#hvView-scenes .sc-section{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;margin:18px 0 9px}
-#hvView-scenes .sc-section span,#hvView-scenes .sc-story i{font:11px/1.4 ui-monospace,monospace;letter-spacing:.5px;color:var(--sub)}
-#hvView-scenes .sc-section:after{content:'';height:1px;background:var(--edge);flex:1}
-#hvView-scenes .sc-story i{margin-right:9px}
-#hvView-scenes .sc-items{border:1px solid var(--edge);border-radius:6px;padding:0 12px}
-#hvView-scenes .sc-part{padding:10px 0}
-#hvView-scenes .sc-part+.sc-part{border-top:1px dashed var(--edge)}
-#hvView-scenes .sc-part b{display:block;font-size:12px;font-weight:550;color:var(--sub);margin-bottom:2px}
-#hvView-scenes [data-kind=parallel] .sc-part:first-child i{background:#24272b;color:white;padding:2px 5px;border-radius:3px}
-#hvView-scenes [data-kind=cast] .sc-items{border:0;padding:0}
-#hvView-scenes [data-kind=cast] .sc-part{display:flex;flex-direction:column;align-items:flex-start;padding:5px 0;border:none}
-#hvView-scenes [data-kind=cast] .sc-part p{max-width:90%;background:var(--tint);padding:8px 12px;border-radius:4px 16px 16px 16px}
-#hvView-scenes [data-kind=cast] .sc-side{align-items:flex-end}
-#hvView-scenes [data-kind=cast] .sc-side p{background:#202227;color:#fff;border-radius:16px 4px 16px 16px}
-#hvView-scenes>details[data-kind=channel][open]{background:#18181b;color:#fafafa;--edge:#38383b;--sub:#babac2}
-#hvView-scenes [data-kind=channel] .sc-no{color:#eee}
-#hvView-scenes [data-kind=channel] .sc-items{border:0;padding:0}
-#hvView-scenes .sc-clip{background:#29292e;border-radius:10px;box-shadow:none}
-#hvView-scenes .sc-clip summary{display:flex;flex-direction:row;align-items:center;font-size:14px;padding:16px 34px 16px 12px}
-#hvView-scenes .sc-clip summary i{flex:none;color:#eee;display:grid;place-items:center;background:linear-gradient(145deg,#66697b,#414355);border-radius:4px;width:62px;height:42px}
-#hvView-scenes .sc-clip:nth-child(2) i{background:linear-gradient(145deg,#767363,#444437)}
-#hvView-scenes .sc-clip:nth-child(3) i{background:linear-gradient(145deg,#916e60,#4c3930)}
-#hvView-scenes .sc-clip summary:after{top:31px}
-#hvView-scenes .sc-clip:not([open]) summary:after{transform:rotate(45deg)}
-#hvView-scenes .sc-clip p{padding:0 13px 14px;color:#e1e1e7}
-#hvView-scenes [data-kind=casefile] .sc-items{background:repeating-linear-gradient(transparent 0 24px,#8589900c 24px 25px)}
-#hvView-scenes [data-kind=casefile] .sc-part:last-child{background:#f0f3ed;margin:0 -12px;padding:11px 12px}
+#hvView-scenes .sc-tag{display:none}
+#hvView-scenes details[open]{color:#222329;box-shadow:0 0 0 1px #dfe1e5;border-radius:12px}
+#hvView-scenes details[open] summary{margin:0 18px;padding:16px 0 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center;border-bottom:1px dashed #d4d6db}
+#hvView-scenes details[open] summary:after{right:2px;top:22px}
+#hvView-scenes details[open] .sc-no{display:flex;align-items:center;gap:7px;color:#37393f;font:600 11px/16px ui-monospace,monospace;letter-spacing:1px}
+#hvView-scenes details[open] .sc-no:before{content:'';width:14px;height:14px;background:linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat}
+#hvView-scenes details[open] .sc-date{grid-area:1/2;margin-right:23px;color:#72757f;font:11px/20px ui-monospace,monospace}
+#hvView-scenes details[open] strong{margin:13px 0 0;border-top:1px solid #dedfe2;padding:16px 6px 3px 0;font:650 20px/1.45 -apple-system,"PingFang SC",sans-serif;letter-spacing:.3px;grid-row:2;grid-column:1/-1;text-wrap:balance}
+#hvView-scenes details[open] .sc-tag{grid-area:3/1/4/-1;display:block;justify-self:start;padding:3px 7px;border:1px solid #e3e5e9;border-radius:4px;background:#f6f7fa;color:#545965;font:12px/16px system-ui;margin-top:6px}
+#hvView-scenes .sc-story{padding:16px 18px 13px;color:#34363c;font:15px/1.85 -apple-system,"PingFang SC",sans-serif;letter-spacing:.1px}
+#heart-voice-overlay #hvView-scenes .sc-story p{white-space:pre-wrap;text-wrap:pretty}
+#heart-voice-overlay #hvView-scenes .sc-story p+p{margin-top:11px}
+#hvView-scenes .sc-story q{quotes:none;font-weight:550;color:#121316}
+#hvView-scenes .sc-end{display:flex;align-items:center;gap:10px;color:#777c84;font:11px/16px ui-monospace,monospace;letter-spacing:1px;margin-top:19px}
+#hvView-scenes .sc-end:before{content:'';order:1;flex:1;height:1px;background:#e3e4e6}
+#hvView-scenes .sc-end span:last-child{order:2}
 #hvView-scenes .sc-empty{cursor:default;padding:20px;font:14px/1.8 sans-serif}
 dialog.mood-sheet{--bg:#f2f2f7;--group:#fff;--fg:#151519;--sub:#686870;--blue:#007aff;--line:#8080842b;--off:#dddddf;box-sizing:border-box;width:min(100%,480px);max-width:100%;max-height:calc(100dvh - max(12px,env(safe-area-inset-top)));margin:auto auto 0;padding:0;border:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--fg);font:16px/1.42 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overscroll-behavior:contain;overflow:auto}
 .mood-sheet::backdrop{background:#0b0e163d;backdrop-filter:blur(5px)}
