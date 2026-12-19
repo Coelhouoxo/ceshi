@@ -8081,7 +8081,6 @@ setInterval(() => {
 }, 60 * 1000); 
 
 async function simulateCharacterLife() {
-    window.MoodLife?.tick();
     if (!chatList.some(c => window.ChatDetails?.proactiveEnabled(c))) return;
     const now = Date.now();
 
@@ -8285,12 +8284,6 @@ if (typeof getVirtualTimePrompt === 'function') {
     }
 
     systemPrompt += window.WechatMoments?.aiPrompt(chat) || '';
-    const moodPlan = source === 'moment' && window.MoodLife?.plan(chat, true);
-    if (source === 'moment') {
-        if (!moodPlan) return;
-        systemPrompt = [fullPersona, wbContext, '角色当地时间：'+timeContext, recentChat,
-            window.WechatMoments?.aiPrompt(chat), moodPlan.prompt].join('\n');
-    }
     try {
         const response = await fetch(`${endpoint}/chat/completions`, {
             method: 'POST',
@@ -8315,11 +8308,6 @@ if (typeof getVirtualTimePrompt === 'function') {
 
         const result = JSON.parse(resultRaw);
         if (source === 'life' && !window.ChatDetails?.proactiveEnabled(chat)) return;
-        if (source === 'moment' || result.action === 'MOOD' || result.action === 'POST') {
-            const data = result.action === 'POST' ? {kind:'moment', text:result.content, pinned:result.pinned} : result.moodLife;
-            if (result.action === 'POST' && window.MoodLife?.apply(chat, moodPlan, data)) await saveData();
-            return;
-        }
         if (['PIN','UNPIN'].includes(result.action)) { await window.WechatMoments?.applyAiDecision(chat,result); return; }
 
         // ============================

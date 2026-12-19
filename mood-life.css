@@ -16,11 +16,9 @@ dialog.mood-sheet{--bg:#f2f2f7;--group:#fff;--fg:#151519;--sub:#686870;--blue:#0
 .mood-sheet h3,.mood-sheet p{font:14px/1.5 -apple-system,sans-serif!important;color:var(--sub);margin:8px 10px 4px}
 .mood-sheet h3{margin-top:17px;margin-bottom:6px}
 .mood-sheet section{background:var(--group);padding:0 15px;border-radius:19px}
-.mood-sheet label,.mood-sheet .ml-interval:not([hidden]){display:flex;align-items:center;gap:11px;min-height:56px;position:relative}
-.mood-sheet label+label:before,.mood-sheet .ml-interval:before{content:'';position:absolute;inset:0 0 auto 34px;border-top:1px solid var(--line)}
+.mood-sheet label{display:flex;align-items:center;gap:11px;min-height:56px;position:relative}
+.mood-sheet label+label:before{content:'';position:absolute;inset:0 0 auto 34px;border-top:1px solid var(--line)}
 .mood-sheet i{display:flex;width:23px;height:23px;color:var(--blue)}
-.mood-sheet .ml-interval{padding-left:34px}
-.mood-sheet select{margin-left:auto;border:none;background:var(--group);font:inherit!important;color:var(--blue);height:44px}
 .mood-sheet input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;border:none;padding:3px;border-radius:18px;width:51px;height:31px;background:var(--off);box-sizing:border-box;flex:none}
 .mood-sheet input[type=checkbox]:checked{background:#34c759}
 .mood-sheet input:before{content:'';display:block;background:white;width:25px;height:25px;border-radius:50%;box-shadow:0 1px 4px #0003}
