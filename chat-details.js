@@ -60,10 +60,42 @@
   catch(e){toast('世界书保存失败，请重试');return false;}finally{bindingSaving=false;}
  }
  function worldbooksPage(main){
-  main.append(el('p','cs-note cs-books-intro','勾选世界书后，点右上角“完成”保存。不同组合可以存成预设，点“使用”立即切换。'));
+  main.append(el('p','cs-note cs-books-intro','点组名展开，勾选整组或单本，点右上角“完成”保存。不同组合可以存成预设，点“使用”立即切换。'));
   let g=group(main,'绑定世界书');
-  const selected=draft.worldBooks||[];
-  for(const book of worldBooks){const label=el('label','cs-row cs-book-check');const text=el('span','cs-label',book.name);const check=el('input');check.type='checkbox';check.checked=selected.some(id=>String(id)===String(book.id));check.setAttribute('aria-label','绑定'+book.name);check.onchange=()=>{draft.worldBooks=check.checked?[...new Set([...(draft.worldBooks||[]),book.id])]:(draft.worldBooks||[]).filter(id=>String(id)!==String(book.id));};label.append(text,check);g.append(label);}
+  const groups=new Map();
+  for(const book of worldBooks){
+   const name=book.group||'默认分组';
+   if(!groups.has(name))groups.set(name,[]);
+   groups.get(name).push(book);
+  }
+  for(const [name,books] of groups){
+   const header=el('div','cs-row cs-book-check'),list=el('div','cs-book-items');
+   const toggle=button(name,()=>{list.hidden=!list.hidden;sync()},'cs-book-toggle');
+   const count=el('small'),all=el('input'),checks=[];
+   all.type='checkbox';all.setAttribute('aria-label','全选'+name);
+   list.hidden=groups.size>1;
+   header.append(toggle,count,all);g.append(header,list);
+   function sync(){
+    const n=checks.filter(c=>c.checked).length;
+    all.checked=n===books.length;all.indeterminate=n>0&&!all.checked;
+    count.textContent=n+' / '+books.length;
+    toggle.setAttribute('aria-expanded',String(!list.hidden));
+   }
+   function update(){
+    const ids=new Set(books.map(b=>String(b.id)));
+    draft.worldBooks=(draft.worldBooks||[]).filter(id=>!ids.has(String(id))).concat(books.filter((b,i)=>checks[i].checked).map(b=>b.id));
+    sync();
+   }
+   all.onchange=()=>{for(const c of checks)c.checked=all.checked;update()};
+   const selected=new Set((draft.worldBooks||[]).map(String));
+   for(const book of books){
+    const label=el('label','cs-row cs-book-check'),check=el('input');
+    check.type='checkbox';check.checked=selected.has(String(book.id));check.onchange=update;
+    check.setAttribute('aria-label','绑定'+book.name);checks.push(check);
+    label.append(el('span','cs-label',book.name),check);list.append(label);
+   }
+   sync();
+  }
   if(!worldBooks.length)g.append(el('p','cs-note','先回桌面的“世界书”新建内容，再来这里绑定。'));
   g=group(main,'此角色的预设');
   const presets=draft.worldBookPresets||[];

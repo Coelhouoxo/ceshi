@@ -152,8 +152,6 @@ function conversationPhotoCard(message, doc) {
     card.append(deck);
 
     const description = images[0].classList.contains('photo-msg-img') && images[0].dataset.desc;
-    const covers = ['photo-cover-1.webp', 'photo-cover-2.webp', 'photo-cover-3.webp'];
-    const coverIndex = Math.abs(Number(message.timestamp || message.id) || 0) % covers.length;
     images.forEach((source, index) => {
         const frame = doc.createElement('button');
         frame.type = 'button';
@@ -161,7 +159,7 @@ function conversationPhotoCard(message, doc) {
         frame.dataset.photoIndex = String(index);
         frame.setAttribute('aria-label', description ? '展开照片内容' : `查看照片 ${index + 1}`);
         const picture = doc.createElement('img');
-        picture.src = description ? covers[coverIndex] : source.getAttribute('src');
+        picture.src = description ? 'assets/chat-default.png' : source.getAttribute('src');
         picture.alt = '照片';
         picture.draggable = false;
         if (index) picture.loading = 'lazy';

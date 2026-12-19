@@ -14,8 +14,23 @@
  const uid=()=> 'exp-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
  function normalize(row,category){return {id:row.id??uid(),name:text(row.name||row.title,80)||'未命名表情',src:source(row.src||row.data||row.url),category:text(category||row.category||row.group,40)||'默认',lastUsedAt:Number(row.lastUsedAt||row.lastUsedTime)||0};}
  function merge(existing,rows,category=''){
-  const next=existing.map(x=>({...x})),seen=new Set(next.map(r=>JSON.stringify([r.name,source(r.src),r.category||'默认'])));let added=0,duplicate=0,invalid=0;
-  for(const raw of rows){if(!raw||typeof raw!=='object'){invalid++;continue;}const r=normalize(raw,category);if(!r.src){invalid++;continue;}const key=JSON.stringify([r.name,r.src,r.category]);if(seen.has(key)){duplicate++;continue;}seen.add(key);r.id=uid();next.push(r);added++;}
+  const next=existing.map(x=>({...x})), seen=new Map();
+  const key=r=>JSON.stringify([r.category||'默认',r.src]);
+  const fallback=name=>!name||/^(?:https?:\/\/|data:image\/|未命名表情$|表情 \d+$)/i.test(name);
+  for(const row of next)seen.set(key({...row,src:source(row.src)}),row);
+  let added=0,duplicate=0,invalid=0;
+  for(const raw of rows){
+   if(!raw||typeof raw!=='object'){invalid++;continue;}
+   const r=normalize(raw,category);
+   if(!r.src){invalid++;continue;}
+   const k=key(r),prior=seen.get(k);
+   if(prior){
+    if(fallback(prior.name)&&!fallback(r.name))prior.name=r.name;
+    duplicate++;continue;
+   }
+   if(fallback(r.name))r.name='表情 '+(added+1);
+   seen.set(k,r);r.id=uid();next.push(r);added++;
+  }
   return {items:next,added,duplicate,invalid};
  }
  function filter(items,group='all',query='') {let list=items.slice();if(group==='recent')list=list.filter(s=>s.lastUsedAt||s.lastUsedTime).sort((a,b)=>(b.lastUsedAt||b.lastUsedTime||0)-(a.lastUsedAt||a.lastUsedTime||0)).slice(0,24);else if(group==='ungrouped')list=list.filter(s=>!s.category||['默认','Default'].includes(s.category));else if(group!=='all')list=list.filter(s=>s.category===group);const q=query.trim().toLocaleLowerCase();return list.filter(s=>!q||(s.name+' '+(s.category||'')).toLocaleLowerCase().includes(q));}
