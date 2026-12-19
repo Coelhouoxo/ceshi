@@ -73,7 +73,7 @@
  window.editDiaryHandle=(target,event)=>{event?.stopPropagation();editHandle(target==='me'?'me':chat(target)?.id||target);};
  window.deleteDiaryEntry=index=>{const target=state.target,list=entries(target);if(list[index])removeEntry({target,entry:list[index],index});};
  window.addDiaryEntry=async(target,text)=>{if(!String(text).trim())return;const entry={content:String(text),timestamp:Date.now(),localDate:dateKey(new Date())};entries(target).push(entry);await persist(target);if(state.target===target)render();};
- window.DiaryUI={notice};
+ window.DiaryUI={notice,refreshFeed(target){if(state.page==='feed'&&(String(state.target)===String(target)||state.target==='all'))render()}};
  async function generate(){if(state.generating!=null)return;if(state.target==='me'||state.target==='all'){openEditor(null);return;}const target=state.target;if(!window.getApiCredentials('diary')?.key){dialog('尚未配置 API','请先在 API 设置中配置日记使用的接口。','知道了',()=>{}, {cancel:'取消'});return;}state.generating=target;render();try{await generateDiaryForTarget(target);}catch{notice('生成失败，请重试');}finally{state.generating=null;render();}}
  window.triggerDiaryGeneration=generate;
  modal.addEventListener('click',event=>{event.stopPropagation();if(event.target===modal)hideModal();});

@@ -227,6 +227,9 @@
         else if (!historyView.hidden) showProfile();
         else window.closeHeartVoice();
     };
+    document.addEventListener('mood-life-change',event=>{
+        if(activeChat===event.detail&&overlay.classList.contains('show'))window.MoodLife?.draw(activeChat);
+    });
     window.openHeartVoice = function () {
         if (overlay.classList.contains('show')) return;
         activeChat = typeof chatList !== 'undefined' ? chatList.find(chat => String(chat.id) === String(currentChatId)) : null;
@@ -270,6 +273,7 @@
         const reflection = overlay.querySelector('[data-hv-post="reflection"]');
         reflection.hidden = !read('hvBottomText').trim() || read('hvBottomText').trim() === read('hvMainContent').trim();
         updateActions();
+        window.MoodLife?.draw(activeChat);
         selectedTab = 'threads';
         showProfile();
         overlay.querySelector('.hv-scroll').scrollTop = 0;
