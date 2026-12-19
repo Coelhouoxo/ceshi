@@ -2,10 +2,66 @@
 (() => {
  'use strict';
  const kinds={moment:'定时发布',onChat:'聊天触发',quiet:'安静时段',diary:'主动写日记',scene:'主动写小剧场'};
- const hints={moment:'朋友圈可见。用生活化短句分享感受，隐去私聊原文、姓名和隐私。',diary:'仅写入自己的日记。用第一人称写下具体细节和没说出口的话。',scene:`小剧场是角色没发出去的私心长成的一幕番外。只有这轮出现值得多想一秒的细节才写；无事发生就跳过。想象不进入共同记忆。
-挑一句话、一个旧梗或一个没做完的动作，沿着角色当下的欲望和顾虑，想象接下来几分钟里会发生的一个小意外。也可以写当时的另一种选择。关系进度、称呼、性格和世界观要对得上，别替对方决定感情或和好。
-按角色脾气选喜剧、试探、尴尬、荒唐或温柔。允许他小气、犯傻、嘴硬、说半截。让一个具体的动作泄露心思，让事情在最后有一点变化。避免复述聊天、分析心理、强行撒糖、总结升华。不要套用固定雨夜、心跳、嘴角弧度等意象。
-这一项填 kind 为 scene，title 为从文中取的短标题（别剧透），mood 为短心情，text 为约100至260字的第三人称限知短篇，按节奏分段，对白用“”，不加角色标签、Markdown 或标题。另填 aside，写角色脑中冒出的一句第一人称真心话，保留他自己的口癖、停顿或吐槽。揭开正文没点破的那层意思，别概括正文。所有字段用纯文本。`};
+ const hints={moment:'朋友圈可见。用生活化短句分享感受，隐去私聊原文、姓名和隐私。',diary:'仅写入自己的日记。用第一人称写下具体细节和没说出口的话。'};
+ const formats={
+  parallel:['平行观察','把角色变成猫、狗或兔子，animal 填 cat/dog/rabbit。text 写一条旁观者看到的反常行为。items 是匿名求助帖，首条楼主讲事件，此后三个陌生人接楼出主意或发现新证据，最后一条带出意外真相。'],
+  channel:['虚构频道','设想一个不可能存在的频道。text 是频道简介，items 是同一事件的三集迷你视频，name 是片名，line 写镜头里实际发生的事，三集连起来有反转。'],
+  cast:['幕后群聊','让现场的物件、宠物或临时演员背着主角开群聊。text 交代起因，items 为4至6条来回交锋，name 是发言者，line 是发言。至少两个不同立场，最后一条翻案。'],
+  casefile:['事件档案','把日常小事写成一桩荒谬的悬案。text 为案情，items 为三件物证和最后一条结案，name 是物证名或结案，line 为发现，证据互相呼应。']
+ };
+ function choices(c){
+  const recent=(c.moodScenes||[]).slice(-3).reverse();
+  const options=Object.keys(formats).filter(key=>!recent.slice(0,2).some(x=>x.format===key));
+  const avoid=recent.map(x=>x.title||x.content?.slice(0,18)).filter(Boolean);
+  return {options,prompt:`小剧场是独立的虚构番外。只借角色性格或一个小习惯，换世界、叙事者和事件。禁止复述本轮、摘抄台词、写心理状态、独白、日记、感想或换词重发串文；不写真实动态，不纳入共同经历。若没有新点子，直接省略。近期篇名仅用于避开相同情节：${JSON.stringify(avoid)}。
+若写，选且只选下列一种，返回 {"kind":"scene","format":"类型英文名","title":"具体短标题","text":"引子","items":[{"name":"短署名或片名","line":"内容"}]}。全文不超过400字。角色口吻和关系要对得上，靠行动、细节和因果推进，不解释笑点。不要链接、图片地址或HTML。
+${options.map(key=>key+'：'+formats[key][1]).join('\n')}`};
+ }
+ function normalize(s){
+  return typeof s==='string'?s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,''):'';
+ }
+ function overlaps(a,b){
+  const n=Math.min(a.length,b.length);
+  if(!n)return false;
+  if(a===b)return true;
+  if(n<6)return false;
+  if(a.includes(b)||b.includes(a))return true;
+  if(n<10)return false;
+  if(a.length>b.length)[a,b]=[b,a];
+  const grams=new Set();
+  for(let i=0;i<b.length-2;i++)grams.add(b.slice(i,i+3));
+  let hit=0;
+  for(let i=0;i<a.length-2;i++)if(grams.has(a.slice(i,i+3)))hit++;
+  return hit/(n-2)>.62;
+ }
+ function makeScene(c,request,row,data,result){
+  const format=row.format,title=clean(row.title,24),content=clean(row.text,220);
+  if(!request.options?.includes(format)||!title||!content||!Array.isArray(row.items))return;
+  const items=row.items.slice(0,format==='channel'?3:6).map(x=>({name:clean(x?.name,26),line:clean(x?.line,140)}));
+  if(items.length<(format==='channel'?3:4)||items.some(x=>!x.name||!x.line))return;
+  if(format==='cast'&&new Set(items.map(x=>x.name)).size<2)return;
+  if(/<[^>]+>|https?:\/\//i.test([title,content,...items.flatMap(x=>[x.name,x.line])].join(' ')))return;
+  const past=c.moodScenes||[];
+  if(past.some(x=>normalize(x.title)===normalize(title)||normalize(x.content)===normalize(content)))return;
+  const prior=[];
+  for(const v of [result?.heartVoice,c.currentHeartVoice,...(c.heartVoiceHistory||[]).slice(-10).map(x=>x.voice)]){
+   if(v)prior.push(v.content,v.mutter,v.quote,v.bottomText);
+  }
+  for(const x of past.slice(-15))prior.push(x.content,...(x.items||[]).map(y=>y.line));
+  for(const m of (c.messages||[]).slice(-8))if(typeof m.text==='string'&&m.text.length<8000)prior.push(m.text);
+  for(const d of (c.diaryEntries||[]).slice(-3))prior.push(d.content);
+  for(const x of data)if(x?.kind==='diary')prior.push(x.text);
+  const blocked=prior.map(normalize).filter(Boolean);
+  if(blocked.some(s=>normalize(title)===s))return;
+  for(const piece of [content,...items.map(x=>x.line)]){
+   const key=normalize(piece);
+   if(!key||blocked.some(s=>overlaps(key,s)))return;
+   blocked.push(key);
+  }
+  const scene={format,title,content,items};
+  if(format==='parallel')scene.animal=['cat','dog','rabbit'].includes(row.animal)?row.animal:'cat';
+  return scene;
+ }
  const clean=(s,n)=>typeof s==='string'&&!/^(?:\.{3}|待生成|null|undefined|无)$/i.test(s.trim())?s.trim().slice(0,n):'';
  const settings=c=>c.moodSettings||{};
  const enabled=c=>Object.keys(kinds).filter(k=>k!=='quiet'&&settings(c)[k]===true);
@@ -38,13 +94,16 @@
   const onChat=settings(c).onChat&&!quiet(settings(c),MiuApi.localStamp(c).localTime);
   if(!allowed.length&&!onChat)return null;
   let prompt='\n【主动生活】照常生成 replies 和 heartVoice。';
-  if(allowed.length)prompt+='根据本轮心声自主决定下列创作，通常留空，也可同时写，每种最多一次。顶层 moodLife 默认为 []，有内容时放入 {"kind":"下列英文类型","text":"正文，最多450字","mood":"心情"}。\n'+allowed.map(k=>k+'：'+hints[k]).join('\n');
+  const scene=allowed.includes('scene')?choices(c):null;
+  if(allowed.length)prompt+='创作完全可选，通常留空。顶层 moodLife 默认为 []，有内容时每种最多一个对象。';
+  if(allowed.includes('diary'))prompt+='日记格式 {"kind":"diary","text":"正文，最多450字","mood":"心情"}。'+hints.diary;
+  if(scene)prompt+='\n'+scene.prompt;
   if(onChat)prompt+='\n结合本轮对话和心情判断自己是否真的想发朋友圈。仅在有分享冲动时把顶层字段 wantsMoment 设为 true，通常为 false。不要在本次回复中生成动态正文。';
-  return {allowed,revision:c.contactRevision||0,onChat,prompt:prompt+'\n'};
+  return {allowed,options:scene?.options,revision:c.contactRevision||0,onChat,prompt:prompt+'\n'};
  }
  function afterReply(c,request,result){
   if(!request||request.revision!==(c.contactRevision||0)||!eligible(c))return;
-  apply(c,request,result.moodLife);
+  apply(c,request,result.moodLife,result);
   if(request.onChat&&result.wantsMoment===true)publish(c,'onChat');
  }
  async function publish(c,mode){
@@ -63,7 +122,7 @@
    if(settings(c)===s&&eligible(c)&&(!auto||!document.hidden))await triggerAiSocialAction(c,'moment',request);
   }catch(e){console.warn('动态未发布',e)}finally{pending.delete(c)}
  }
- function apply(c,request,data){
+ function apply(c,request,data,result){
   if(!request||!eligible(c)||request.revision!==(c.contactRevision||0))return false;
   const seen=new Set(),now=Date.now(),stamp=MiuApi.localStamp(c);
   for(const row of (Array.isArray(data)?data:[data]).slice(0,2)){
@@ -78,12 +137,14 @@
     momentList.unshift({id,userId:c.id,userName:c.name,userAvatar:c.avatar,pinned:row.pinned===true,pinnedAt:row.pinned===true?now:0,
      handle:'@'+c.name,...stamp,time:stamp.localDate+' '+stamp.localTime,content:text,images:[],likes:0,isLiked:false,comments:[]});
     globalData.moments=momentList;c.lastMomentCheck=now;
+   }else if(kind==='scene'){
+    const scene=makeScene(c,request,row,Array.isArray(data)?data:[data],result);
+    if(!scene)continue;
+    (c.moodScenes??=[]).push({...scene,timestamp:now,...stamp});
    }else{
-    const list=kind==='diary'?(c.diaryEntries??=[]):(c.moodScenes??=[]);
+    const list=c.diaryEntries??=[];
     if(list.some(x=>x.content===text))continue;
-    const entry={content:text,timestamp:now,...stamp,mood:clean(row.mood,24)};
-    if(kind==='scene'){entry.title=clean(row.title,18);entry.aside=clean(row.aside,140)}
-    list.push(entry);
+    list.push({content:text,timestamp:now,...stamp,mood:clean(row.mood,24)});
    }
    seen.add(kind);
   }
@@ -189,37 +250,66 @@
   };
   document.body.append(dialog);dialog.showModal();
  }
+ function frame(animal,i){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 120 94');svg.setAttribute('aria-hidden','true');
+  const ears={
+   cat:'M27 51L28 15Q29 10 50 31M71 31Q90 11 92 16L94 51',
+   rabbit:'M41 41Q20 -6 41 3Q48 5 55 35M65 35Q77 -11 86 6Q91 16 78 41',
+   dog:'M39 33Q20 22 15 60Q14 83 35 63M81 33Q100 22 105 60Q106 83 85 63'
+  };
+  const face=['M42 54v4m34-4v4','M41 53l6 4-6 2m36-6-6 4 6 2','M40 57q4-7 8 0m23 0q4-7 8 0'][i];
+  const bg=['#e4e9ec','#f3eadd','#e1e7dc'][i];
+  svg.innerHTML=`<rect width="120" height="94" fill="${bg}"/>
+  <path d="M0 14H120M0 32H120M0 50H120M0 68H120M0 86H120M14 0V94M32 0V94M50 0V94M68 0V94M86 0V94M104 0V94" stroke="white" opacity=".65"/>
+  <g transform="rotate(${[-10,6,0][i]} 60 60)" stroke="#3f3c39" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="#fffcf4">
+  <path d="M32 98Q60 37 88 98"/><path d="${ears[animal]||ears.cat}" fill="${animal==='dog'?'#b28863':'#fffcf4'}"/>
+  <path d="M26 56C26 18 94 18 94 56C100 93 20 93 26 56Z"/>
+  <path d="${face}" fill="none" stroke-width="3.6"/><path d="M54 66Q58 70 60 64Q62 70 66 66" fill="none"/><path d="M57 62h6l-3 2Z" fill="#37332d"/>
+  <path d="M35 63h6m37 0h6" stroke="#e6b9a2" stroke-width="4"/>
+  <path d="M28 92q-2-19 10-12q9 1 6 12m32 0q-3-19 10-12q9 1 6 12"/></g>
+  <path fill="#fff" d="M13 7Q13 16 22 16Q13 16 13 25Q13 16 4 16Q13 16 13 7M101 8Q101 20 113 20Q101 20 101 32Q101 20 89 20Q101 20 101 8"/>`;
+  return svg;
+ }
  function sceneEntry(item,number,opened){
   const entry=node('details'),head=node('summary'),body=node('div',null,'sc-story');
   entry.open=opened;
   const date=item.localDate||new Date(item.timestamp).toLocaleDateString('zh-CN');
   const time=item.localTime||'';
+  const format=Object.hasOwn(formats,item.format)&&Array.isArray(item.items)?item.format:'archive';
+  entry.dataset.kind=format;
   const label=node('span','SCENE  '+String(number).padStart(2,'0'),'sc-no');
-  const title=node('strong',item.title||item.mood||'未命名片段');
-  if(Array.from(title.textContent).length>7)title.classList.add('sc-long');
-  const stamp=node('span',[date.replaceAll('-','.'),time].filter(Boolean).join('  '),'sc-date');
-  const art=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  art.setAttribute('viewBox','0 0 124 88');art.setAttribute('class','sc-art');art.setAttribute('aria-hidden','true');
-  art.innerHTML=`<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
-   <path d="M9 72C38 79 118 28 106 17C95 6 4 54 12 70C19 83 103 36 110 20"/>
-   <path d="M50 56C41 42 35 28 45 29C53 30 57 39 57 39C66 14 86 9 77 28C71 43 56 50 50 56" stroke-width="2.2"/>
-   </g><path fill="currentColor" d="M88 43Q88 55 99 55Q88 55 88 67Q87 55 77 55Q87 55 88 43M29 13Q29 21 36 21Q29 21 29 29Q28 21 22 21Q28 21 29 13M105 45L106 49 110 50 106 51 105 55 104 51 100 50 104 49Z"/>`;
-  head.append(art,label,title,stamp);
-  if(item.mood&&item.title)head.append(node('small',item.mood,'sc-mood'));
-  for(const line of String(item.content||'').split(/\n+/)){
-   if(!line.trim())continue;
-   const p=node('p');
-   for(const part of line.trim().split(/(“[^”]+”|「[^」]+」|"[^"]+")/g)){
-    if(part)p.append(/^[“「"]/.test(part)?node('q',part):document.createTextNode(part));
-   }
-   body.append(p);
+  head.append(label,node('strong',item.title||item.mood||'未命名片段'),node('span',[date.replaceAll('-','.'),time].filter(Boolean).join('  '),'sc-date'));
+  if(format!=='archive')head.append(node('small',formats[format][0],'sc-format'));
+  body.append(node('p',item.content,'sc-lead'));
+  if(format==='parallel'){
+   const strip=node('div',null,'sc-strip');
+   for(let i=0;i<3;i++)strip.append(frame(item.animal,i));
+   body.append(strip);
   }
-  if(item.aside){
-   const aside=node('aside',null,'sc-thought');
-   aside.append(node('small','心声'),node('p',item.aside));
-   body.append(aside);
+  if(format!=='archive'){
+   const headings={parallel:'匿名求助板',cast:'群聊记录',casefile:'证物清单',channel:'本期选集'};
+   const caption=node('div',headings[format],'sc-section');
+   caption.append(node('span',({parallel:'BBS',channel:'ON AIR',cast:'BACKSTAGE',casefile:'EVIDENCE'})[format]));
+   body.append(caption);
+   const list=node('div',null,'sc-items');
+   const speakers=new Set();
+   item.items.forEach(({name,line},i)=>{
+    const row=node('div',null,'sc-part'),index=String(i+1).padStart(2,'0');
+    const who=node('b',name);
+    if(format==='parallel')who.prepend(node('i',i?'#'+String(i).padStart(2,'0'):'楼主'));
+    if(format==='cast'){speakers.add(name);row.classList.toggle('sc-side',[...speakers].indexOf(name)%2===1)}
+    if(format==='casefile')who.prepend(node('i',index));
+    if(format==='channel'){
+     const clip=node('details',null,'sc-clip'),cap=node('summary');
+     cap.append(node('i','EP. '+index),who);clip.open=!i;
+     clip.append(cap,node('p',line));list.append(clip);
+    }else{
+     row.append(who,node('p',line));list.append(row);
+    }
+   });
+   body.append(list);
   }
-
   entry.append(head,body);return entry;
  }
  function draw(c){
@@ -228,7 +318,7 @@
   list.replaceChildren();
   if(!items.length){
    const empty=node('div',null,'sc-empty');
-   empty.append(node('strong','小剧场'),node('p','角色偶尔会把聊天时想到的画面写在这里。'));
+   empty.append(node('strong','小剧场'),node('p','偶尔开场。下一次，主角也许会变成一只猫。'));
    list.append(empty);return;
   }
   for(let i=items.length-1;i>=0;i--)list.append(sceneEntry(items[i],i+1,i===items.length-1));
