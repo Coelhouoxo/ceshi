@@ -1,8 +1,31 @@
-#heart-voice-overlay #hvLife{grid-column:1/-1;font-weight:550;text-align:left;padding:7px 0 12px;color:inherit;font-size:14px}
-#hvView-scenes{padding:0 17px 20px;overflow-wrap:anywhere}
-#hvView-scenes article{padding:16px 0;border-bottom:1px solid #8883}
-#hvView-scenes small,#hvView-scenes>p{color:#797981;font-size:13px}
-#hvView-scenes p{margin:10px 0;white-space:pre-wrap;line-height:1.7}
+#heart-voice-overlay .hv-scroll:has(#hvView-scenes:not([hidden])){background:#f5f6f8}
+#heart-voice-overlay .hv-profile{background:white}
+#hvView-scenes{padding:15px 14px 24px;overflow-wrap:anywhere;background:#f5f6f8;min-height:320px}
+#hvView-scenes details,#hvView-scenes .sc-empty{border-radius:16px;overflow:hidden;background:white;box-shadow:0 2px 10px #26364509,0 0 0 1px #20384f08}
+#hvView-scenes details+details{margin-top:12px}
+#hvView-scenes summary,#hvView-scenes .sc-empty{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:15px 38px 15px 18px;cursor:pointer;list-style:none}
+#hvView-scenes summary::-webkit-details-marker{display:none}
+#hvView-scenes summary:after{content:"";position:absolute;top:21px;right:18px;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);opacity:.8}
+#hvView-scenes details[open] summary:after{transform:rotate(225deg)}
+#hvView-scenes .sc-sky{display:none;position:absolute;inset:0;background:linear-gradient(167deg,#263956,#647f9b 47%,#e9c9ac 83%)}
+#heart-voice-overlay #hvView-scenes .sc-sky svg{width:100%;height:100%}
+#hvView-scenes details[open] .sc-sky,#hvView-scenes .sc-empty .sc-sky{display:block}
+#hvView-scenes .sc-sky:after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,#152942b8,#15294266 40%,transparent 73%)}
+#hvView-scenes details[open] summary,#hvView-scenes .sc-empty{color:#fff;min-height:124px;padding-top:20px}
+#hvView-scenes :is(strong,.sc-no,.sc-date,.sc-empty p){position:relative}
+#hvView-scenes .sc-no{font:600 10px/14px system-ui;letter-spacing:2.2px;color:#657b90;white-space:pre}
+#hvView-scenes strong{font:600 18px/1.42 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:1px;margin:5px 0}
+#hvView-scenes details[open] strong,#hvView-scenes .sc-empty strong{font-size:22px;margin:8px 0;text-shadow:0 1px 5px #24334566}
+#hvView-scenes .sc-date{font:12px/17px system-ui;white-space:pre;color:#828790;letter-spacing:.4px}
+#hvView-scenes details[open] :is(.sc-no,.sc-date){color:#ffffffdf}
+#hvView-scenes .sc-story{padding:18px 19px 14px;color:#313844;font-size:15px;line-height:1.85}
+#hvView-scenes .sc-mood{display:flex;gap:7px;align-items:center;color:#60778f;font:500 12px/1.5 system-ui;margin-bottom:12px}
+#hvView-scenes .sc-mood:before{content:"";width:6px;height:6px;border-radius:50%;background:#8ba5b9}
+#heart-voice-overlay #hvView-scenes .sc-story p+p{margin-top:11px}
+#hvView-scenes q{quotes:none;color:#274c71;font-weight:550}
+#hvView-scenes .sc-end{display:flex;justify-content:center;align-items:center;gap:12px;font-size:11px;color:#94a6b7;margin-top:14px}
+#hvView-scenes .sc-end:before,#hvView-scenes .sc-end:after{content:"";width:30px;height:1px;background:#dde3e9}
+#hvView-scenes .sc-empty{cursor:default;padding-right:18px;font-size:13px;line-height:1.7}
 dialog.mood-sheet{--bg:#f2f2f7;--group:#fff;--fg:#151519;--sub:#686870;--blue:#007aff;--line:#8080842b;--off:#dddddf;box-sizing:border-box;width:min(100%,480px);max-width:100%;max-height:calc(100dvh - max(12px,env(safe-area-inset-top)));margin:auto auto 0;padding:0;border:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--fg);font:16px/1.42 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overscroll-behavior:contain;overflow:auto}
 .mood-sheet::backdrop{background:#0b0e163d;backdrop-filter:blur(5px)}
 .mood-sheet header{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 16px 9px;background:var(--bg)}

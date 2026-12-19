@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const kinds={moment:'定时发布',onChat:'聊天触发',quiet:'安静时段',diary:'主动写日记',scene:'主动写小剧场'};
- const hints={moment:'朋友圈可见。用生活化短句分享感受，隐去私聊原文、姓名和隐私。',diary:'仅写入自己的日记。用第一人称写下具体细节和没说出口的话。',scene:'只在心声展示。写一段想象中的小剧场，有动作和对白，不当成真实经历。'};
+ const hints={moment:'朋友圈可见。用生活化短句分享感受，隐去私聊原文、姓名和隐私。',diary:'仅写入自己的日记。用第一人称写下具体细节和没说出口的话。',scene:'只在心声展示。写一段想象中的小剧场，不当成真实经历。另填 title 字段，取一个具体、含蓄的中文短标题（只写标题，不加书名号）。正文从一个细小的动作写起，穿插带中文双引号的对白，按场景节奏换行，结尾留白。不重复标题，不加舞台指令或 Markdown。'};
  const clean=(s,n)=>typeof s==='string'&&!/^(?:\.{3}|待生成|null|undefined|无)$/i.test(s.trim())?s.trim().slice(0,n):'';
  const settings=c=>c.moodSettings||{};
  const enabled=c=>Object.keys(kinds).filter(k=>k!=='quiet'&&settings(c)[k]===true);
@@ -78,7 +78,9 @@
    }else{
     const list=kind==='diary'?(c.diaryEntries??=[]):(c.moodScenes??=[]);
     if(list.some(x=>x.content===text))continue;
-    list.push({content:text,timestamp:now,...stamp,mood:clean(row.mood,24)});
+    const entry={content:text,timestamp:now,...stamp,mood:clean(row.mood,24)};
+    if(kind==='scene')entry.title=clean(row.title,18);
+    list.push(entry);
    }
    seen.add(kind);
   }
@@ -184,17 +186,52 @@
   };
   document.body.append(dialog);dialog.showModal();
  }
- function draw(c){
-  const trigger=document.getElementById('hvLife'),list=document.getElementById('hvView-scenes');
-  trigger.onclick=()=>open(c);
-  trigger.textContent='主动生活 · 动态、日记、小剧场  ›';
-  list.replaceChildren();
-  if(!c.moodScenes?.length)list.append(node('p','还没有小剧场。可在「主动生活」里开启。'));
-  for(const item of [...(c.moodScenes||[])].reverse()){
-   const a=node('article');
-   a.append(node('small',[item.localDate?item.localDate+' '+item.localTime:new Date(item.timestamp).toLocaleString('zh-CN'),item.mood].filter(Boolean).join(' · ')),node('p',item.content));
-   list.append(a);
+ function sceneArt(){
+  const art=node('div',null,'sc-sky');
+  art.setAttribute('aria-hidden','true');
+  art.innerHTML=`<svg viewBox="0 0 340 124" preserveAspectRatio="xMidYMax slice" fill="none">
+   <path fill="#fff4d6" d="M275 16a12 12 0 1 0 15 16 13 13 0 0 1-15-16Z"/>
+   <g fill="#fcf3d9"><circle cx="220" cy="24" r=".9"/><circle cx="248" cy="46" r="1"/><circle cx="303" cy="12" r=".6"/><circle cx="162" cy="33" r=".8"/><circle cx="191" cy="10" r=".6"/><circle cx="226" cy="53" r=".5"/><path d="M239 11l.7 3 3 .7-3 .6-.7 3-.7-3-3-.6 3-.7Z"/></g>
+   <path d="M0 100L38 89 73 94 119 77 165 89 209 73 231 81 276 62 340 92V124H0" fill="#7b8b9c" opacity=".55"/>
+   <path d="M0 99L56 92 108 105 177 84 215 91 258 78 309 94 340 80V124H0" fill="#435d74"/>
+   <path d="M0 97Q94 120 170 101T340 93V124H0" fill="#253e54"/>
+   <path d="M204 110V88l20-15 24 15v22m11-4V86l13-12 16 13v19" fill="#182e44"/>
+   <path fill="#ffd595" d="M215 90h4v6h-4zm6 0h4v6h-4zm13 1h3v4h-3zm35-3h5v6h-5z"/>
+   <g stroke="#192e43"><path stroke-width="2" d="M308 45v72m-10-66h19m-17 5h15M178 74v39m-6-35h12"/>
+   <path stroke-width=".8" d="M340 39Q255 88 178 78Q99 130 0 103M340 46Q249 94 178 80Q75 133 0 108"/></g>
+   <path fill="#142a3e" d="M0 110Q116 99 161 108T340 95V124H0"/>
+  </svg>`;return art;
+ }
+ function sceneEntry(item,number,opened){
+  const entry=node('details'),head=node('summary'),body=node('div',null,'sc-story');
+  entry.open=opened;
+  const date=item.localDate||new Date(item.timestamp).toLocaleDateString('zh-CN');
+  const time=item.localTime||'';
+  const label=node('span','SCENE  '+String(number).padStart(2,'0'),'sc-no');
+  const title=node('strong',item.title||item.mood||'未命名片段');
+  head.append(sceneArt(),label,title,node('span',[date.replaceAll('-','.'),time].filter(Boolean).join('  '),'sc-date'));
+  if(item.mood&&item.title)body.append(node('small',item.mood,'sc-mood'));
+  for(const line of String(item.content||'').split(/\n+/)){
+   if(!line.trim())continue;
+   const p=node('p');
+   for(const part of line.trim().split(/(“[^”]+”|「[^」]+」|"[^"]+")/g)){
+    if(part)p.append(/^[“「"]/.test(part)?node('q',part):document.createTextNode(part));
+   }
+   body.append(p);
   }
+  body.append(node('div','✦','sc-end'));
+  entry.append(head,body);return entry;
+ }
+ function draw(c){
+  const list=document.getElementById('hvView-scenes');
+  const items=c.moodScenes||[];
+  list.replaceChildren();
+  if(!items.length){
+   const empty=node('div',null,'sc-empty');
+   empty.append(sceneArt(),node('strong','小剧场'),node('p','角色偶尔会把聊天时想到的画面写在这里。'));
+   list.append(empty);return;
+  }
+  for(let i=items.length-1;i>=0;i--)list.append(sceneEntry(items[i],i+1,i===items.length-1));
  }
  window.MoodLife={plan,apply,afterReply,open,draw,tick};
 })();
