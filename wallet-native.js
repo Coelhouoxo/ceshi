@@ -93,6 +93,37 @@
       )
       .join("");
   }
+  function familyDetail(x,f,s,all,active){
+    const outgoing=f.direction==='out',pending=f.status==='pending',spent=f.spentCents||0;
+    const amount=active?M.familyRemaining(f):0;
+    const status=f.revokedAt?'已解除':!active?'已退还':f.frozen?'已冻结':pending?'待领取':'使用中';
+    const digits=String(x.m.id).replace(/\D/g,'').slice(-4).padStart(4,'0');
+    const payment=outgoing?(s.cards.find(c=>c.id===f.bankCardId)?.name||'原付款卡'):x.c.name+'的亲属卡';
+    const who=outgoing?'使用人':'赠卡人';
+    const actions=[];
+    if(active&&outgoing)actions.push(['family-limit','调整额度','card'],['family-freeze',f.frozen?'恢复使用':'冻结卡片','lock']);
+    if(active&&!outgoing&&pending)actions.push(['family-accept','领取亲属卡','gift']);
+    actions.push(['family-chat','查看聊天','user']);
+    const history=all.filter(t=>t.relativeCardId===x.id);
+    const ratio=Math.min(100,100*spent/Math.max(1,f.limitCents));
+    return `<div class="fc-page">
+      <section class="fc-face ${active&&!f.frozen?'':'fc-off'}">
+       <div class="fc-top"><b>${icon('heart')} 亲属卡</b><span>${status}</span></div>
+       <div class="fc-value"><small>${!active?'授权已结束':pending?'待领取额度':f.frozen?'冻结中 · 剩余额度':'可用额度'}</small>
+        <strong>${M.money(amount)}</strong></div>
+       <div class="fc-bar"><div style="width:${ratio}%"></div></div>
+       <div class="fc-caption"><span>已用 ${M.money(spent)}</span><span>总额度 ${M.money(f.limitCents)}</span></div>
+      </section>
+      <div class="fc-actions">${actions.map(([id,label,glyph])=>button(id,icon(glyph)+'<span>'+label+'</span>')).join('')}</div>
+      <section class="fc-info">
+       <div class="fc-person"><i>${h(Array.from(x.c.name||'友')[0])}</i><div><small>${who}</small><b>${h(x.c.name)}</b></div><span>•••• ${h(digits)}</span></div>
+       <div><span>付款方式</span><strong>${h(payment)}</strong></div>
+       ${x.m.note?`<div><span>留言</span><strong>${h(x.m.note)}</strong></div>`:''}
+      </section>
+      <h2>卡片动态与消费</h2><div class="nw-list">${history.length?rows(history):'<div class="fc-empty">暂无记录</div>'}</div>
+      ${active?button('family-revoke','解除亲属卡','fc-revoke'):''}
+     </div>`;
+  }
   function render() {
     const scroll = root.querySelector("main")?.scrollTop || 0;
     const cardScroll = root.querySelector(".nw-cards")?.scrollLeft || 0;
@@ -229,7 +260,7 @@
       if(x&&f){
         const active=f.status!=='refunded';
         body=page==='family-limit'?`<p class="nw-help">已使用 ${M.money(f.spentCents||0)}，总额度不能低于已使用金额。</p><form data-form="family-limit"><label>总额度<input name="limit" type="number" min="${Math.max(1,f.spentCents||0)/100}" step="0.01" required value="${(f.limitCents/100).toFixed(2)}"></label><p class="nw-help">修改后会通知 ${h(x.c.name)}，消费仍从原付款卡扣款。</p><button class="nw-primary" type="submit">验证密码并保存</button></form>`:
-          `${window.MiuFamily.markup(x.m,x.c).replace(/ data-family-message="[^"]*"/,'')}<div class="nw-group"><p><span>${f.direction==='out'?'使用人':'赠卡人'}</span><b>${h(x.c.name)}</b></p><p><span>总额度</span><b>${M.money(f.limitCents)}</b></p><p><span>已使用</span><b>${M.money(f.spentCents||0)}</b></p><p><span>可用额度</span><b>${M.money(active?M.familyRemaining(f):0)}</b></p><p><span>付款方式</span><b>${h(f.direction==='out'?(s.cards.find(c=>c.id===f.bankCardId)?.name||'原付款卡'):x.c.name+'的亲属卡')}</b></p>${x.m.note?`<p><span>留言</span><b>${h(x.m.note)}</b></p>`:''}</div><div class="nw-card-actions">${active&&f.direction==='out'?button('family-limit','修改额度')+button('family-freeze',f.frozen?'恢复使用':'冻结此卡'):''}${active&&f.direction==='in'&&f.status==='pending'?button('family-accept','领取亲属卡'):''}${button('family-chat','查看聊天')}</div>${active?button('family-revoke','解除亲属卡','nw-danger'):''}<h2>卡片动态与消费</h2><div class="nw-list">${rows(all.filter(t=>t.relativeCardId===x.id))}</div>`;
+          familyDetail(x,f,s,all,active);
       }else body='<div class="nw-empty">找不到这张亲属卡</div>';
     }
     const isRoot = ["home", "activity", "balance"].includes(page);

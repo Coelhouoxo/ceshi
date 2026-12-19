@@ -29,11 +29,12 @@
     function ensure(chat) {
         if(oldPlaceholder(chat.currentHeartVoice))delete chat.currentHeartVoice;
         if(Array.isArray(chat.heartVoiceHistory))chat.heartVoiceHistory=chat.heartVoiceHistory.filter(item=>!oldPlaceholder(item.voice));
-        if (!Array.isArray(chat.heartVoiceHistory)) chat.heartVoiceHistory = [];
+        const legacy=!Array.isArray(chat.heartVoiceHistory);
+        if (legacy) chat.heartVoiceHistory = [];
         if (chat.currentHeartVoice) {
             pin(chat, chat.currentHeartVoice);
             if (chat.heartVoiceProfile?.mbti) chat.currentHeartVoice.mbti = chat.heartVoiceProfile.mbti;
-            if (!chat.heartVoiceHistory.length) snapshot(chat, chat.currentHeartVoice, null);
+            if (legacy) snapshot(chat, chat.currentHeartVoice, null);
         }
         return chat;
     }

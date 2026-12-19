@@ -20,49 +20,40 @@
     });
     const control = document.getElementById('apiKeepAliveToggle');
     const status = document.getElementById('apiKeepAliveStatus');
-    let pending = false;
-    function sync() {
-        const track = musicPlaylist[currentMusicIndex];
-        const active = !!track?.isKeepAlive && !audioPlayer.paused;
-        control.setAttribute('aria-checked', String(active));
-        status.textContent = pending ? '正在开启…' : active ? '播放中' : '已关闭';
+    // A separate local loop never enters the music library or changes its queue.
+    const loop=new Audio();
+    loop.loop=true;
+    let pending=false;
+    function silence(){
+        const size=8000*8, bytes=new Uint8Array(44+size),v=new DataView(bytes.buffer);
+        const tag=(i,t)=>bytes.set(new TextEncoder().encode(t),i);
+        const u32=(i,n)=>v.setUint32(i,n,true);
+        tag(0,'RIFF');u32(4,36+size);tag(8,'WAVE');tag(12,'fmt ');u32(16,16);
+        v.setUint16(20,1,true);v.setUint16(22,1,true);u32(24,8000);u32(28,8000);
+        v.setUint16(32,1,true);v.setUint16(34,8,true);tag(36,'data');u32(40,size);
+        bytes.fill(128,44);
+        return URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
     }
-    control.addEventListener('click', async () => {
-        if (pending) return;
-        const track = musicPlaylist[currentMusicIndex];
-        if (track?.isKeepAlive && !audioPlayer.paused) {
-            audioPlayer.pause();
-            sync();
-            return;
-        }
-        const index = musicPlaylist.findIndex(item => item.isKeepAlive);
-        if (index === -1) {
-            status.textContent = '尚未就绪，请稍后重试';
-            return;
-        }
-        pending = true;
-        sync();
-        try {
-            // Reuse the application's existing looping keep-alive track and player.
-            playTrack(index);
-            await audioPlayer.play();
-        } catch {
-            pending = false;
-            sync();
-            status.textContent = '播放失败，请重试';
-            return;
-        } finally {
-            pending = false;
-        }
-        sync();
-    });
-    for (const event of ['playing', 'pause', 'ended', 'emptied']) audioPlayer.addEventListener(event, sync);
-    audioPlayer.addEventListener('error', () => {
-        if (musicPlaylist[currentMusicIndex]?.isKeepAlive) {
-            pending = false;
-            control.setAttribute('aria-checked', 'false');
-            status.textContent = '播放失败，请重试';
+    function sync(){
+        const active=!loop.paused&&!loop.error;
+        control.setAttribute('aria-checked',String(active));
+        status.textContent=pending?'正在开启…':active?'已开启 · 系统仍可能暂停网页':'已关闭';
+    }
+    control.addEventListener('click',async()=>{
+        if(pending)return;
+        if(!loop.paused){loop.pause();sync();return}
+        pending=true;sync();
+        try{
+            if(!loop.src||loop.error){
+                if(loop.src)URL.revokeObjectURL(loop.src);
+                loop.src=silence();
+            }
+            await loop.play();
+            pending=false;sync();
+        }catch{
+            pending=false;sync();status.textContent='播放失败，请允许媒体播放后重试';
         }
     });
+    for(const event of ['playing','pause','ended','error'])loop.addEventListener(event,sync);
     sync();
 })();

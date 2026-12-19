@@ -48,7 +48,7 @@ body:has(#userMaskPage.active) #wechat-bottom-nav{display:none!important}
 #backup-modal .modal-btn.danger{color:#ff3b30!important;border-radius:0 0 18px 18px!important;border-bottom:0!important}
 #backup-modal .modal-btn.cancel{justify-content:center;margin-top:12px!important;border-radius:18px!important;border:0!important;font-weight:600}
 
-#apiSettingsPage #apiKeepAliveStatus{display:none!important}
+#apiSettingsPage #apiKeepAliveStatus{display:block!important;white-space:normal}
 
 #fontSettingsPage .api-header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;height:auto;min-height:60px;flex:none;margin:0;padding:8px 16px;box-sizing:border-box;overflow:visible}
 #fontSettingsPage .api-title{display:block;text-align:center;font-size:17px!important;line-height:1.5;padding:4px 0;white-space:normal;overflow:visible}

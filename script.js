@@ -8082,32 +8082,30 @@ setInterval(() => {
 
 async function simulateCharacterLife() {
     window.MoodLife?.tick();
-    if (!chatList.some(c => window.ChatDetails?.proactiveEnabled(c))) return;
-    const now = Date.now();
-
-    let intervalMs = 6 * 60 * 60 * 1000; // 默认低频
-    const freqSetting = globalData.autoFreq || 0;
-    
-    if (freqSetting === 1) intervalMs = 3 * 60 * 60 * 1000;
-    if (freqSetting === 2) intervalMs = 1 * 60 * 60 * 1000;
-
-    const allowedIds = globalData.autoAllowedCharIds || [];
-
-    for (const chat of chatList) {
-        if (!window.ChatDetails?.proactiveEnabled(chat)) continue;
-        const chatIntervalMs = [1,3,6].includes(Number(chat.proactiveHours)) ? Number(chat.proactiveHours)*60*60*1000 : intervalMs;
-
-        // --- 轨道 B: 仅保留私聊/通话的生活检查 ---
-        const lastActionTime = chat.lastMomentTime || 0;
-        const timeDiff = now - lastActionTime;
-
-        if (timeDiff >= chatIntervalMs) {
-            if (timeDiff > (chatIntervalMs * 1.5) || Math.random() < 0.4) {
-                console.log(`[后台] ${chat.name} 触发生活行为 (Chat/Call)`);
-                await triggerAiSocialAction(chat, 'life');
+    for(const chat of [...chatList]){
+        if(!canReachOut(chat)||proactiveJobs.has(chat))continue;
+        const now=Date.now();
+        const minutes=Number(chat.idleMinutes)||60*(Number(chat.proactiveHours)||[6,3,1][Number(globalData.autoFreq)]||1);
+        const last=Math.max(Number(chat.lastProactiveCheck)||0,Number(chat.messages?.at(-1)?.timestamp)||0);
+        if(!last){chat.lastProactiveCheck=now;continue}
+        if(now-last<Math.max(minutes,1)*60000)continue;
+        proactiveJobs.add(chat);
+        chat.lastProactiveCheck=now;
+        try{
+            if(Archive.writable()){
+                await db.chats.put(chat);
+                if(canReachOut(chat))await triggerAiSocialAction(chat,'life');
             }
-        }
+        }catch(e){console.warn('主动消息未完成',e)}
+        finally{proactiveJobs.delete(chat)}
     }
+}
+const proactiveJobs=new WeakSet();
+function canReachOut(chat){
+    if(!chatList.includes(chat)||!window.ChatDetails?.proactiveEnabled(chat)||window.ContactLink?.blocked(chat)||chat.isBlocked||chat.isUserBlocked)return false;
+    if(!chat.messageQuiet)return true;
+    const t=MiuApi.localStamp(chat).localTime,a=chat.quietFrom,b=chat.quietUntil;
+    return !(a<b?t>=a&&t<b:t>=a||t<b);
 }
 
 async function triggerAiMomentInteraction(chat) {
@@ -8210,7 +8208,8 @@ ${momentsText}
 // ★★★ 修复版：AI 自主生活行为系统 (引用版) ★★★
 // =========================================
 async function triggerAiSocialAction(chat, source = 'chat', moodPlan = null) {
-    if (source === 'life' && !window.ChatDetails?.proactiveEnabled(chat)) return;
+    if (source === 'life' && !canReachOut(chat)) return;
+    const previousMessage=chat.messages.at(-1);
     // 使用中央路由分流
     const apiConfig = window.getApiCredentials('chat');
     const endpoint = apiConfig.endpoint;
@@ -8313,7 +8312,7 @@ if (typeof getVirtualTimePrompt === 'function') {
         if (jsonStart !== -1 && jsonEnd !== -1) resultRaw = resultRaw.substring(jsonStart, jsonEnd + 1);
 
         const result = JSON.parse(resultRaw);
-        if (source === 'life' && !window.ChatDetails?.proactiveEnabled(chat)) return;
+        if (source === 'life' && (!canReachOut(chat)||chat.messages.at(-1)!==previousMessage)) return;
         if (source === 'moment' || result.action === 'MOOD' || result.action === 'POST') {
             const data = result.action === 'POST' ? {kind:'moment', text:result.content, pinned:result.pinned} : result.moodLife;
             if (result.action === 'POST' && window.MoodLife?.apply(chat, moodPlan, data)) await saveData();
