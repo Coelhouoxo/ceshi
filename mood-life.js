@@ -240,18 +240,43 @@
   };
   document.body.append(dialog);dialog.showModal();
  }
- function sceneArt(item,number){
+ // Deal frames only when a story opens, never for collapsed or hidden entries.
+ let reel=[],previous=[];
+ function dealFrames(){
+  if(!reel.length){
+   const pool=Array.from({length:9},(_,i)=>i);
+   while(pool.length){
+    const choices=reel.length<3?pool.filter(n=>!previous.includes(n)):pool;
+    const n=choices[Math.floor(Math.random()*choices.length)];
+    reel.push(n);
+    pool.splice(pool.indexOf(n),1);
+   }
+  }
+  previous=reel.splice(0,3);
+  return previous;
+ }
+ function sceneArt(){
   const strip=node('span',null,'sc-strip');
   strip.setAttribute('aria-hidden','true');
-  const text=[item.title,item.content].join('');
-  const row=/教室|校服|樱花|自行车|校园/.test(text)?1:/电梯|灯火|夜景|霓虹/.test(text)?2:number%3;
-  for(let i=0;i<3;i++){
-   const frame=node('span',null,'sc-frame');
-   frame.style.backgroundPosition=(i*50)+'% '+(row*50)+'%';
-   strip.append(frame);
-  }
   return strip;
  }
+ const scenes=document.getElementById('hvView-scenes');
+ function syncFrames(){
+  if(!scenes||scenes.hidden)return;
+  for(const strip of scenes.querySelectorAll('details[open] .sc-strip:empty')){
+   for(const n of dealFrames()){
+    const frame=node('span',null,'sc-frame');
+    frame.style.backgroundPosition=(n%3*50)+'% '+(Math.floor(n/3)*50)+'%';
+    strip.append(frame);
+   }
+  }
+ }
+ if(scenes)new MutationObserver(changes=>{
+  for(const {target,attributeName} of changes){
+   if(attributeName==='open'&&!target.open)target.querySelector('.sc-strip')?.replaceChildren();
+  }
+  syncFrames();
+ }).observe(scenes,{subtree:true,attributes:true,attributeFilter:['open','hidden']});
  function readerControls(entry,index,total){
   const bar=node('div',null,'sc-tools');
   const list=document.getElementById('hvView-scenes');
@@ -288,7 +313,7 @@
   const label=node('span','SCENE  '+index,'sc-no');
   const mast=node('span',null,'sc-mast');
   mast.append(node('em','Side Story'),node('span','NO. '+index));
-  head.append(label,mast,sceneArt(item,number),node('strong',item.title||item.mood||'无题'),node('span',stamp,'sc-date'));
+  head.append(label,mast,sceneArt(),node('strong',item.title||item.mood||'无题'),node('span',stamp,'sc-date'));
   if(item.tag)head.append(node('small',item.tag,'sc-tag'));
   // Preserve entries written with the earlier structured preview as plain prose.
   const lines=[item.content,...(item.items||[]).map(x=>[x.name,x.line].filter(Boolean).join('：'))];
@@ -304,9 +329,12 @@
   footer.append(node('span','FIN'),node('span',index));
   body.append(footer);entry.append(head,readerControls(entry,number,total),body);return entry;
  }
+ let drawn,latest;
  function draw(c){
   const list=document.getElementById('hvView-scenes');
   const items=c.moodScenes||[];
+  if(!list.hidden&&list.childElementCount===items.length&&items.length&&drawn===c.id&&latest===items.at(-1))return;
+  drawn=c.id;latest=items.at(-1);
   list.replaceChildren();
   if(!items.length){
    const empty=node('div',null,'sc-empty');
@@ -314,6 +342,7 @@
    list.append(empty);return;
   }
   for(let i=items.length-1;i>=0;i--)list.append(sceneEntry(items[i],i+1,i===items.length-1,items.length));
+  syncFrames();
  }
  window.MoodLife={plan,apply,afterReply,open,draw,tick};
 })();
